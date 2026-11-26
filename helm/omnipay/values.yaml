@@ -74,6 +74,15 @@ containerSecurityContext:
   capabilities:
     drop: ["ALL"]
 
+# --- Identite Kubernetes (moindre privilege, matrice Zero-Trust 3.6) ---
+# Un ServiceAccount DEDIE par service (omnipay-auth, omnipay-transaction, ...) au lieu du ServiceAccount
+# "default" partage. Aucun microservice n'appelle l'API Kubernetes : le jeton n'est donc pas monte
+# (automountServiceAccountToken: false), ce qui retire a un attaquant le jeton a voler dans le pod.
+# create: false => les pods gardent le ServiceAccount "default" (le jeton reste non monte).
+serviceAccount:
+  create: true
+  automountToken: false
+
 # --- Securite applicative (S3) ---
 # Secret JWT partage par auth et transaction : Secret Kubernetes cree HORS depot (jamais dans Git) :
 #   kubectl -n <namespace> create secret generic omnipay-jwt --from-literal=secret="$(openssl rand -base64 48)"

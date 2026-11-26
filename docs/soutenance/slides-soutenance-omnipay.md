@@ -125,9 +125,10 @@
 
 #### Slide 10 : Gestion des Secrets Dynamiques (HashiCorp Vault)
 - **Zéro Secret Statique dans Git :**
-  - Intégration de HashiCorp Vault (`localhost:30006`).
-  - Synchronisation temps réel via External Secrets Operator (ESO).
-  - Émission de credentials de base de données à durée de vie courte (TTL) et rotation automatique.
+  - Intégration de HashiCorp Vault (`localhost:30006`), secrets KV v2 versionnés.
+  - Synchronisation via External Secrets Operator (ESO) : seul ESO parle à Vault, les pods n'y ont aucun accès.
+  - **Rotation à chaud** : un secret modifié dans Vault est propagé dans le Secret Kubernetes sans commit ni redéploiement.
+  - Évolution prévue : credentials de base de données **éphémères** (moteur *database* de Vault, TTL court).
 
 #### Slide 11 : Sécurité au Runtime avec Falco eBPF
 - **Surveillance Noyau Linux :**
