@@ -114,10 +114,10 @@ Le projet a été mené par une équipe de 5 étudiants ingénieurs de l'ESTC, c
 | Rôle | Responsable | Pôle Technique | Missions & Livrables Clés |
 | :---: | :--- | :--- | :--- |
 | **P1** | **Ayoub Achmaoui** | Lead, CI/CD & Release | • Architecture CI/CD & Jenkins Configuration as Code (`JCasC`)<br>• Shift-Left Security (Gitleaks, Threat Model STRIDE)<br>• Pilotage de la release officielle `v1.0.0` et gouvernance Git |
-| **P2** | **Amira Adolf** | Software & Frontend Lead | • Développement des microservices Java 21 / Spring Boot 3.4<br>• Portail Web Bancaire React 18 / TypeScript & Nginx<br>• Couverture de tests unitaires (70/70 Vitest) et gestion des pannes UI |
-| **P3** | **Moadh Elkamel** | Platform & Infrastructure | • Provisionnement K3s via Terraform & Ansible<br>• Persistance PostgreSQL & migrations Flyway<br>• Gestion centralisée des secrets HashiCorp Vault & NetworkPolicies |
+| **P2** | **Amira Dolf** | Software & Frontend Lead | • Développement des microservices Java 21 / Spring Boot 3.4<br>• Portail Web Bancaire React 18 / TypeScript & Nginx<br>• Couverture de tests unitaires (70/70 Vitest) et gestion des pannes UI |
+| **P3** | **Aicha El Mahdaoui** | Platform & Infrastructure | • Provisionnement K3s via Terraform & Ansible<br>• Persistance PostgreSQL & migrations Flyway<br>• Gestion centralisée des secrets HashiCorp Vault & NetworkPolicies |
 | **P4** | **Widad El Gharzaz** | GitOps & Supply Chain | • Dépôt GitOps déclaratif [`omnipay-gitops`](https://github.com/achmaouiayoub120-beep/omnipay-gitops)<br>• Registre privé durci Harbor, signature Cosign & admission Kyverno<br>• Déploiement progressif Canary avec Argo Rollouts & auto-rollback |
-| **P5** | **Abdelmounaim El Mahdaoui** | Observabilité & SRE | • Monitoring Prometheus, métriques SLO/SLI & Alertmanager<br>• Tableaux de bord Grafana & traçabilité Tempo/Loki<br>• Détection d'intrusion au runtime Falco eBPF & métriques DORA |
+| **P5** | **Moadh Elkamel** | Observabilité & SRE | • Monitoring Prometheus, métriques SLO/SLI & Alertmanager<br>• Tableaux de bord Grafana & traçabilité Tempo/Loki<br>• Détection d'intrusion au runtime Falco eBPF & métriques DORA |
 
 ---
 
