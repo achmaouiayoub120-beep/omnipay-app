@@ -30,12 +30,15 @@ public class TransactionController {
 
     private final TransferService transfers;
     private final IdempotencyService idempotency;
+    private final NotificationClient notifications;
     private final boolean chaosEnabled;
 
     public TransactionController(TransferService transfers, IdempotencyService idempotency,
+                                 NotificationClient notifications,
                                  @Value("${omnipay.chaos.enabled:false}") boolean chaosEnabled) {
         this.transfers = transfers;
         this.idempotency = idempotency;
+        this.notifications = notifications;
         this.chaosEnabled = chaosEnabled;
     }
 
@@ -45,8 +48,13 @@ public class TransactionController {
                                      @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey,
                                      @RequestHeader(value = "X-Chaos-Fail", required = false) String chaos) {
         injectFaultIfRequested(auth, chaos);
-        return idempotency.execute(auth.getName(), idempotencyKey,
+        TransferResponse response = idempotency.execute(auth.getName(), idempotencyKey,
                 () -> transfers.transfer(request, auth.getName(), hasRole(auth, "ROLE_ADMIN")));
+        if ("SUCCESS".equals(response.status())) {
+            notifications.notifyTransferAsync(
+                    auth.getName(), request.targetAccount(), response.amount(), response.transactionId(), request.reason());
+        }
+        return response;
     }
 
     @GetMapping
