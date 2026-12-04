@@ -22,13 +22,14 @@ Write-Host "=== BUILD DESKTOP WINDOWS 11 x64 — OMNIPAY ZERO-TRUST ===" -Foregr
 # 1. Compilation du frontend React 18 (si demandé ou absent)
 if (-not $SkipFrontendBuild -or -not (Test-Path (Join-Path $DistFrontend "index.html"))) {
     Write-Host "[1/5] Build du portail React 18 (Vite)..." -ForegroundColor Yellow
+    $npmBin = if (Get-Command "npm.cmd" -ErrorAction SilentlyContinue) { "npm.cmd" } else { "npm" }
     Push-Location $FrontendDir
     try {
         if (-not (Test-Path (Join-Path $FrontendDir "node_modules"))) {
-            & npm ci --legacy-peer-deps
+            & $npmBin ci --legacy-peer-deps
             if ($LASTEXITCODE -ne 0) { throw "Échec npm ci." }
         }
-        & npm run build
+        & $npmBin run build
         if ($LASTEXITCODE -ne 0) { throw "Échec npm run build." }
     } finally {
         Pop-Location
