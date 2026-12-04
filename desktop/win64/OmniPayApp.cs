@@ -223,12 +223,12 @@ namespace OmniPayDesktop
 
         private void StartOrAttachBackend()
         {
-            if (IsHttpHealthy("http://localhost:8090/health"))
+            if (IsOmniPayLive("http://localhost:8090"))
             {
                 isDockerLive = true;
                 activeUrl = "http://localhost:8090";
             }
-            else if (IsHttpHealthy("http://localhost:8080/health"))
+            else if (IsOmniPayLive("http://localhost:8080"))
             {
                 isDockerLive = true;
                 activeUrl = "http://localhost:8080";
@@ -256,21 +256,55 @@ namespace OmniPayDesktop
             this.Shown += delegate { LaunchDesktopWindow(); };
         }
 
-        private static bool IsHttpHealthy(string url)
+        private static bool IsOmniPayLive(string baseUrl)
+        {
+            string healthBody = FetchLocalResponse(baseUrl + "/health");
+            if (string.IsNullOrEmpty(healthBody) ||
+                healthBody.IndexOf("\"UP\"", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                return false;
+            }
+
+            string rootBody = FetchLocalResponse(baseUrl + "/");
+            if (string.IsNullOrEmpty(rootBody))
+            {
+                return false;
+            }
+
+            return rootBody.IndexOf("OmniPay Zero-Trust", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static string FetchLocalResponse(string url)
         {
             try
             {
                 HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
                 req.Timeout = 700;
                 req.Method = "GET";
+                req.AllowAutoRedirect = false;
                 using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
                 {
-                    return (int)resp.StatusCode >= 200 && (int)resp.StatusCode < 400;
+                    if (resp.StatusCode != HttpStatusCode.OK)
+                    {
+                        return null;
+                    }
+                    if (!string.IsNullOrEmpty(resp.Headers["X-Jenkins"]))
+                    {
+                        return null;
+                    }
+                    using (Stream stream = resp.GetResponseStream())
+                    {
+                        if (stream == null) return null;
+                        using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
+                        {
+                            return reader.ReadToEnd();
+                        }
+                    }
                 }
             }
             catch
             {
-                return false;
+                return null;
             }
         }
 
