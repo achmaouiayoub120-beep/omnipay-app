@@ -81,7 +81,7 @@ public class NotificationClient {
             String sender, String targetAccount, BigDecimal amount, String transactionId, String reason) {
         StringBuilder sb = new StringBuilder()
                 .append("Virement confirmé : ")
-                .append(amount).append(" EUR\n")
+                .append(amount).append(" $\n")
                 .append("Émetteur : ").append(sender).append("\n")
                 .append("Bénéficiaire : ").append(targetAccount).append("\n")
                 .append("Transaction ID : ").append(transactionId);

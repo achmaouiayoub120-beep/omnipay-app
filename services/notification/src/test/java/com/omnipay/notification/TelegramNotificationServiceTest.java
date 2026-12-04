@@ -23,7 +23,7 @@ class TelegramNotificationServiceTest {
     void returnsSimulatedWhenNotConfigured() {
         TelegramNotificationService service = new TelegramNotificationService(mapper, "", "", "http://localhost", true);
         assertFalse(service.isConfigured());
-        assertEquals("SIMULATED", service.dispatch("NT-1", "alice", "Virement 100 EUR"));
+        assertEquals("SIMULATED", service.dispatch("NT-1", "alice", "Virement 100 $"));
     }
 
     @Test

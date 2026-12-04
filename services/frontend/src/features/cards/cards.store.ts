@@ -16,8 +16,8 @@ const INITIAL_CARDS: CardDTO[] = [
     isFrozen: false,
     isVirtual: false,
     contactlessEnabled: true,
-    monthlySpendLimitMinor: 500000, // 5 000,00 €
-    currentMonthSpentMinor: 145000, // 1 450,00 €
+    monthlySpendLimitMinor: 500000, // 5 000,00 $
+    currentMonthSpentMinor: 145000, // 1 450,00 $
   },
   {
     id: 'CARD-BOB-01',
@@ -33,8 +33,8 @@ const INITIAL_CARDS: CardDTO[] = [
     isFrozen: false,
     isVirtual: false,
     contactlessEnabled: true,
-    monthlySpendLimitMinor: 300000, // 3 000,00 €
-    currentMonthSpentMinor: 62000,  // 620,00 €
+    monthlySpendLimitMinor: 300000, // 3 000,00 $
+    currentMonthSpentMinor: 62000,  // 620,00 $
   },
   {
     id: 'CARD-ADMIN-01',
@@ -50,8 +50,8 @@ const INITIAL_CARDS: CardDTO[] = [
     isFrozen: false,
     isVirtual: false,
     contactlessEnabled: true,
-    monthlySpendLimitMinor: 2000000, // 20 000,00 €
-    currentMonthSpentMinor: 320000,  // 3 200,00 €
+    monthlySpendLimitMinor: 2000000, // 20 000,00 $
+    currentMonthSpentMinor: 320000,  // 3 200,00 $
   },
 ];
 

@@ -59,8 +59,8 @@ export function LoginForm() {
   };
 
   const demoAccounts = [
-    { id: 'alice', name: 'Alice Dupont', detail: '1 000,00 € (alice-demo-pass)', tone: 'text-platinum-400' },
-    { id: 'bob', name: 'Bob Martin', detail: '500,00 € (bob-demo-pass)', tone: 'text-platinum-400' },
+    { id: 'alice', name: 'Alice Dupont', detail: '1 000,00 $ (alice-demo-pass)', tone: 'text-platinum-400' },
+    { id: 'bob', name: 'Bob Martin', detail: '500,00 $ (bob-demo-pass)', tone: 'text-platinum-400' },
     { id: 'admin', name: 'Administrateur', detail: 'ROLE_ADMIN (password)', tone: 'text-gold-400' },
     { id: 'auditor', name: 'Auditeur', detail: 'ROLE_AUDITOR (password)', tone: 'text-emerald-500' },
   ];

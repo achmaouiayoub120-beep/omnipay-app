@@ -25,8 +25,8 @@ export const CsvExportButton: React.FC<CsvExportButtonProps> = ({
       'IBAN Contrepartie',
       'Catégorie',
       'Motif / Référence',
-      'Montant EUR',
-      'Frais EUR',
+      'Montant USD',
+      'Frais USD',
       'Statut',
       'Sceau Cryptographique',
     ];

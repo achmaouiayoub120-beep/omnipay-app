@@ -149,11 +149,11 @@ Les comptes de démonstration suivants sont pré-configurés et vérifiés en ba
 
 | Compte | Identifiant | Mot de passe | Rôles RBAC | Solde Initial | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Alice Dupont** | `alice` | `alice-demo-pass` | `ROLE_USER` | **1 000,00 €** | Compte bancaire principal, émission de virements, consultation du solde et notifications. |
-| **Bob Martin** | `bob` | `bob-demo-pass` | `ROLE_USER` | **500,00 €** | Compte destinataire pour tester les virements inter-comptes. |
-| **Administrateur** | `admin` | `password` | `ROLE_ADMIN`, `ROLE_USER` | **50 000,00 €** | Accès aux outils de supervision, statistiques système et console de gestion. |
+| **Alice Dupont** | `alice` | `alice-demo-pass` | `ROLE_USER` | **1 000,00 $** | Compte bancaire principal, émission de virements, consultation du solde et notifications. |
+| **Bob Martin** | `bob` | `bob-demo-pass` | `ROLE_USER` | **500,00 $** | Compte destinataire pour tester les virements inter-comptes. |
+| **Administrateur** | `admin` | `password` | `ROLE_ADMIN`, `ROLE_USER` | **50 000,00 $** | Accès aux outils de supervision, statistiques système et console de gestion. |
 | **Auditeur** | `auditor` | `password` | `ROLE_AUDITOR` | *Consultation seule* | Consultation intégrale de la piste d'audit sans droit d'écriture. |
-| **Utilisateur standard**| `user` | `password` | `ROLE_USER` | **14 250,00 €** | Compte général pour les tests fonctionnels. |
+| **Utilisateur standard**| `user` | `password` | `ROLE_USER` | **14 250,00 $** | Compte général pour les tests fonctionnels. |
 
 > [!TIP]
 > Sur la mire de connexion du Frontend, un clic sur le nom d'un profil pré-remplit instantanément son identifiant et son mot de passe.

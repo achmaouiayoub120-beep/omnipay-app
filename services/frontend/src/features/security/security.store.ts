@@ -105,7 +105,7 @@ const INITIAL_AUDIT_LOGS: SecurityAuditEvent[] = [
     severity: 'INFO',
     actor: 'user (Ayoub Achmaoui)',
     ipAddress: '192.168.1.42',
-    details: 'Virement de 150,00 € exécuté avec clé X-Idempotency-Key unique enregistrée.',
+    details: 'Virement de 150,00 $ exécuté avec clé X-Idempotency-Key unique enregistrée.',
     status: 'SUCCESS',
   },
   {

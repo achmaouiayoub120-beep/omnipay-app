@@ -150,7 +150,7 @@ class TransactionControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].accountId").value(USER_ACCOUNT))
                 .andExpect(jsonPath("$[0].balance").value(14250.00))
-                .andExpect(jsonPath("$[0].currency").value("EUR"));
+                .andExpect(jsonPath("$[0].currency").value("USD"));
     }
 
     @Test

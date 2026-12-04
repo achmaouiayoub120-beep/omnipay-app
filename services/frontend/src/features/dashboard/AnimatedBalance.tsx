@@ -11,7 +11,7 @@ export interface AnimatedBalanceProps {
 
 export function AnimatedBalance({
   amountMinor,
-  currency = 'EUR',
+  currency = 'USD',
   className = '',
 }: AnimatedBalanceProps) {
   const [displayValue, setDisplayValue] = useState(0);

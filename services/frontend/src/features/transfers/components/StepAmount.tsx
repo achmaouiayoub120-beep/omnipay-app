@@ -6,7 +6,7 @@ import { maskIban } from '../../../shared/lib/iban';
 import { useAccountsStore } from '../../accounts/accounts.store';
 import { Button } from '@/shared/ui';
 
-const DAILY_LIMIT_MINOR = 500000; // 5 000,00 €
+const DAILY_LIMIT_MINOR = 500000; // 5 000,00 $
 
 export const StepAmount: React.FC = () => {
   const { draft, setAmountMinor, setReason, setInstant, setStep } = useTransferStore();
@@ -34,7 +34,7 @@ export const StepAmount: React.FC = () => {
     setAmountMinor(minor);
 
     if (minor > DAILY_LIMIT_MINOR) {
-      setError('Le montant dépasse le plafond journalier autorisé (5 000,00 €).');
+      setError('Le montant dépasse le plafond journalier autorisé (5 000,00 $).');
     } else {
       setError(null);
     }
@@ -56,11 +56,11 @@ export const StepAmount: React.FC = () => {
 
   const handleNext = () => {
     if (currentAmountMinor <= 0) {
-      setError('Veuillez saisir un montant supérieur à 0,00 €.');
+      setError('Veuillez saisir un montant supérieur à 0,00 $.');
       return;
     }
     if (isOverDailyLimit) {
-      setError('Plafond journalier dépassé (5 000,00 € max).');
+      setError('Plafond journalier dépassé (5 000,00 $ max).');
       return;
     }
     setStep('review');
@@ -111,7 +111,7 @@ export const StepAmount: React.FC = () => {
             className="w-56 sm:w-72 bg-transparent text-center heading-3 sm:heading-2 font-mono tabular-nums text-platinum-50 focus:outline-none placeholder-platinum-500"
             autoFocus
           />
-          <span className="heading-4 text-gold-400 ml-2">€</span>
+          <span className="heading-4 text-gold-400 ml-2">$</span>
         </div>
 
         {/* Quick add chips */}
@@ -121,21 +121,21 @@ export const StepAmount: React.FC = () => {
             onClick={() => handleAddPreset(5000)}
             className="px-3 py-1.5 rounded-lg caption-4 bg-obsidian-900 border border-obsidian-700 text-platinum-200 hover:border-gold-400/50 hover:text-platinum-50 transition-colors duration-300 active:scale-[0.98] cursor-pointer"
           >
-            +50 €
+            +50 $
           </button>
           <button
             type="button"
             onClick={() => handleAddPreset(10000)}
             className="px-3 py-1.5 rounded-lg caption-4 bg-obsidian-900 border border-obsidian-700 text-platinum-200 hover:border-gold-400/50 hover:text-platinum-50 transition-colors duration-300 active:scale-[0.98] cursor-pointer"
           >
-            +100 €
+            +100 $
           </button>
           <button
             type="button"
             onClick={() => handleAddPreset(25000)}
             className="px-3 py-1.5 rounded-lg caption-4 bg-obsidian-900 border border-obsidian-700 text-platinum-200 hover:border-gold-400/50 hover:text-platinum-50 transition-colors duration-300 active:scale-[0.98] cursor-pointer"
           >
-            +250 €
+            +250 $
           </button>
           <button
             type="button"
@@ -203,7 +203,7 @@ export const StepAmount: React.FC = () => {
             <div className="caption-3 text-platinum-50 flex flex-wrap items-center gap-2">
               <span>Virement instantané SEPA (10 secondes)</span>
               <span className="px-2 py-0.5 rounded-md text-xs bg-emerald-500/10 text-emerald-500 font-semibold border border-emerald-500/25">
-                0,00 € inclus
+                0,00 $ inclus
               </span>
             </div>
             <div className="caption-5 text-platinum-400 mt-0.5">
