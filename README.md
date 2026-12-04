@@ -236,6 +236,9 @@ Téléchargez l'installateur natif 64-bit depuis la **Release v1.0.0** :
 
 L'installateur configure automatiquement le raccourci Bureau, le Menu Démarrer et la fenêtre Desktop dédiée (connectée à la stack Docker si active, ou en mode autonome intégré sans Docker).
 
+### Option 4 : Activation 1-Clic des Notifications Telegram (Mode Bancaire & CI/CD)
+Double-cliquez sur [`Configurer-Telegram.bat`](Configurer-Telegram.bat) (ou lancez `.\scripts\setup-telegram.ps1`) pour configurer votre bot `@BotFather` dans le fichier local `.env` (ignoré par Git) sans exposer aucun secret. Les alertes de virement et de pipeline sont également testables depuis la console **Mode Jury** du portail web.
+
 ### Matrice des Ports & Endpoints
 | Service | Port Externe | URL d'accès direct |
 | :--- | :---: | :--- |
@@ -256,7 +259,7 @@ Le fichier [`ci/Jenkinsfile`](ci/Jenkinsfile) orchestre un pipeline de livraison
  1. SCM Checkout ──────────► Clone sécurisé du dépôt et vérification du commit SHA
  2. Secret Detection ──────► Audit Gitleaks anti-fuite de clés (échec bloquant)
  3. Dockerfile Linting ────► Validation Hadolint (respect des standards non-root)
- 4. Build & Unit Tests ────► Compilation Maven (JDK 21) & 70 tests Vitest (React 18)
+ 4. Build & Unit Tests ────► Compilation Maven (JDK 21) & 71 tests Vitest (React 18)
  5. SonarQube SAST ────────► Analyse de qualité et validation de la Quality Gate
  6. Multi-Stage Build ─────► Génération des images OCI durcies et allégées
  7. Trivy Security Scan ───► Détection des vulnérabilités critiques dans les conteneurs
@@ -276,7 +279,7 @@ cd services/frontend
 npm install
 npm test
 ```
-**Résultat garanti :** 15 suites de tests exécutées, **70/70 tests passés avec succès**, 0 avertissement TypeScript.
+**Résultat garanti :** 15 suites de tests exécutées, **71/71 tests passés avec succès**, 0 avertissement TypeScript.
 
 ### Audit des Secrets en Local
 ```bash

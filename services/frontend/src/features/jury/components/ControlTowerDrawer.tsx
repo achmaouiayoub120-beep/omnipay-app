@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   X,
@@ -7,11 +7,15 @@ import {
   Sparkle,
   BellSlash,
   BellRinging,
+  PaperPlaneTilt,
 } from '@phosphor-icons/react';
 import { useJuryStore } from '../jury.store';
+import { useAuthStore } from '../../auth/auth.store';
 import { DevOpsMetricsGrid } from './DevOpsMetricsGrid';
 import { ScenarioCard } from './ScenarioCard';
 import { Button } from '@/shared/ui';
+import { toast } from '@/shared/ui/toast/toast.store';
+import { API_BASE_URL } from '@/shared/lib/api';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
@@ -28,6 +32,80 @@ export const ControlTowerDrawer: React.FC = () => {
     executeScenario,
     resetScenario,
   } = useJuryStore();
+  const username = useAuthStore((s) => s.session?.username);
+  const [telegramStatus, setTelegramStatus] = useState<'unknown' | 'configured' | 'simulated' | 'offline'>('unknown');
+  const [isSendingTelegram, setIsSendingTelegram] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/notifications/health`);
+        if (!res.ok) {
+          if (!cancelled) setTelegramStatus('offline');
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled) {
+          setTelegramStatus(data?.telegramConfigured ? 'configured' : 'simulated');
+        }
+      } catch {
+        if (!cancelled) setTelegramStatus('offline');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  const handleTestTelegram = async () => {
+    if (notificationOutage) {
+      toast.info(
+        'Notification indisponible (panne simulée)',
+        'Simulation active : notification Telegram ignorée sans impact sur les virements.'
+      );
+      return;
+    }
+
+    setIsSendingTelegram(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/notifications/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recipient: username || 'jury-estc',
+          message: 'Test alerte temps réel OmniPay Zero-Trust ($ USD · ESTC 2026)',
+        }),
+      });
+      if (!res.ok) {
+        toast.info(
+          'Notification Telegram (mode hors-ligne)',
+          'notification-service injoignable : bascule résiliente sans erreur.'
+        );
+        return;
+      }
+      const data = await res.json();
+      if (data?.channel === 'TELEGRAM') {
+        toast.success(
+          'Notification Telegram envoyée',
+          `Référence ${data.notificationId} expédiée vers le bot Telegram configuré.`
+        );
+      } else {
+        toast.info(
+          'Notification journalisée (mode simulation)',
+          `Référence ${data.notificationId || 'NT-LOCAL'} enregistrée (${data?.channel || 'SIMULATED'}). Configurez TELEGRAM_BOT_TOKEN dans .env pour un envoi réel.`
+        );
+      }
+    } catch {
+      toast.info(
+        'Notification Telegram (mode autonome)',
+        'Backend Docker non actif : la notification reste découplée du flux bancaire.'
+      );
+    } finally {
+      setIsSendingTelegram(false);
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -131,6 +209,47 @@ export const ControlTowerDrawer: React.FC = () => {
                 >
                   {notificationOutage ? <BellRinging className="w-4 h-4 shrink-0" /> : <BellSlash className="w-4 h-4 shrink-0" />}
                   <span>{notificationOutage ? "Rétablir le Service Notification" : "Injecter Panne Notification"}</span>
+                </Button>
+              </div>
+
+              {/* Panneau test & statut Telegram Bot */}
+              <div className="rounded-xl border border-obsidian-700/80 bg-obsidian-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <p className="caption-3 text-platinum-50 font-semibold flex items-center gap-2">
+                    <span>Canal Telegram Bot :</span>
+                    <span
+                      className={
+                        telegramStatus === 'configured'
+                          ? 'text-[#10b981]'
+                          : telegramStatus === 'simulated'
+                          ? 'text-gold-400'
+                          : 'text-platinum-400'
+                      }
+                    >
+                      {telegramStatus === 'configured'
+                        ? 'Connecté (Bot API actif)'
+                        : telegramStatus === 'simulated'
+                        ? 'Mode simulation (.env non configuré)'
+                        : telegramStatus === 'offline'
+                        ? 'Mode autonome hors-ligne'
+                        : 'Vérification...'}
+                    </span>
+                  </p>
+                  <p className="caption-5 text-platinum-400">
+                    Déclenchez une notification vers <code className="text-gold-400 font-mono">/api/notifications/send</code> ou lancez{" "}
+                    <code className="text-gold-400 font-mono">Configurer-Telegram.bat</code>.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  onClick={handleTestTelegram}
+                  isLoading={isSendingTelegram}
+                  className="shrink-0"
+                >
+                  <PaperPlaneTilt className="w-4 h-4 shrink-0 text-gold-400" />
+                  <span>Tester Alerte Telegram</span>
                 </Button>
               </div>
             </div>

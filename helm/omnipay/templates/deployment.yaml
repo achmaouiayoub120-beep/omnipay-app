@@ -79,6 +79,20 @@ spec:
             - name: OMNIPAY_CHAOS_ENABLED
               value: {{ $.Values.chaos.enabled | quote }}
             {{- end }}
+            {{- if eq $name "notification" }}
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.telegram.existingSecret }}
+                  key: bot-token
+                  optional: true
+            - name: TELEGRAM_CHAT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.telegram.existingSecret }}
+                  key: chat-id
+                  optional: true
+            {{- end }}
             {{- range $key, $value := $svc.env }}
             - name: {{ $key }}
               value: {{ $value | quote }}

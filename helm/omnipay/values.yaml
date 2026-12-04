@@ -85,6 +85,11 @@ jwt:
 chaos:
   enabled: false
 
+# Secret optionnel Telegram pour notification-service (cree hors Git) :
+#   kubectl -n <namespace> create secret generic omnipay-telegram --from-literal=bot-token="..." --from-literal=chat-id="..."
+telegram:
+  existingSecret: omnipay-telegram
+
 # --- Portail web (Nginx non-root, port 8080) ---
 frontend:
   enabled: true

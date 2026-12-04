@@ -47,5 +47,9 @@ describe('Toaster (vert, rouge, jaune, bleu)', () => {
     expect(useJuryStore.getState().notificationOutage).toBe(true);
     expect(screen.getByRole('button', { name: /Rétablir le Service Notification/ })).toBeInTheDocument();
     expect(screen.getByText('HORS SERVICE (panne simulée)')).toBeInTheDocument();
+
+    const tgBtn = screen.getByRole('button', { name: /Tester Alerte Telegram/ });
+    fireEvent.click(tgBtn);
+    expect(screen.getByText('Notification indisponible (panne simulée)')).toBeInTheDocument();
   });
 });
