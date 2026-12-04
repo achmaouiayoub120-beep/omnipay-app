@@ -6,6 +6,7 @@
 ### Plateforme Néobanque Cloud-Native & DevSecOps
 
 [![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0--Final-gold.svg?style=for-the-badge&logo=github)](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/tag/v1.0.0)
+[![Windows 11 x64](https://img.shields.io/badge/Desktop-Windows%2011%20x64%20(.exe)-0078D6?style=for-the-badge&logo=windows11)](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe)
 [![Zero-Trust](https://img.shields.io/badge/Architecture-Zero--Trust%20Hardened-blue.svg?style=for-the-badge&logo=shield)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![CI Pipeline](https://img.shields.io/badge/CI%2FCD-Jenkins%20JCasC%20(11%20Stages)-orange.svg?style=for-the-badge&logo=jenkins)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![Tests Vitest](https://img.shields.io/badge/Tests%20Vitest-70%2F70%20Passed-brightgreen.svg?style=for-the-badge&logo=vitest)](https://github.com/achmaouiayoub120-beep/omnipay-app)
@@ -226,6 +227,13 @@ chmod +x ./scripts/soutenance.sh
 ./scripts/soutenance.sh install
 ./scripts/soutenance.sh start --open
 ```
+
+### Option 3 : Application Desktop Windows 11 x64 (Installation 1-Clic sans prérequis)
+Téléchargez l'installateur natif 64-bit depuis la **Release v1.0.0** :
+- 📦 **Installateur Windows 11 x64** : [OmniPay-Zero-Trust-Setup-Win11-x64.exe](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe)
+- 🔒 **Checksum SHA-256** : [OmniPay-Zero-Trust-Setup-Win11-x64.exe.sha256](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe.sha256)
+
+L'installateur configure automatiquement le raccourci Bureau, le Menu Démarrer et la fenêtre Desktop dédiée (connectée à la stack Docker si active, ou en mode autonome intégré sans Docker).
 
 ### Matrice des Ports & Endpoints
 | Service | Port Externe | URL d'accès direct |
