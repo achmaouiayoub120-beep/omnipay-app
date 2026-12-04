@@ -8,12 +8,26 @@ import logoImg from '@/assets/logo.png';
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
+export function getDemoPassword(u: string): string {
+  const norm = u.trim().toLowerCase();
+  if (norm === 'alice') return 'alice-demo-pass';
+  if (norm === 'bob') return 'bob-demo-pass';
+  return 'password';
+}
+
 export function LoginForm() {
   const { login } = useAuthStore();
   const [username, setUsername] = useState('alice');
-  const [password, setPassword] = useState('password');
+  const [password, setPassword] = useState('alice-demo-pass');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const handleUsernameChange = (nextUsername: string) => {
+    if (isDemoMode && password === getDemoPassword(username)) {
+      setPassword(getDemoPassword(nextUsername));
+    }
+    setUsername(nextUsername);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,15 +54,15 @@ export function LoginForm() {
 
   const selectDemoAccount = (u: string) => {
     setUsername(u);
-    setPassword('password');
+    setPassword(getDemoPassword(u));
     setError(null);
   };
 
   const demoAccounts = [
-    { id: 'alice', name: 'Alice Dupont', detail: 'Solde : 1 000,00 €', tone: 'text-platinum-400' },
-    { id: 'bob', name: 'Bob Martin', detail: 'Solde : 500,00 €', tone: 'text-platinum-400' },
-    { id: 'admin', name: 'Administrateur', detail: 'ROLE_ADMIN', tone: 'text-gold-400' },
-    { id: 'auditor', name: 'Auditeur régulateur', detail: 'ROLE_AUDITOR', tone: 'text-emerald-500' },
+    { id: 'alice', name: 'Alice Dupont', detail: '1 000,00 $ (alice-demo-pass)', tone: 'text-platinum-400' },
+    { id: 'bob', name: 'Bob Martin', detail: '500,00 $ (bob-demo-pass)', tone: 'text-platinum-400' },
+    { id: 'admin', name: 'Administrateur', detail: 'ROLE_ADMIN (password)', tone: 'text-gold-400' },
+    { id: 'auditor', name: 'Auditeur', detail: 'ROLE_AUDITOR (password)', tone: 'text-emerald-500' },
   ];
 
   return (
@@ -137,7 +151,7 @@ export function LoginForm() {
                 label="Identifiant bancaire"
                 placeholder="ex : alice, bob, admin"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => handleUsernameChange(e.target.value)}
                 leftIcon={<User className="h-4 w-4" />}
                 autoComplete="username"
                 required

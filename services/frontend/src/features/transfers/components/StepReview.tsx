@@ -38,7 +38,7 @@ export const StepReview: React.FC = () => {
             {formatMinorToCurrency(draft.amountMinor)}
           </span>
           <span className="caption-5 text-platinum-400 block">
-            Frais bancaires : <strong className="text-emerald-500">0,00 €</strong> (Inclus Ultra Platinum)
+            Frais bancaires : <strong className="text-emerald-500">0,00 $</strong> (Inclus Ultra Platinum)
           </span>
         </div>
 

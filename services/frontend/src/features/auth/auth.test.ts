@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useAuthStore } from './auth.store';
+import { getDemoPassword } from './LoginForm';
 
 describe('Auth Store (In-Memory Session)', () => {
   beforeEach(() => {
@@ -46,5 +47,13 @@ describe('Auth Store (In-Memory Session)', () => {
     const state = useAuthStore.getState();
     expect(state.isAuthenticated).toBe(false);
     expect(state.session).toBeNull();
+  });
+
+  it('maps demo usernames to backend-seeded passwords', () => {
+    expect(getDemoPassword('alice')).toBe('alice-demo-pass');
+    expect(getDemoPassword(' bob ')).toBe('bob-demo-pass');
+    expect(getDemoPassword('admin')).toBe('password');
+    expect(getDemoPassword('auditor')).toBe('password');
+    expect(getDemoPassword('user')).toBe('password');
   });
 });

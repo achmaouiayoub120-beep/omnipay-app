@@ -39,7 +39,7 @@ test.describe('E2E Banking Journey: 5-Step SEPA Transfer Wizard', () => {
     await amountInput.fill('150.00');
 
     // Quick preset chip check
-    await page.getByRole('button', { name: /\+50 €/i }).click();
+    await page.getByRole('button', { name: /\+50 \$/i }).click();
 
     // Reason
     await page.getByPlaceholder(/Ex\. Loyer/i).fill('Test Virement Playwright E2E');

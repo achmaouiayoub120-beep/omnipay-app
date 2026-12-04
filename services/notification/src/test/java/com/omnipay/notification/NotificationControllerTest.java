@@ -30,7 +30,8 @@ class NotificationControllerTest {
         mockMvc.perform(get("/api/notifications/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
-                .andExpect(jsonPath("$.service").value("notification-service"));
+                .andExpect(jsonPath("$.service").value("notification-service"))
+                .andExpect(jsonPath("$.telegramConfigured").value(false));
     }
 
     @Test
@@ -38,6 +39,7 @@ class NotificationControllerTest {
         send("{\"recipient\":\"user@omnipay.local\",\"message\":\"Virement recu\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SENT"))
+                .andExpect(jsonPath("$.channel").value("SIMULATED"))
                 .andExpect(jsonPath("$.notificationId").value(Matchers.startsWith("NT-")));
     }
 

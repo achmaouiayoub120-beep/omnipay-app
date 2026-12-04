@@ -15,14 +15,14 @@ describe('Toaster (vert, rouge, jaune, bleu)', () => {
     render(<Toaster />);
     act(() => {
       toast.success('Virement confirmé', 'Transaction tx-1');
-      toast.error('Virement rejeté', 'Fonds insuffisants : solde disponible 1 250,00 € vs montant requis 5 000,00 €');
+      toast.error('Virement rejeté', 'Fonds insuffisants : solde disponible 1 250,00 $ vs montant requis 5 000,00 $');
       toast.warning('Requête dupliquée interceptée', 'Transaction déjà enregistrée, pas de double prélèvement');
       toast.info('Notification indisponible (panne simulée)');
     });
 
     expect(screen.getByText('Virement confirmé')).toBeInTheDocument();
     expect(screen.getByText('Transaction déjà enregistrée, pas de double prélèvement')).toBeInTheDocument();
-    expect(screen.getByText(/Fonds insuffisants : solde disponible 1 250,00 € vs montant requis 5 000,00 €/)).toBeInTheDocument();
+    expect(screen.getByText(/Fonds insuffisants : solde disponible 1 250,00 \$ vs montant requis 5 000,00 \$/)).toBeInTheDocument();
 
     const kinds = Array.from(document.querySelectorAll('[data-kind]')).map((el) => el.getAttribute('data-kind'));
     expect(kinds).toEqual(['success', 'error', 'warning', 'info']);

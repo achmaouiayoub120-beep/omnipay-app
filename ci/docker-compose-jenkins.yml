@@ -20,6 +20,8 @@ services:
       - JENKINS_URL=http://localhost:8088/
       - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
       - CONTAINER_NAME=omnipay-jenkins
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
     volumes:
       - jenkins_data:/var/jenkins_home
       - ./jenkins-casc.yaml:/var/jenkins_home/casc_configs/jenkins-casc.yaml:ro

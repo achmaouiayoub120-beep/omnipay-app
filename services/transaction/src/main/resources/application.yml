@@ -25,6 +25,8 @@ omnipay:
     allowed-origin-patterns: ${OMNIPAY_CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
   chaos:
     enabled: ${OMNIPAY_CHAOS_ENABLED:false}
+  notification:
+    url: ${OMNIPAY_NOTIFICATION_URL:}
 
 management:
   endpoints:

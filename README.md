@@ -6,6 +6,7 @@
 ### Plateforme Néobanque Cloud-Native & DevSecOps
 
 [![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0--Final-gold.svg?style=for-the-badge&logo=github)](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/tag/v1.0.0)
+[![Windows 11 x64](https://img.shields.io/badge/Desktop-Windows%2011%20x64%20(.exe)-0078D6?style=for-the-badge&logo=windows11)](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe)
 [![Zero-Trust](https://img.shields.io/badge/Architecture-Zero--Trust%20Hardened-blue.svg?style=for-the-badge&logo=shield)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![CI Pipeline](https://img.shields.io/badge/CI%2FCD-Jenkins%20JCasC%20(11%20Stages)-orange.svg?style=for-the-badge&logo=jenkins)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![Tests Vitest](https://img.shields.io/badge/Tests%20Vitest-70%2F70%20Passed-brightgreen.svg?style=for-the-badge&logo=vitest)](https://github.com/achmaouiayoub120-beep/omnipay-app)
@@ -13,7 +14,7 @@
 
 **Dépôt Applicatif & Pipeline CI/CD DevSecOps (`omnipay-app`)**
 
-*Projet de Fin d'Études — ESTC Promo 2026 — Équipe de 5 Ingénieurs*
+*Projet de Fin d'Études — ESTC Promo 2026 — Équipe de 6 Ingénieurs*
 
 </div>
 
@@ -109,15 +110,16 @@ flowchart TD
 
 ## 3. Matrice des Rôles de l'Équipe
 
-Le projet a été mené par une équipe de 5 étudiants ingénieurs de l'ESTC, chacun assurant la responsabilité d'un pôle d'expertise :
+Le projet a été mené par une équipe de 6 étudiants ingénieurs de l'ESTC, chacun assurant la responsabilité d'un pôle d'expertise :
 
 | Rôle | Responsable | Pôle Technique | Missions & Livrables Clés |
 | :---: | :--- | :--- | :--- |
 | **P1** | **Ayoub Achmaoui** | Lead, CI/CD & Release | • Architecture CI/CD & Jenkins Configuration as Code (`JCasC`)<br>• Shift-Left Security (Gitleaks, Threat Model STRIDE)<br>• Pilotage de la release officielle `v1.0.0` et gouvernance Git |
-| **P2** | **Amira Dolf** | Software & Frontend Lead | • Développement des microservices Java 21 / Spring Boot 3.4<br>• Portail Web Bancaire React 18 / TypeScript & Nginx<br>• Couverture de tests unitaires (70/70 Vitest) et gestion des pannes UI |
+| **P2** | **Amira Dolf** | Software & Frontend Lead | • Développement des microservices Java 21 / Spring Boot 3.4<br>• Portail Web Bancaire React 18 / TypeScript & Nginx<br>• Couverture de tests unitaires (71/71 Vitest) et gestion des pannes UI |
 | **P3** | **Aicha El Mahdaoui** | Platform & Infrastructure | • Provisionnement K3s via Terraform & Ansible<br>• Persistance PostgreSQL & migrations Flyway<br>• Gestion centralisée des secrets HashiCorp Vault & NetworkPolicies |
 | **P4** | **Widad El Gharzaz** | GitOps & Supply Chain | • Dépôt GitOps déclaratif [`omnipay-gitops`](https://github.com/achmaouiayoub120-beep/omnipay-gitops)<br>• Registre privé durci Harbor, signature Cosign & admission Kyverno<br>• Déploiement progressif Canary avec Argo Rollouts & auto-rollback |
 | **P5** | **Moadh Elkamel** | Observabilité & SRE | • Monitoring Prometheus, métriques SLO/SLI & Alertmanager<br>• Tableaux de bord Grafana & traçabilité Tempo/Loki<br>• Détection d'intrusion au runtime Falco eBPF & métriques DORA |
+| **P6** | **Abdelhamid Chagdaly** | QA, Sécurité SAST/DAST & Desktop | • Audit automatisé SAST/Secrets (Semgrep, Gitleaks, Hadolint) & tests DAST<br>• Validation QA bout-en-bout (Vitest, JUnit, smoke-tests)<br>• Packaging & vérification de l'application Desktop Windows 11 x64 |
 
 ---
 
@@ -147,11 +149,11 @@ Les comptes de démonstration suivants sont pré-configurés et vérifiés en ba
 
 | Compte | Identifiant | Mot de passe | Rôles RBAC | Solde Initial | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Alice Dupont** | `alice` | `alice-demo-pass` | `ROLE_USER` | **1 000,00 €** | Compte bancaire principal, émission de virements, consultation du solde et notifications. |
-| **Bob Martin** | `bob` | `bob-demo-pass` | `ROLE_USER` | **500,00 €** | Compte destinataire pour tester les virements inter-comptes. |
-| **Administrateur** | `admin` | `password` | `ROLE_ADMIN`, `ROLE_USER` | **50 000,00 €** | Accès aux outils de supervision, statistiques système et console de gestion. |
+| **Alice Dupont** | `alice` | `alice-demo-pass` | `ROLE_USER` | **1 000,00 $** | Compte bancaire principal, émission de virements, consultation du solde et notifications. |
+| **Bob Martin** | `bob` | `bob-demo-pass` | `ROLE_USER` | **500,00 $** | Compte destinataire pour tester les virements inter-comptes. |
+| **Administrateur** | `admin` | `password` | `ROLE_ADMIN`, `ROLE_USER` | **50 000,00 $** | Accès aux outils de supervision, statistiques système et console de gestion. |
 | **Auditeur** | `auditor` | `password` | `ROLE_AUDITOR` | *Consultation seule* | Consultation intégrale de la piste d'audit sans droit d'écriture. |
-| **Utilisateur standard**| `user` | `password` | `ROLE_USER` | **14 250,00 €** | Compte général pour les tests fonctionnels. |
+| **Utilisateur standard**| `user` | `password` | `ROLE_USER` | **14 250,00 $** | Compte général pour les tests fonctionnels. |
 
 > [!TIP]
 > Sur la mire de connexion du Frontend, un clic sur le nom d'un profil pré-remplit instantanément son identifiant et son mot de passe.
@@ -226,6 +228,13 @@ chmod +x ./scripts/soutenance.sh
 ./scripts/soutenance.sh install
 ./scripts/soutenance.sh start --open
 ```
+
+### Option 3 : Application Desktop Windows 11 x64 (Installation 1-Clic sans prérequis)
+Téléchargez l'installateur natif 64-bit depuis la **Release v1.0.0** :
+- 📦 **Installateur Windows 11 x64** : [OmniPay-Zero-Trust-Setup-Win11-x64.exe](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe)
+- 🔒 **Checksum SHA-256** : [OmniPay-Zero-Trust-Setup-Win11-x64.exe.sha256](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe.sha256)
+
+L'installateur configure automatiquement le raccourci Bureau, le Menu Démarrer et la fenêtre Desktop dédiée (connectée à la stack Docker si active, ou en mode autonome intégré sans Docker).
 
 ### Matrice des Ports & Endpoints
 | Service | Port Externe | URL d'accès direct |
