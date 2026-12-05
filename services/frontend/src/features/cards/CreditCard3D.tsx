@@ -4,6 +4,7 @@ import { useCardsStore } from './cards.store';
 import { Button } from '@/shared/ui';
 import { Eye, EyeSlash, Snowflake, Flame, Clock } from '@phosphor-icons/react';
 import { cn } from '@/shared/lib/utils';
+import { notifyTelegram } from '@/shared/lib/notifications.api';
 
 export interface CreditCard3DProps {
   card: CardDTO;
@@ -78,7 +79,24 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
       hidePan();
     } else {
       revealPan(card.id);
+      void notifyTelegram(
+        card.cardholderName,
+        `Affichage sécurisé (10s) du numéro de carte •••• ${card.lastFour}.`,
+        'SÉCURITÉ CARTE'
+      );
     }
+  };
+
+  const handleToggleFreeze = () => {
+    const nextFrozen = !card.isFrozen;
+    toggleFreeze(card.id);
+    void notifyTelegram(
+      card.cardholderName,
+      nextFrozen
+        ? `Carte •••• ${card.lastFour} gelée temporairement par le titulaire.`
+        : `Carte •••• ${card.lastFour} réactivée (dégelée) par le titulaire.`,
+      'CARTE BANCAIRE'
+    );
   };
 
   return (
@@ -238,7 +256,7 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
           <Button
             variant={card.isFrozen ? 'primary' : 'secondary'}
             size="sm"
-            onClick={() => toggleFreeze(card.id)}
+            onClick={handleToggleFreeze}
             className="flex-1"
           >
             {card.isFrozen ? (

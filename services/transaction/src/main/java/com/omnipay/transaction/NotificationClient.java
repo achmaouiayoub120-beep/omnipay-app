@@ -49,13 +49,26 @@ public class NotificationClient {
             return CompletableFuture.completedFuture(null);
         }
         String message = buildTransferMessage(sender, targetAccount, amount, transactionId, reason);
-        return CompletableFuture.runAsync(() -> sendSync(targetAccount, message));
+        return CompletableFuture.runAsync(() -> sendSync(targetAccount, "VIREMENT CONFIRMÉ", message));
+    }
+
+    public CompletableFuture<Void> notifyAlertAsync(String recipient, String category, String message) {
+        if (!isEnabled()) {
+            return CompletableFuture.completedFuture(null);
+        }
+        String target = (recipient == null || recipient.isBlank()) ? "omnipay-system" : recipient.trim();
+        return CompletableFuture.runAsync(() -> sendSync(target, category, message));
     }
 
     void sendSync(String recipient, String message) {
+        sendSync(recipient, "NOTIFICATION", message);
+    }
+
+    void sendSync(String recipient, String category, String message) {
         try {
             String body = mapper.writeValueAsString(Map.of(
                     "recipient", recipient,
+                    "category", category == null ? "NOTIFICATION" : category,
                     "message", message));
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(notificationBaseUrl + "/api/notifications/send"))
