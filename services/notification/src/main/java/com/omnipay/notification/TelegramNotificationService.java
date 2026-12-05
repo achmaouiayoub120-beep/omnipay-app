@@ -57,17 +57,25 @@ public class TelegramNotificationService {
      * @return canal reellement utilise ("TELEGRAM", "SIMULATED", ou "SIMULATED_FALLBACK").
      */
     public String dispatch(String notificationId, String recipient, String message) {
+        return dispatch(notificationId, recipient, null, message);
+    }
+
+    public String dispatch(String notificationId, String recipient, String category, String message) {
+        String formattedText = formatHtmlMessage(notificationId, recipient, category, message);
+        return dispatchFormattedHtml(notificationId, recipient, message.length(), formattedText);
+    }
+
+    public String dispatchFormattedHtml(String notificationId, String recipientForLog, int lengthForLog, String formattedHtml) {
         if (!isConfigured()) {
             LOG.info("Notification {} simulee envoyee vers '{}' ({} caracteres) [Telegram non configure]",
-                    notificationId, recipient, message.length());
+                    notificationId, recipientForLog, lengthForLog);
             return "SIMULATED";
         }
 
         try {
-            String formattedText = formatHtmlMessage(notificationId, recipient, message);
             String body = mapper.writeValueAsString(Map.of(
                     "chat_id", chatId,
-                    "text", formattedText,
+                    "text", formattedHtml,
                     "parse_mode", "HTML",
                     "disable_web_page_preview", true));
 
@@ -100,10 +108,19 @@ public class TelegramNotificationService {
     }
 
     static String formatHtmlMessage(String notificationId, String recipient, String message) {
-        return "🏦 <b>OmniPay Zero-Trust — Notification</b>\n"
-                + "👤 <b>Destinataire :</b> <code>" + escapeHtml(recipient) + "</code>\n"
-                + "🆔 <b>Référence :</b> <code>" + escapeHtml(notificationId) + "</code>\n\n"
-                + escapeHtml(message);
+        return formatHtmlMessage(notificationId, recipient, null, message);
+    }
+
+    static String formatHtmlMessage(String notificationId, String recipient, String category, String message) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("🏦 <b>OmniPay Zero-Trust — Notification</b>\n");
+        if (category != null && !category.isBlank()) {
+            sb.append("🏷️ <b>Type :</b> <code>").append(escapeHtml(category.trim())).append("</code>\n");
+        }
+        sb.append("👤 <b>Destinataire :</b> <code>").append(escapeHtml(recipient)).append("</code>\n")
+                .append("🆔 <b>Référence :</b> <code>").append(escapeHtml(notificationId)).append("</code>\n\n")
+                .append(escapeHtml(message));
+        return sb.toString();
     }
 
     static String escapeHtml(String input) {

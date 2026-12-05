@@ -259,7 +259,7 @@ Le fichier [`ci/Jenkinsfile`](ci/Jenkinsfile) orchestre un pipeline de livraison
  1. SCM Checkout ──────────► Clone sécurisé du dépôt et vérification du commit SHA
  2. Secret Detection ──────► Audit Gitleaks anti-fuite de clés (échec bloquant)
  3. Dockerfile Linting ────► Validation Hadolint (respect des standards non-root)
- 4. Build & Unit Tests ────► Compilation Maven (JDK 21) & 71 tests Vitest (React 18)
+ 4. Build & Unit Tests ────► Compilation Maven (JDK 21) & 73 tests Vitest (React 18)
  5. SonarQube SAST ────────► Analyse de qualité et validation de la Quality Gate
  6. Multi-Stage Build ─────► Génération des images OCI durcies et allégées
  7. Trivy Security Scan ───► Détection des vulnérabilités critiques dans les conteneurs
@@ -279,7 +279,7 @@ cd services/frontend
 npm install
 npm test
 ```
-**Résultat garanti :** 15 suites de tests exécutées, **71/71 tests passés avec succès**, 0 avertissement TypeScript.
+**Résultat garanti :** 16 suites de tests exécutées, **73/73 tests passés avec succès**, 0 avertissement TypeScript.
 
 ### Audit des Secrets en Local
 ```bash

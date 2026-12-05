@@ -16,6 +16,7 @@ import { ScenarioCard } from './ScenarioCard';
 import { Button } from '@/shared/ui';
 import { toast } from '@/shared/ui/toast/toast.store';
 import { API_BASE_URL } from '@/shared/lib/api';
+import { notifyTelegram } from '@/shared/lib/notifications.api';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
@@ -75,6 +76,7 @@ export const ControlTowerDrawer: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           recipient: username || 'jury-estc',
+          category: 'TEST ALERTE JURY',
           message: 'Test alerte temps réel OmniPay Zero-Trust ($ USD · ESTC 2026)',
         }),
       });
@@ -120,6 +122,30 @@ export const ControlTowerDrawer: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, closeDrawer, toggleDrawer]);
+
+  const handleExecuteScenario = async (id: string) => {
+    const scenario = scenarios.find((s) => s.id === id);
+    await executeScenario(id);
+    if (scenario) {
+      void notifyTelegram(
+        username || 'jury-estc',
+        `Scénario Jury exécuté : ${scenario.title} (${scenario.category}) — statut SUCCESS.`,
+        'DÉMO JURY DEVSECOPS'
+      );
+    }
+  };
+
+  const handleToggleOutage = () => {
+    const wasOutage = notificationOutage;
+    toggleNotificationOutage();
+    if (wasOutage) {
+      void notifyTelegram(
+        username || 'jury-estc',
+        'Service de notification rétabli après test de résilience Mode Jury.',
+        'SERVICE NOTIFICATION'
+      );
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -203,7 +229,7 @@ export const ControlTowerDrawer: React.FC = () => {
                   type="button"
                   variant={notificationOutage ? "secondary" : "danger"}
                   size="md"
-                  onClick={toggleNotificationOutage}
+                  onClick={handleToggleOutage}
                   aria-pressed={notificationOutage}
                   className="shrink-0"
                 >
@@ -284,7 +310,7 @@ export const ControlTowerDrawer: React.FC = () => {
                   <ScenarioCard
                     key={sc.id}
                     scenario={sc}
-                    onExecute={executeScenario}
+                    onExecute={handleExecuteScenario}
                     onReset={resetScenario}
                     isExecutingAny={isExecuting}
                   />

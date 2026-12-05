@@ -71,5 +71,7 @@ class NotificationClientTest {
         NotificationClient client = new NotificationClient(mapper, "http://127.0.0.1:1");
         assertDoesNotThrow(() -> client.notifyTransferAsync("alice", "ACC-BOB-002", new BigDecimal("10.00"), "tx-9", null)
                 .get(5, TimeUnit.SECONDS));
+        assertDoesNotThrow(() -> client.notifyAlertAsync("alice", "VIREMENT REJETÉ", "Fonds insuffisants")
+                .get(5, TimeUnit.SECONDS));
     }
 }
