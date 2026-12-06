@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Button, Badge } from '@/shared/ui';
+import {
+  Button,
+  Badge,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/shared/ui';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useJuryStore } from '@/features/jury/jury.store';
 import { canAccessControlTower, canPerformTransfers } from '@/features/security/rbac';
+import { performSecureLogout } from '@/shared/lib/secureLogout';
 import logoImg from '@/assets/logo.png';
 import {
   Clock,
@@ -17,6 +27,7 @@ import {
   X,
   CircleHalf,
   MagnifyingGlass,
+  WarningCircle,
 } from '@phosphor-icons/react';
 
 export type NavTab = 'dashboard' | 'transfers' | 'history' | 'security';
@@ -30,10 +41,11 @@ export interface HeaderProps {
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: HeaderProps) {
-  const { session, isAuthenticated, logout, sessionRemainingSeconds } = useAuthStore();
+  const { session, isAuthenticated, sessionRemainingSeconds } = useAuthStore();
   const { openDrawer } = useJuryStore();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   const showJuryButton = isAuthenticated && canAccessControlTower(session);
   const transfersAllowed = isAuthenticated && canPerformTransfers(session);
@@ -76,29 +88,51 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
     setMobileMenuOpen(false);
   };
 
+  const handleLogoClick = () => {
+    setMobileMenuOpen(false);
+    if (isAuthenticated) {
+      onSelectTab?.('dashboard');
+    }
+    window.scrollTo?.({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRequestLogout = () => {
+    setMobileMenuOpen(false);
+    setLogoutConfirmOpen(true);
+  };
+
+  const handleConfirmLogout = () => {
+    setLogoutConfirmOpen(false);
+    performSecureLogout('manual');
+  };
+
   const roleCode = session?.roles.includes('ROLE_ADMIN')
     ? 'ADMIN'
     : session?.roles.includes('ROLE_AUDITOR')
     ? 'AUDITOR'
     : 'USER';
 
+  const isSessionLow = sessionRemainingSeconds > 0 && sessionRemainingSeconds <= 120;
+
   return (
     <>
       <header className="sticky top-3 z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-xl border border-obsidian-700/80 bg-obsidian-900/90 backdrop-blur-md px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shadow-elevation-2">
-          {/* Brand & Logo */}
+          {/* Brand & Logo (navigation SPA : ne recharge jamais la page et préserve la session active) */}
           <div className="flex items-center shrink-0">
-            <a
-              href="/"
-              className="flex items-center group focus-visible:outline-none rounded-lg py-0.5"
+            <button
+              type="button"
+              onClick={handleLogoClick}
+              className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 rounded-lg py-0.5 cursor-pointer"
               aria-label="OmniPay Zero-Trust — Accueil"
+              title={isAuthenticated ? 'Retour à l’accueil (Vue d’ensemble)' : 'OmniPay Zero-Trust'}
             >
               <img
                 src={logoImg}
                 alt="OmniPay Bank Online"
                 className="h-8 sm:h-9 w-auto object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
               />
-            </a>
+            </button>
           </div>
 
           {/* Primary Navigation (Desktop >= lg, single-line strict) */}
@@ -151,11 +185,15 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
               <>
                 {/* Session Countdown (only on wide screens) */}
                 <div
-                  className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 bg-obsidian-950/70 rounded-lg border border-obsidian-700/70 caption-4 text-platinum-400 whitespace-nowrap"
+                  className={`hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 bg-obsidian-950/70 rounded-lg border caption-4 whitespace-nowrap ${
+                    isSessionLow
+                      ? 'border-crimson-500/60 text-crimson-500'
+                      : 'border-obsidian-700/70 text-platinum-400'
+                  }`}
                   title="Temps de session restant avant expiration du jeton JWT"
                 >
-                  <Clock className="h-3.5 w-3.5 text-gold-400 shrink-0" />
-                  <span className="tabular-nums font-mono text-platinum-200">
+                  <Clock className={`h-3.5 w-3.5 shrink-0 ${isSessionLow ? 'text-crimson-500' : 'text-gold-400'}`} />
+                  <span className={`tabular-nums font-mono ${isSessionLow ? 'text-crimson-500' : 'text-platinum-200'}`}>
                     {formatCountdown(sessionRemainingSeconds)}
                   </span>
                 </div>
@@ -201,12 +239,12 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
               <span className="hidden xl:inline">{theme === 'dark' ? 'Sombre' : 'Clair'}</span>
             </button>
 
-            {/* Logout Button */}
+            {/* Logout Button (ouvre une confirmation bancaire avant fermeture de session) */}
             {isAuthenticated && (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={logout}
+                onClick={handleRequestLogout}
                 className="text-crimson-500 hover:text-crimson-500 hover:bg-crimson-500/10 gap-1.5 px-2.5 whitespace-nowrap"
                 title="Se déconnecter"
                 aria-label="Déconnexion"
@@ -239,6 +277,49 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
         </div>
       </header>
 
+      {/* Modale de confirmation de déconnexion (standard sécurité bancaire) */}
+      <Dialog open={logoutConfirmOpen} onOpenChange={setLogoutConfirmOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-crimson-500 mb-1">
+              <WarningCircle className="h-5 w-5 shrink-0" />
+              <span className="caption-3 tracking-wide">Sécurité de session</span>
+            </div>
+            <DialogTitle className="heading-6 text-platinum-50">
+              Confirmer la déconnexion
+            </DialogTitle>
+            <DialogDescription>
+              Voulez-vous vraiment fermer votre session bancaire sécurisée pour le compte{' '}
+              <strong className="text-platinum-50">{session?.username}</strong> ?
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="p-3 rounded-lg bg-obsidian-950/70 border border-obsidian-700/70 caption-4 text-platinum-400">
+            Toute opération de virement non finalisée sera annulée et une nouvelle authentification forte (MFA) sera demandée à votre prochaine connexion.
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setLogoutConfirmOpen(false)}
+            >
+              Rester connecté
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={handleConfirmLogout}
+            >
+              <SignOut className="h-4 w-4 shrink-0" />
+              <span>Confirmer la déconnexion</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Mobile Full-Height Navigation Panel */}
       <AnimatePresence>
         {mobileMenuOpen && isAuthenticated && onSelectTab && (
@@ -250,9 +331,14 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
             className="fixed inset-0 z-40 lg:hidden bg-obsidian-950/95 backdrop-blur-xl flex flex-col justify-between p-6"
           >
             <div className="flex items-center justify-between pb-6 border-b border-obsidian-700/60">
-              <div className="flex items-center">
+              <button
+                type="button"
+                onClick={handleLogoClick}
+                className="flex items-center cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+                aria-label="OmniPay Zero-Trust — Retour à l'accueil"
+              >
                 <img src={logoImg} alt="OmniPay Bank Online" className="h-9 w-auto object-contain" />
-              </div>
+              </button>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -299,11 +385,22 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
             </nav>
 
             {session && (
-              <div className="pt-4 border-t border-obsidian-700/60 flex items-center justify-between caption-4 text-platinum-400">
-                <span>Session {session.username}</span>
-                <span className="font-mono tabular-nums text-gold-400">
-                  JWT {formatCountdown(sessionRemainingSeconds)}
-                </span>
+              <div className="pt-4 border-t border-obsidian-700/60 flex items-center justify-between gap-3 caption-4 text-platinum-400">
+                <div>
+                  <span className="block text-platinum-200">Session {session.username}</span>
+                  <span className="font-mono tabular-nums text-gold-400">
+                    JWT {formatCountdown(sessionRemainingSeconds)}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={handleRequestLogout}
+                >
+                  <SignOut className="h-4 w-4 shrink-0" />
+                  <span>Déconnexion</span>
+                </Button>
               </div>
             )}
           </motion.div>

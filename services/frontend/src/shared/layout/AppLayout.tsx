@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Header, NavTab } from './Header';
 import { useAuthStore } from '@/features/auth/auth.store';
+import { performSecureLogout } from '@/shared/lib/secureLogout';
 import { cn } from '@/shared/lib/utils';
 
 export interface AppLayoutProps {
@@ -13,7 +14,7 @@ export interface AppLayoutProps {
 const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
 
 export function AppLayout({ children, activeTab, onSelectTab, onOpenCommand }: AppLayoutProps) {
-  const { isAuthenticated, updateRemainingTime, logout } = useAuthStore();
+  const { isAuthenticated, updateRemainingTime } = useAuthStore();
   const [isTabHidden, setIsTabHidden] = useState(false);
   const [legalNotice, setLegalNotice] = useState<'privacy' | 'terms' | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
@@ -49,7 +50,7 @@ export function AppLayout({ children, activeTab, onSelectTab, onOpenCommand }: A
 
     const checkInactivity = setInterval(() => {
       if (Date.now() - lastActivityRef.current > INACTIVITY_TIMEOUT_MS) {
-        logout();
+        performSecureLogout('inactivity');
       }
     }, 10000);
 
@@ -63,7 +64,7 @@ export function AppLayout({ children, activeTab, onSelectTab, onOpenCommand }: A
       window.removeEventListener('keydown', resetActivity);
       window.removeEventListener('touchstart', resetActivity);
     };
-  }, [isAuthenticated, logout]);
+  }, [isAuthenticated]);
 
   return (
     <div
