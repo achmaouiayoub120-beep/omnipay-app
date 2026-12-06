@@ -17,8 +17,10 @@ import {
   ScaChannelMode,
 } from '../../../shared/lib/notifications.api';
 import { Button } from '@/shared/ui';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 export const StepMfa: React.FC = () => {
+  const { t } = useI18n();
   const { draft, setStep, submitTransfer, isLoading, pendingCount, errorMessage } = useTransferStore();
   const username = useAuthStore((s) => s.session?.username);
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
@@ -147,12 +149,13 @@ export const StepMfa: React.FC = () => {
 
         <div className="space-y-1.5">
           <h4 className="title-2 text-platinum-50 font-semibold">
-            Authentification Forte du Virement (SCA)
+            {t('Authentification Forte du Virement (SCA)', 'Strong Transfer Authentication (SCA)')}
           </h4>
           <p className="caption-2 text-platinum-400 max-w-md mx-auto">
-            Pour valider le transfert de{' '}
+            {t('Pour valider le transfert de', 'To authorize the transfer of')}{' '}
             <strong className="text-gold-400 font-mono tabular-nums">{amountLabel}</strong>{' '}
-            vers <strong className="text-platinum-50">{beneficiaryName}</strong>, saisissez le code sécurisé à 6 chiffres.
+            {t('vers', 'to')} <strong className="text-platinum-50">{beneficiaryName}</strong>,{' '}
+            {t('saisissez le code sécurisé à 6 chiffres.', 'enter the 6-digit security code.')}
           </p>
         </div>
 
@@ -161,24 +164,24 @@ export const StepMfa: React.FC = () => {
           {scaMode === 'REQUESTING' && (
             <div className="px-3 py-2 rounded-lg bg-obsidian-900 border border-obsidian-700 caption-4 text-platinum-300 flex items-center justify-center gap-2">
               <CircleNotch className="w-4 h-4 animate-spin text-gold-400 shrink-0" />
-              <span>Envoi du code SCA vers votre bot Telegram…</span>
+              <span>{t('Envoi du code SCA vers votre bot Telegram…', 'Sending SCA code to your Telegram bot…')}</span>
             </div>
           )}
           {scaMode === 'TELEGRAM' && (
             <div className="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 caption-4 text-emerald-400 flex items-center justify-center gap-2">
               <PaperPlaneTilt className="w-4 h-4 shrink-0" />
-              <span>Code SCA envoyé sur votre Telegram. Saisissez les 6 chiffres reçus dans votre chat.</span>
+              <span>{t('Code SCA envoyé sur votre Telegram. Saisissez les 6 chiffres reçus dans votre chat.', 'SCA code sent to your Telegram. Enter the 6 digits from your chat.')}</span>
             </div>
           )}
           {scaMode === 'SIMULATED' && (
             <div className="px-3 py-2 rounded-lg bg-gold-400/10 border border-gold-400/30 caption-4 text-gold-300">
-              <span>Telegram non configuré dans <code>.env</code> — code de test simulé : </span>
+              <span>{t('Telegram non configuré dans .env — code de test simulé : ', 'Telegram not configured in .env — simulated test code: ')}</span>
               <strong className="font-mono text-gold-400 tracking-widest">{simulatedCode}</strong>
             </div>
           )}
           {scaMode === 'OFFLINE' && (
             <div className="px-3 py-2 rounded-lg bg-obsidian-900 border border-obsidian-700 caption-4 text-platinum-400">
-              <span>Mode autonome (notification-service hors-ligne) : saisissez un code démo à 6 chiffres (ex. 123456).</span>
+              <span>{t('Mode autonome (notification-service hors-ligne) : saisissez un code démo à 6 chiffres (ex. 123456).', 'Standalone mode (notification-service offline): enter any 6-digit demo code (e.g. 123456).')}</span>
             </div>
           )}
         </div>
@@ -191,7 +194,7 @@ export const StepMfa: React.FC = () => {
               ref={(el) => (inputRefs.current[idx] = el)}
               type="text"
               inputMode="numeric"
-              aria-label={`Chiffre ${idx + 1} sur 6`}
+              aria-label={t(`Chiffre ${idx + 1} sur 6`, `Digit ${idx + 1} of 6`)}
               maxLength={1}
               value={digit}
               onChange={(e) => handleDigitChange(idx, e.target.value)}
@@ -209,7 +212,7 @@ export const StepMfa: React.FC = () => {
 
         {/* Countdown timer & Resend */}
         <div className="flex flex-wrap items-center justify-center gap-2 caption-4 text-platinum-400">
-          <span>Code valide pendant encore :</span>
+          <span>{t('Code valide pendant encore :', 'Code valid for:')}</span>
           <span className="font-mono tabular-nums font-semibold text-gold-400">
             {Math.floor(countdown / 60)}:{(countdown % 60).toString().padStart(2, '0')}
           </span>
@@ -222,7 +225,7 @@ export const StepMfa: React.FC = () => {
             className="inline-flex items-center gap-1 text-gold-400 hover:underline ml-2 cursor-pointer"
           >
             <ArrowsClockwise className="w-3.5 h-3.5" />
-            <span>Renvoyer un code</span>
+            <span>{t('Renvoyer un code', 'Resend code')}</span>
           </button>
         </div>
 
@@ -245,7 +248,7 @@ export const StepMfa: React.FC = () => {
           disabled={busy}
         >
           <ArrowLeft className="w-4 h-4 shrink-0" />
-          <span>Retour au récapitulatif</span>
+          <span>{t('Retour au récapitulatif', 'Back to review')}</span>
         </Button>
 
         <Button
@@ -261,14 +264,17 @@ export const StepMfa: React.FC = () => {
               <CircleNotch className="h-4 w-4 animate-spin shrink-0" />
               <span>
                 {isVerifyingSca
-                  ? 'Vérification SCA Telegram…'
-                  : `Compensation en cours… (${pendingCount} requête${pendingCount > 1 ? 's' : ''}, même clé)`}
+                  ? t('Vérification SCA Telegram…', 'Verifying Telegram SCA…')
+                  : t(
+                      `Compensation en cours… (${pendingCount} requête${pendingCount > 1 ? 's' : ''}, même clé)`,
+                      `Clearing in progress… (${pendingCount} request${pendingCount > 1 ? 's' : ''}, same key)`
+                    )}
               </span>
             </>
           ) : (
             <>
               <Lock className="w-4 h-4 shrink-0" />
-              <span>Confirmer le virement</span>
+              <span>{t('Confirmer le virement', 'Confirm transfer')}</span>
             </>
           )}
         </Button>

@@ -14,6 +14,7 @@ import { Transaction } from '../transactions.types';
 import { formatMinorToCurrency } from '../../../shared/lib/money';
 import { maskIban, INTERNAL_ACCOUNTS } from '../../../shared/lib/iban';
 import { Button } from '@/shared/ui';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 interface TransactionDrawerProps {
   transaction: Transaction | null;
@@ -26,6 +27,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
   transaction,
   onClose,
 }) => {
+  const { locale, t } = useI18n();
   const [copiedId, setCopiedId] = useState(false);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
   const dateObj = new Date(transaction.createdAt);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label="Détails de l’opération">
+    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label={t('Détails de l’opération', 'Transaction details')}>
       {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -81,7 +83,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
                     : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/25'
                 }`}
               >
-                {isDebit ? 'Débit bancaire' : 'Crédit bancaire'}
+                {isDebit ? t('Débit bancaire', 'Bank debit') : t('Crédit bancaire', 'Bank credit')}
               </span>
               <span className="px-2 py-0.5 rounded-md caption-4 font-mono text-emerald-500 bg-emerald-500/10 border border-emerald-500/25">
                 {transaction.status}
@@ -92,7 +94,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
               type="button"
               onClick={onClose}
               className="p-2 rounded-lg text-platinum-400 hover:text-platinum-50 hover:bg-obsidian-800 transition-colors cursor-pointer"
-              aria-label="Fermer"
+              aria-label={t('Fermer', 'Close')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -102,7 +104,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
           <div className="p-6 space-y-6 flex-1">
             {/* Amount Banner */}
             <div className="text-center py-5 px-4 bg-obsidian-900 rounded-xl border border-obsidian-700/80 space-y-1">
-              <span className="caption-4 text-platinum-400 block">Montant de l’opération</span>
+              <span className="caption-4 text-platinum-400 block">{t('Montant de l’opération', 'Transaction amount')}</span>
               <div
                 className={`heading-4 font-mono tabular-nums ${
                   isDebit ? 'text-platinum-50' : 'text-emerald-500'
@@ -120,7 +122,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
             <div className="space-y-3">
               <div className="p-4 bg-obsidian-900 rounded-xl border border-obsidian-700/80">
                 <span className="caption-5 text-platinum-400 block">
-                  {isDebit ? 'Compte émetteur (Vous)' : 'Compte émetteur'}
+                  {isDebit ? t('Compte émetteur (Vous)', 'Sending account (You)') : t('Compte émetteur', 'Sending account')}
                 </span>
                 <span className="caption-3 text-platinum-50 block mt-0.5">
                   {isDebit ? userAccount.holderName : transaction.counterpartyName}
@@ -132,7 +134,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
 
               <div className="p-4 bg-obsidian-900 rounded-xl border border-gold-400/30">
                 <span className="caption-5 text-gold-400 block">
-                  {isDebit ? 'Bénéficiaire crédité' : 'Compte crédité (Vous)'}
+                  {isDebit ? t('Bénéficiaire crédité', 'Credited beneficiary') : t('Compte crédité (Vous)', 'Credited account (You)')}
                 </span>
                 <span className="caption-3 text-platinum-50 block mt-0.5">
                   {isDebit ? transaction.counterpartyName : userAccount.holderName}
@@ -148,10 +150,10 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
               <div className="p-3.5 bg-obsidian-900 rounded-xl border border-obsidian-700/80">
                 <div className="flex items-center gap-1.5 text-platinum-400 caption-5 mb-1">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>Date d’exécution</span>
+                  <span>{t('Date d’exécution', 'Execution date')}</span>
                 </div>
                 <span className="caption-3 text-platinum-50 block">
-                  {dateObj.toLocaleDateString('fr-FR', {
+                  {dateObj.toLocaleDateString(locale, {
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric',
@@ -162,10 +164,10 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
               <div className="p-3.5 bg-obsidian-900 rounded-xl border border-obsidian-700/80">
                 <div className="flex items-center gap-1.5 text-platinum-400 caption-5 mb-1">
                   <Clock className="w-3.5 h-3.5" />
-                  <span>Compensation</span>
+                  <span>{t('Compensation', 'Clearing')}</span>
                 </div>
                 <span className="caption-3 font-mono tabular-nums text-platinum-50 block">
-                  {dateObj.toLocaleTimeString('fr-FR')} CET
+                  {dateObj.toLocaleTimeString(locale)} CET
                 </span>
               </div>
             </div>
@@ -173,7 +175,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
             {/* Zero-Trust Audit & Reference */}
             <div className="p-4 bg-obsidian-900 rounded-xl border border-obsidian-700/80 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="caption-5 text-platinum-400">Référence d’opération</span>
+                <span className="caption-5 text-platinum-400">{t('Référence d’opération', 'Operation reference')}</span>
                 <div className="flex items-center gap-1.5">
                   <span className="font-mono caption-3 text-gold-400">
                     {transaction.id}
@@ -182,8 +184,8 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
                     type="button"
                     onClick={handleCopyId}
                     className="p-1 rounded text-platinum-400 hover:text-platinum-50 hover:bg-obsidian-800 cursor-pointer"
-                    title="Copier la référence"
-                    aria-label="Copier la référence"
+                    title={t('Copier la référence', 'Copy reference')}
+                    aria-label={t('Copier la référence', 'Copy reference')}
                   >
                     {copiedId ? (
                       <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -198,7 +200,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
                 <div className="flex items-center justify-between gap-2 caption-5 border-t border-obsidian-700/60 pt-2.5">
                   <span className="text-platinum-400 flex items-center gap-1.5">
                     <Key className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-                    Clé d’idempotence
+                    {t('Clé d’idempotence', 'Idempotency key')}
                   </span>
                   <span className="font-mono text-platinum-400 truncate max-w-[170px]">
                     {transaction.idempotencyKey}
@@ -209,7 +211,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
               <div className="flex items-center justify-between gap-2 caption-5 border-t border-obsidian-700/60 pt-2.5">
                 <span className="text-platinum-400 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  Sceau Zero-Trust
+                  {t('Sceau Zero-Trust', 'Zero-Trust Seal')}
                 </span>
                 <span className="font-mono text-emerald-500 truncate max-w-[180px]">
                   {transaction.securitySealHash || 'ESTC-VERIFIED-HASH'}
@@ -228,7 +230,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
               className="w-full"
             >
               <Printer className="w-4 h-4 text-gold-400 shrink-0" />
-              <span>Télécharger le justificatif (PDF)</span>
+              <span>{t('Télécharger le justificatif (PDF)', 'Download receipt (PDF)')}</span>
             </Button>
           </div>
         </motion.div>

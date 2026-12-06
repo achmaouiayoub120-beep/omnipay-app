@@ -10,6 +10,7 @@ import {
   Input,
 } from '@/shared/ui';
 import { notifyTelegram } from '@/shared/lib/notifications.api';
+import { useI18n } from '@/shared/i18n/i18n.store';
 import { Key, ShieldCheck, PaperPlaneTilt, CheckCircle } from '@phosphor-icons/react';
 
 export interface ForgotPasswordDialogProps {
@@ -23,6 +24,7 @@ export function ForgotPasswordDialog({
   onOpenChange,
   initialUsername = '',
 }: ForgotPasswordDialogProps) {
+  const { t } = useI18n();
   const [identifier, setIdentifier] = useState(initialUsername);
   const [sent, setSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -53,13 +55,16 @@ export function ForgotPasswordDialog({
         <DialogHeader>
           <div className="flex items-center gap-2 text-gold-400 mb-1">
             <Key className="h-5 w-5 shrink-0" />
-            <span className="caption-3 tracking-wide">Procédure Zero-Trust</span>
+            <span className="caption-3 tracking-wide">{t('Procédure Zero-Trust', 'Zero-Trust Procedure')}</span>
           </div>
           <DialogTitle className="heading-6 text-platinum-50">
-            Récupération d’accès privé
+            {t('Récupération d’accès privé', 'Private Access Recovery')}
           </DialogTitle>
           <DialogDescription>
-            Par sécurité bancaire, aucun mot de passe n’est réinitialisé sans validation de l’administrateur de sécurité.
+            {t(
+              'Par sécurité bancaire, aucun mot de passe n’est réinitialisé sans validation de l’administrateur de sécurité.',
+              'For banking security, no password is reset without security administrator verification.'
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -68,24 +73,27 @@ export function ForgotPasswordDialog({
             <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3">
               <CheckCircle className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
               <div className="space-y-1 caption-4 text-platinum-200">
-                <p className="font-semibold text-platinum-50">Demande transmise</p>
+                <p className="font-semibold text-platinum-50">{t('Demande transmise', 'Request transmitted')}</p>
                 <p className="text-platinum-400">
-                  Une alerte de vérification d’identité a été transmise au canal de supervision pour{' '}
+                  {t(
+                    'Une alerte de vérification d’identité a été transmise au canal de supervision pour',
+                    'An identity verification alert has been sent to the supervision channel for'
+                  )}{' '}
                   <strong className="text-platinum-50">{identifier.trim()}</strong>.
                 </p>
               </div>
             </div>
             <DialogFooter>
               <Button type="button" variant="primary" size="sm" onClick={() => handleClose(false)}>
-                Fermer
+                {t('Fermer', 'Close')}
               </Button>
             </DialogFooter>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 py-2">
             <Input
-              label="Identifiant bancaire concerné"
-              placeholder="ex : alice"
+              label={t('Identifiant bancaire concerné', 'Affected banking identifier')}
+              placeholder={t('ex : alice', 'e.g. alice')}
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               required
@@ -94,7 +102,8 @@ export function ForgotPasswordDialog({
             <div className="p-3 rounded-lg bg-obsidian-950/70 border border-obsidian-700/70 caption-5 text-platinum-400 flex items-start gap-2">
               <ShieldCheck className="h-4 w-4 text-gold-400 shrink-0 mt-0.5" />
               <span>
-                Comptes de démonstration actifs : <code className="font-mono text-platinum-200">alice</code> (
+                {t('Comptes de démonstration actifs :', 'Active demo accounts:')}{' '}
+                <code className="font-mono text-platinum-200">alice</code> (
                 <code className="font-mono">alice-demo-pass</code>), <code className="font-mono text-platinum-200">bob</code> (
                 <code className="font-mono">bob-demo-pass</code>), <code className="font-mono text-platinum-200">admin</code> /{' '}
                 <code className="font-mono text-platinum-200">auditor</code> (<code className="font-mono">password</code>).
@@ -103,7 +112,7 @@ export function ForgotPasswordDialog({
 
             <DialogFooter className="gap-2 sm:gap-2">
               <Button type="button" variant="ghost" size="sm" onClick={() => handleClose(false)}>
-                Annuler
+                {t('Annuler', 'Cancel')}
               </Button>
               <Button
                 type="submit"
@@ -113,7 +122,7 @@ export function ForgotPasswordDialog({
                 disabled={!identifier.trim()}
               >
                 <PaperPlaneTilt className="h-4 w-4 shrink-0" />
-                <span>Notifier le support sécurité</span>
+                <span>{t('Notifier le support sécurité', 'Notify security support')}</span>
               </Button>
             </DialogFooter>
           </form>

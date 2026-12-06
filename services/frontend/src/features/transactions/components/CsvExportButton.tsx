@@ -3,6 +3,7 @@ import { DownloadSimple } from '@phosphor-icons/react';
 import { Transaction } from '../transactions.types';
 import { formatMinorToDecimal } from '../../../shared/lib/money';
 import { Button } from '@/shared/ui';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 interface CsvExportButtonProps {
   transactions: Transaction[];
@@ -13,22 +14,23 @@ export const CsvExportButton: React.FC<CsvExportButtonProps> = ({
   transactions,
   className,
 }) => {
+  const { t } = useI18n();
   const handleExportCsv = () => {
     if (transactions.length === 0) return;
 
     const headers = [
-      'Identifiant Transaction',
-      'Date (AAAA-MM-JJ)',
-      'Heure (UTC)',
-      'Type Opération',
-      'Contrepartie',
-      'IBAN Contrepartie',
-      'Catégorie',
-      'Motif / Référence',
-      'Montant USD',
-      'Frais USD',
-      'Statut',
-      'Sceau Cryptographique',
+      t('Identifiant Transaction', 'Transaction ID'),
+      t('Date (AAAA-MM-JJ)', 'Date (YYYY-MM-DD)'),
+      t('Heure (UTC)', 'Time (UTC)'),
+      t('Type Opération', 'Operation Type'),
+      t('Contrepartie', 'Counterparty'),
+      t('IBAN Contrepartie', 'Counterparty IBAN'),
+      t('Catégorie', 'Category'),
+      t('Motif / Référence', 'Reason / Reference'),
+      t('Montant USD', 'Amount USD'),
+      t('Frais USD', 'Fee USD'),
+      t('Statut', 'Status'),
+      t('Sceau Cryptographique', 'Cryptographic Seal'),
     ];
 
     const escapeCsv = (str: string) => {
@@ -85,7 +87,7 @@ export const CsvExportButton: React.FC<CsvExportButtonProps> = ({
       className={className}
     >
       <DownloadSimple className="w-4 h-4 text-gold-400 shrink-0" />
-      <span>Exporter CSV</span>
+      <span>{t('Exporter CSV', 'Export CSV')}</span>
     </Button>
   );
 };

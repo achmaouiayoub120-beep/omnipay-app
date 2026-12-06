@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import { useSecurityStore } from '../security.store';
 import { AuditSeverity } from '../security.types';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 const SEVERITY_CONFIG: Record<
   AuditSeverity,
@@ -32,6 +33,7 @@ const SEVERITY_CONFIG: Record<
 };
 
 export const AuditLogTable: React.FC = () => {
+  const { locale, t } = useI18n();
   const {
     filterSeverity,
     searchQuery,
@@ -49,13 +51,13 @@ export const AuditLogTable: React.FC = () => {
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <label htmlFor={searchInputId} className="sr-only">
-            Rechercher dans le journal d’audit
+            {t('Rechercher dans le journal d’audit', 'Search audit log')}
           </label>
           <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-platinum-400 pointer-events-none" />
           <input
             id={searchInputId}
             type="text"
-            placeholder="Rechercher par événement, acteur, IP ou détail..."
+            placeholder={t('Rechercher par événement, acteur, IP ou détail...', 'Search by event, actor, IP or detail...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full h-10 bg-obsidian-950 border border-obsidian-700 rounded-lg pl-10 pr-4 body-6 text-platinum-50 placeholder-platinum-500 focus:outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400 transition-colors"
@@ -66,7 +68,7 @@ export const AuditLogTable: React.FC = () => {
         <div className="flex items-center gap-1.5 bg-obsidian-950 p-1 rounded-lg border border-obsidian-700/80 overflow-x-auto">
           <span className="caption-4 text-platinum-400 px-2 flex items-center gap-1.5 shrink-0">
             <Funnel className="w-3.5 h-3.5" />
-            <span>Sévérité</span>
+            <span>{t('Sévérité', 'Severity')}</span>
           </span>
           {(['ALL', 'INFO', 'WARNING', 'CRITICAL'] as (AuditSeverity | 'ALL')[]).map((sev) => {
             const isSelected = filterSeverity === sev;
@@ -81,7 +83,7 @@ export const AuditLogTable: React.FC = () => {
                     : 'text-platinum-400 hover:text-platinum-50'
                 }`}
               >
-                {sev === 'ALL' ? 'Tous' : sev}
+                {sev === 'ALL' ? t('Tous', 'All') : sev}
               </button>
             );
           })}
@@ -93,19 +95,19 @@ export const AuditLogTable: React.FC = () => {
         <table className="w-full text-left text-xs text-platinum-200">
           <thead className="bg-obsidian-900 text-platinum-400 border-b border-obsidian-700/70 caption-3">
             <tr>
-              <th className="py-3 px-4 font-semibold">Horodatage (CET)</th>
-              <th className="py-3 px-4 font-semibold">Sévérité</th>
-              <th className="py-3 px-4 font-semibold">Événement & acteur</th>
-              <th className="py-3 px-4 font-semibold">Adresse IP</th>
-              <th className="py-3 px-4 font-semibold">Détails de traçabilité</th>
-              <th className="py-3 px-4 text-right font-semibold">Statut</th>
+              <th className="py-3 px-4 font-semibold">{t('Horodatage (CET)', 'Timestamp (CET)')}</th>
+              <th className="py-3 px-4 font-semibold">{t('Sévérité', 'Severity')}</th>
+              <th className="py-3 px-4 font-semibold">{t('Événement & acteur', 'Event & actor')}</th>
+              <th className="py-3 px-4 font-semibold">{t('Adresse IP', 'IP Address')}</th>
+              <th className="py-3 px-4 font-semibold">{t('Détails de traçabilité', 'Traceability details')}</th>
+              <th className="py-3 px-4 text-right font-semibold">{t('Statut', 'Status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-obsidian-700/50 font-mono">
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-8 text-center text-platinum-500 font-sans caption-2">
-                  Aucun événement d’audit ne correspond aux filtres.
+                  {t('Aucun événement d’audit ne correspond aux filtres.', 'No audit events match current filters.')}
                 </td>
               </tr>
             ) : (
@@ -116,7 +118,7 @@ export const AuditLogTable: React.FC = () => {
                 return (
                   <tr key={log.id} className="hover:bg-obsidian-900/70 transition-colors">
                     <td className="py-3 px-4 text-platinum-400 whitespace-nowrap tabular-nums">
-                      {new Date(log.timestamp).toLocaleTimeString('fr-FR', {
+                      {new Date(log.timestamp).toLocaleTimeString(locale, {
                         hour: '2-digit',
                         minute: '2-digit',
                         second: '2-digit',

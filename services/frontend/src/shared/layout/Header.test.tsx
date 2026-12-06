@@ -3,9 +3,11 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { Header } from './Header';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useTransferStore } from '@/features/transfers/transfers.store';
+import { useI18nStore } from '@/shared/i18n/i18n.store';
 
 describe('Header — Navigation Logo & Confirmation de Déconnexion Bancaire', () => {
   beforeEach(() => {
+    useI18nStore.getState().setLang('fr');
     useAuthStore.setState({
       session: {
         username: 'alice',
@@ -56,5 +58,18 @@ describe('Header — Navigation Logo & Confirmation de Déconnexion Bancaire', (
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(useAuthStore.getState().session).toBeNull();
     expect(useTransferStore.getState().draft.amountMinor).toBe(0);
+  });
+
+  it('permet de basculer FR / EN à l’intérieur de l’application connectée', () => {
+    render(<Header activeTab="dashboard" onSelectTab={vi.fn()} />);
+
+    expect(screen.getByText('Vue d’ensemble')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(screen.getByText('Overview')).toBeTruthy();
+    expect(screen.getByText('Transfers')).toBeTruthy();
+    expect(screen.getByText('Security')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'FR' }));
+    expect(screen.getByText('Vue d’ensemble')).toBeTruthy();
   });
 });

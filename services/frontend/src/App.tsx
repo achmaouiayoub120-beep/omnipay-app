@@ -28,6 +28,7 @@ import {
 } from '@/features/security/rbac';
 import { INTERNAL_ACCOUNTS, accountIdForUsername } from '@/shared/lib/iban';
 import { formatMinorToCurrency } from '@/shared/lib/money';
+import { useI18n } from '@/shared/i18n/i18n.store';
 import {
   Button,
   Badge,
@@ -57,6 +58,7 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export function App() {
   const { isAuthenticated, session } = useAuthStore();
+  const { lang, t } = useI18n();
   const { cards } = useCardsStore();
   const {
     transactions,
@@ -76,7 +78,7 @@ export function App() {
   const transfersAllowed = canPerformTransfers(session);
   const cardManagementAllowed = canManageCards(session);
   const controlTowerAllowed = canAccessControlTower(session);
-  const roleInfo = getRoleBadgeInfo(session?.roles || ['ROLE_USER']);
+  const roleInfo = getRoleBadgeInfo(session?.roles || ['ROLE_USER'], lang);
 
   // Charger les transactions réelles dès l'authentification
   useEffect(() => {
@@ -179,15 +181,15 @@ export function App() {
       <Dialog open={commandOpen} onOpenChange={setCommandOpen}>
         <DialogContent className="max-w-lg p-0 overflow-hidden">
           <DialogHeader className="p-4 border-b border-obsidian-700/70">
-            <DialogTitle className="sr-only">Recherche rapide OmniPay</DialogTitle>
+            <DialogTitle className="sr-only">{t('Recherche rapide OmniPay', 'OmniPay Quick Search')}</DialogTitle>
             <DialogDescription className="sr-only">
-              Rechercher une transaction ou naviguer entre les modules
+              {t('Rechercher une transaction ou naviguer entre les modules', 'Search a transaction or navigate between modules')}
             </DialogDescription>
             <div className="relative flex items-center">
               <MagnifyingGlass className="h-4 w-4 text-gold-400 shrink-0 mr-3" />
               <input
                 type="text"
-                placeholder="Rechercher une opération, un bénéficiaire ou une action..."
+                placeholder={t('Rechercher une opération, un bénéficiaire ou une action...', 'Search an operation, beneficiary, or action...')}
                 value={commandQuery}
                 onChange={(e) => setCommandQuery(e.target.value)}
                 className="w-full bg-transparent body-5 text-platinum-50 placeholder-platinum-500 focus:outline-none"
@@ -198,7 +200,7 @@ export function App() {
 
           <div className="p-3 space-y-4 max-h-80 overflow-y-auto">
             <div className="space-y-1">
-              <span className="px-2 caption-5 text-platinum-500 block">Navigation directe</span>
+              <span className="px-2 caption-5 text-platinum-500 block">{t('Navigation directe', 'Direct navigation')}</span>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -208,7 +210,7 @@ export function App() {
                   }}
                   className="p-2.5 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
                 >
-                  Vue d’ensemble
+                  {t('Vue d’ensemble', 'Overview')}
                 </button>
                 {transfersAllowed && (
                   <button
@@ -219,7 +221,7 @@ export function App() {
                     }}
                     className="p-2.5 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
                   >
-                    Nouveau virement SEPA
+                    {t('Nouveau virement SEPA', 'New SEPA transfer')}
                   </button>
                 )}
                 <button
@@ -230,7 +232,7 @@ export function App() {
                   }}
                   className="p-2.5 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
                 >
-                  Historique complet
+                  {t('Historique complet', 'Full history')}
                 </button>
                 <button
                   type="button"
@@ -240,14 +242,14 @@ export function App() {
                   }}
                   className="p-2.5 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
                 >
-                  Centre de sécurité
+                  {t('Centre de sécurité', 'Security center')}
                 </button>
               </div>
             </div>
 
             {commandResults.length > 0 && (
               <div className="space-y-1">
-                <span className="px-2 caption-5 text-platinum-500 block">Opérations correspondantes</span>
+                <span className="px-2 caption-5 text-platinum-500 block">{t('Opérations correspondantes', 'Matching operations')}</span>
                 <div className="space-y-1">
                   {commandResults.map((tx) => (
                     <button
@@ -289,7 +291,7 @@ export function App() {
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="caption-3 text-gold-400">
-                  Espace bancaire privé
+                  {t('Espace bancaire privé', 'Private banking space')}
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded-md text-xs font-semibold border ${roleInfo.badgeClass}`}
@@ -298,7 +300,7 @@ export function App() {
                 </span>
               </div>
               <h1 className="heading-5 sm:heading-4 text-platinum-50">
-                Bienvenue, {accountData.holderName.split(' ')[0]}
+                {t('Bienvenue', 'Welcome')}, {accountData.holderName.split(' ')[0]}
               </h1>
             </div>
 
@@ -310,7 +312,7 @@ export function App() {
                   onClick={() => setActiveTab('transfers')}
                 >
                   <PaperPlaneTilt className="h-4 w-4 shrink-0" />
-                  <span>Nouveau virement</span>
+                  <span>{t('Nouveau virement', 'New transfer')}</span>
                 </Button>
               )}
               {controlTowerAllowed && (
@@ -320,7 +322,7 @@ export function App() {
                   onClick={openDrawer}
                 >
                   <Gauge className="h-4 w-4 text-gold-400 shrink-0" />
-                  <span>Tour de contrôle</span>
+                  <span>{t('Tour de contrôle', 'Control Tower')}</span>
                 </Button>
               )}
             </div>
@@ -362,14 +364,14 @@ export function App() {
                       <div>
                         <CardTitle className="flex items-center gap-2">
                           <CreditCard className="h-5 w-5 text-gold-400 shrink-0" />
-                          <span>Carte Ultra Platinum</span>
+                          <span>{t('Carte Ultra Platinum', 'Ultra Platinum Card')}</span>
                         </CardTitle>
                         <CardDescription>
-                          Titulaire : {activeCard.cardholderName}
+                          {t('Titulaire :', 'Cardholder:')} {activeCard.cardholderName}
                         </CardDescription>
                       </div>
                       <Badge variant={activeCard.isFrozen ? 'danger' : 'gold'} dot>
-                        {activeCard.isFrozen ? 'Gelée' : 'Active'}
+                        {activeCard.isFrozen ? t('Gelée', 'Frozen') : t('Active', 'Active')}
                       </Badge>
                     </CardHeader>
 
@@ -391,10 +393,13 @@ export function App() {
                         <Receipt className="h-5 w-5 text-gold-400 shrink-0" />
                         <div>
                           <h3 className="title-3 text-platinum-50 font-semibold">
-                            Activité récente du compte
+                            {t('Activité récente du compte', 'Recent account activity')}
                           </h3>
                           <p className="caption-5 text-platinum-400">
-                            Cliquez sur une ligne pour consulter son sceau cryptographique.
+                            {t(
+                              'Cliquez sur une ligne pour consulter son sceau cryptographique.',
+                              'Click any row to inspect its cryptographic seal.'
+                            )}
                           </p>
                         </div>
                       </div>
@@ -403,7 +408,7 @@ export function App() {
                         onClick={() => setActiveTab('history')}
                         className="inline-flex items-center gap-1 caption-3 text-gold-400 hover:text-gold-300 transition-colors cursor-pointer shrink-0"
                       >
-                        <span>Tout voir</span>
+                        <span>{t('Tout voir', 'View all')}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -417,7 +422,10 @@ export function App() {
                     ) : recentTransactions.length === 0 ? (
                       <div className="p-6 text-center rounded-lg bg-obsidian-950/60 border border-obsidian-700/60">
                         <p className="caption-2 text-platinum-400">
-                          Aucune opération enregistrée sur cette session.
+                          {t(
+                            'Aucune opération enregistrée sur cette session.',
+                            'No operations recorded in this session.'
+                          )}
                         </p>
                       </div>
                     ) : (
@@ -439,7 +447,7 @@ export function App() {
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
                         <h3 className="title-3 text-platinum-50 font-semibold">
-                          Posture Zero-Trust & accès rapides
+                          {t('Posture Zero-Trust & accès rapides', 'Zero-Trust posture & quick actions')}
                         </h3>
                       </div>
                       <button
@@ -447,7 +455,7 @@ export function App() {
                         onClick={() => setActiveTab('security')}
                         className="inline-flex items-center gap-1 caption-3 text-platinum-200 hover:text-gold-400 transition-colors cursor-pointer shrink-0"
                       >
-                        <span>Sécurité</span>
+                        <span>{t('Sécurité', 'Security')}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -455,27 +463,30 @@ export function App() {
                     {/* Indicateurs réels de sécurité & SLO */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-3">
                       <div className="p-3.5 rounded-lg bg-obsidian-950/70 border border-obsidian-700/70 space-y-1">
-                        <span className="caption-5 text-platinum-400">Sessions JWT</span>
+                        <span className="caption-5 text-platinum-400">{t('Sessions JWT', 'JWT Sessions')}</span>
                         <div className="title-3 font-mono tabular-nums text-platinum-50">
-                          {activeSessions.length} active{activeSessions.length > 1 ? 's' : ''}
+                          {activeSessions.length} {t(`active${activeSessions.length > 1 ? 's' : ''}`, 'active')}
                         </div>
                         <span className="caption-5 text-emerald-500">
-                          {trustedDevices.length} clés FIDO2
+                          {trustedDevices.length} {t('clés FIDO2', 'FIDO2 keys')}
                         </span>
                       </div>
 
                       <div className="p-3.5 rounded-lg bg-obsidian-950/70 border border-obsidian-700/70 space-y-1">
-                        <span className="caption-5 text-platinum-400">Sonde eBPF</span>
+                        <span className="caption-5 text-platinum-400">{t('Sonde eBPF', 'eBPF Sensor')}</span>
                         <div className="title-3 font-mono tabular-nums text-platinum-50">
                           {metrics.falco.status}
                         </div>
                         <span className="caption-5 text-platinum-400 tabular-nums">
-                          {criticalEventsCount} alerte{criticalEventsCount > 1 ? 's' : ''} critique{criticalEventsCount > 1 ? 's' : ''}
+                          {criticalEventsCount} {t(
+                            `alerte${criticalEventsCount > 1 ? 's' : ''} critique${criticalEventsCount > 1 ? 's' : ''}`,
+                            `critical alert${criticalEventsCount > 1 ? 's' : ''}`
+                          )}
                         </span>
                       </div>
 
                       <div className="p-3.5 rounded-lg bg-obsidian-950/70 border border-obsidian-700/70 space-y-1">
-                        <span className="caption-5 text-platinum-400">SLO cluster</span>
+                        <span className="caption-5 text-platinum-400">{t('SLO cluster', 'Cluster SLO')}</span>
                         <div className="title-3 font-mono tabular-nums text-emerald-500 flex items-center gap-1.5">
                           <Pulse className="h-4 w-4 shrink-0" />
                           <span>{metrics.slo.availabilityPercent}%</span>
@@ -496,7 +507,7 @@ export function App() {
                           className="w-full"
                         >
                           <PaperPlaneTilt className="h-4 w-4 shrink-0" />
-                          <span>Virement</span>
+                          <span>{t('Virement', 'Transfer')}</span>
                         </Button>
                       )}
                       <Button
@@ -506,7 +517,7 @@ export function App() {
                         className="w-full"
                       >
                         <Receipt className="h-4 w-4 shrink-0" />
-                        <span>Historique</span>
+                        <span>{t('Historique', 'History')}</span>
                       </Button>
                       <Button
                         variant="secondary"
@@ -515,7 +526,7 @@ export function App() {
                         className="w-full"
                       >
                         <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
-                        <span>Audit RBAC</span>
+                        <span>{t('Audit RBAC', 'RBAC Audit')}</span>
                       </Button>
                       {controlTowerAllowed && (
                         <Button
@@ -525,7 +536,7 @@ export function App() {
                           className="w-full"
                         >
                           <Gauge className="h-4 w-4 shrink-0" />
-                          <span>Mode Jury</span>
+                          <span>{t('Mode Jury', 'Jury Mode')}</span>
                         </Button>
                       )}
                     </div>

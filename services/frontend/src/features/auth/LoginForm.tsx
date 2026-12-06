@@ -5,7 +5,8 @@ import { useAuthStore } from './auth.store';
 import { InteractiveAuthCard3D } from './InteractiveAuthCard3D';
 import { RegisterWizard } from './RegisterWizard';
 import { ForgotPasswordDialog } from './ForgotPasswordDialog';
-import { loginSchema } from './auth.schemas';
+import { createLoginSchema } from './auth.schemas';
+import { useI18n } from '@/shared/i18n/i18n.store';
 import {
   Lock,
   User,
@@ -15,7 +16,6 @@ import {
   ArrowRight,
   CheckCircle,
   Globe,
-  CaretDown,
 } from '@phosphor-icons/react';
 import logoImg from '@/assets/logo.png';
 
@@ -31,9 +31,10 @@ export function getDemoPassword(u: string): string {
 
 export function LoginForm() {
   const { login } = useAuthStore();
+  const { lang, setLang, t } = useI18n();
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [regStep, setRegStep] = useState<1 | 2 | 3 | 4>(1);
-  const [lang, setLang] = useState<'FR' | 'EN'>('FR');
+  const [holderPreview, setHolderPreview] = useState('');
   const [username, setUsername] = useState(() => {
     try {
       return localStorage.getItem(REMEMBERED_USERNAME_KEY) || 'alice';
@@ -86,9 +87,12 @@ export function LoginForm() {
     e.preventDefault();
     setError(null);
 
-    const parsed = loginSchema.safeParse({ username, password, rememberIdentifier });
+    const parsed = createLoginSchema(lang).safeParse({ username, password, rememberIdentifier });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message || 'Veuillez vérifier vos identifiants.');
+      setError(
+        parsed.error.issues[0]?.message ||
+          t('Veuillez vérifier vos identifiants.', 'Please check your credentials.')
+      );
       return;
     }
 
@@ -96,7 +100,9 @@ export function LoginForm() {
       setIsLoading(true);
       await login({ username: parsed.data.username, password: parsed.data.password });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Identifiants invalides.');
+      setError(
+        err instanceof Error ? err.message : t('Identifiants invalides.', 'Invalid credentials.')
+      );
     } finally {
       setIsLoading(false);
     }
@@ -113,6 +119,7 @@ export function LoginForm() {
       setUsername(createdUser);
       setPassword('');
     }
+    setHolderPreview('');
     setError(null);
     setAuthTab('login');
   };
@@ -120,8 +127,8 @@ export function LoginForm() {
   const demoAccounts = [
     { id: 'alice', name: 'Alice Dupont', detail: '(1 000,00 $)' },
     { id: 'bob', name: 'Bob Martin', detail: '(500,00 $)' },
-    { id: 'admin', name: 'Administrateur', detail: '(ROLE_ADMIN)' },
-    { id: 'auditor', name: 'Auditeur', detail: '(ROLE_AUDITOR)' },
+    { id: 'admin', name: t('Administrateur', 'Administrator'), detail: '(ROLE_ADMIN)' },
+    { id: 'auditor', name: t('Auditeur', 'Auditor'), detail: '(ROLE_AUDITOR)' },
   ];
 
   const isRegister = authTab === 'register';
@@ -147,7 +154,9 @@ export function LoginForm() {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-obsidian-900/90 border border-[#C5A15A]/45 caption-4 font-semibold text-platinum-50 shadow-elevation-1">
             <ShieldCheck className="h-4 w-4 text-gold-400 shrink-0" weight="fill" />
             <span>
-              {isRegister ? 'Inscription sécurisée' : 'Banque Sécurisée • Confiance Absolue'}
+              {isRegister
+                ? t('Inscription sécurisée', 'Secure onboarding')
+                : t('Banque Sécurisée • Confiance Absolue', 'Secure Banking • Absolute Trust')}
             </span>
           </div>
 
@@ -155,36 +164,45 @@ export function LoginForm() {
           <div className="space-y-3 max-w-[620px]">
             {isRegister ? (
               <h1 className="heading-3 sm:heading-2 text-platinum-50 leading-[1.08] tracking-tight">
-                Rejoignez OmniPay
+                {t('Rejoignez OmniPay', 'Join OmniPay')}
                 <br />
-                en toute{' '}
-                <span className="text-gold-400">confiance</span>
+                {t('en toute', 'with total')}{' '}
+                <span className="text-gold-400">{t('confiance', 'confidence')}</span>
               </h1>
             ) : (
               <h1 className="heading-3 sm:heading-2 text-platinum-50 leading-[1.08] tracking-tight">
-                Votre patrimoine mérite
+                {t('Votre patrimoine mérite', 'Your wealth deserves')}
                 <br />
-                une sécurité{' '}
-                <span className="text-gold-400">sans compromis.</span>
+                {t('une sécurité', 'security')}{' '}
+                <span className="text-gold-400">{t('sans compromis.', 'without compromise.')}</span>
               </h1>
             )}
 
             <p className="body-3 text-platinum-200 max-w-lg">
               {isRegister
-                ? 'Accédez à une expérience bancaire d’exception, alliant innovation, sécurité et performance.'
-                : 'Découvrez une expérience bancaire d’exception, alliant innovation, sécurité et performance.'}
+                ? t(
+                    'Accédez à une expérience bancaire d’exception, alliant innovation, sécurité et performance.',
+                    'Access an exceptional private banking experience combining innovation, security, and performance.'
+                  )
+                : t(
+                    'Découvrez une expérience bancaire d’exception, alliant innovation, sécurité et performance.',
+                    'Discover an exceptional private banking experience combining innovation, security, and performance.'
+                  )}
             </p>
           </div>
 
           {/* 3D Interactive Card on Gold Pedestal + 4 Floating Indicators */}
-          <InteractiveAuthCard3D variant={authTab} />
+          <InteractiveAuthCard3D
+            variant={authTab}
+            holderPreview={isRegister ? holderPreview : undefined}
+          />
         </div>
 
         {/* Right Section — Luxury Authentication Card */}
         <div className="lg:col-span-5 w-full max-w-[470px] mx-auto lg:ml-auto lg:mr-0">
           <Card className="rounded-3xl border-[#C5A15A]/30 bg-obsidian-900/95 backdrop-blur-xl shadow-elevation-3 overflow-hidden">
             <CardContent className="p-6 sm:p-7 space-y-5">
-              {/* Top Row inside card: Logo + Language / Step Indicator */}
+              {/* Top Row inside card: Logo + FR/EN Switcher + Step Indicator */}
               <div className="flex items-center justify-between gap-3">
                 <img
                   src={logoImg}
@@ -192,53 +210,85 @@ export function LoginForm() {
                   className="h-9 sm:h-10 w-auto object-contain"
                 />
 
-                {!isRegister ? (
-                  <button
-                    type="button"
-                    onClick={() => setLang((l) => (l === 'FR' ? 'EN' : 'FR'))}
-                    aria-label="Langue de l’interface"
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-obsidian-950/70 border border-obsidian-700/80 caption-4 font-medium text-platinum-200 hover:border-[#C5A15A]/50 transition-colors cursor-pointer"
+                <div className="flex items-center gap-2">
+                  {/* Functional FR / EN Pill Switcher */}
+                  <div
+                    role="group"
+                    aria-label={t('Langue de l’interface', 'Interface language')}
+                    className="inline-flex items-center p-0.5 rounded-full bg-obsidian-950/75 border border-obsidian-700/80 shadow-sm"
                   >
-                    <Globe className="h-3.5 w-3.5 text-platinum-400" />
-                    <span>{lang}</span>
-                    <CaretDown className="h-3 w-3 text-platinum-400" />
-                  </button>
-                ) : (
-                  <div className="text-right space-y-1.5 min-w-[132px]">
-                    <span className="block caption-4 font-semibold text-platinum-200">
-                      Étape {displayStep} sur 3
-                    </span>
-                    <div className="flex items-center gap-1.5 justify-end">
-                      {[1, 2, 3].map((stepIdx) => (
-                        <div key={stepIdx} className="flex items-center gap-1">
-                          <span
-                            className={`h-1.5 w-7 rounded-full transition-colors duration-300 ${
-                              displayStep >= stepIdx ? 'bg-gold-400' : 'bg-obsidian-700'
-                            }`}
-                          />
-                        </div>
-                      ))}
-                    </div>
+                    <Globe className="h-3.5 w-3.5 text-gold-400 mx-1.5 shrink-0" />
+                    <button
+                      type="button"
+                      onClick={() => setLang('fr')}
+                      aria-pressed={lang === 'fr'}
+                      title="Français"
+                      className={`px-2 py-0.5 rounded-full caption-5 font-semibold transition-colors cursor-pointer ${
+                        lang === 'fr'
+                          ? 'bg-gold-400 text-obsidian-950'
+                          : 'text-platinum-400 hover:text-platinum-50'
+                      }`}
+                    >
+                      FR
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLang('en')}
+                      aria-pressed={lang === 'en'}
+                      title="English"
+                      className={`px-2 py-0.5 rounded-full caption-5 font-semibold transition-colors cursor-pointer ${
+                        lang === 'en'
+                          ? 'bg-gold-400 text-obsidian-950'
+                          : 'text-platinum-400 hover:text-platinum-50'
+                      }`}
+                    >
+                      EN
+                    </button>
                   </div>
-                )}
+                </div>
               </div>
+
+              {/* Registration 3-Step Bar */}
+              {isRegister && (
+                <div className="flex items-center justify-between gap-3 pt-0.5">
+                  <span className="caption-4 font-semibold text-platinum-200">
+                    {t(`Étape ${displayStep} sur 3`, `Step ${displayStep} of 3`)}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {[1, 2, 3].map((stepIdx) => (
+                      <span
+                        key={stepIdx}
+                        className={`h-1.5 w-9 rounded-full transition-colors duration-300 ${
+                          displayStep >= stepIdx ? 'bg-gold-400' : 'bg-obsidian-700'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Card Title & Subtitle */}
               <div className="space-y-1.5">
                 <h2 className="heading-6 text-platinum-50">
                   {isRegister ? (
-                    'Créer votre compte'
+                    t('Créer votre compte', 'Create your account')
                   ) : (
                     <>
-                      Bienvenue dans votre{' '}
-                      <span className="text-gold-400">espace privé</span>
+                      {t('Bienvenue dans votre', 'Welcome to your')}{' '}
+                      <span className="text-gold-400">{t('espace privé', 'private vault')}</span>
                     </>
                   )}
                 </h2>
                 <p className="caption-2 text-platinum-400">
                   {isRegister
-                    ? 'Commencez votre inscription en quelques étapes simples.'
-                    : 'Connectez-vous à votre environnement bancaire sécurisé.'}
+                    ? t(
+                        'Commencez votre inscription en quelques étapes simples.',
+                        'Complete your private banking onboarding in a few simple steps.'
+                      )
+                    : t(
+                        'Connectez-vous à votre environnement bancaire sécurisé.',
+                        'Sign in to your secured private banking environment.'
+                      )}
                 </p>
               </div>
 
@@ -256,14 +306,14 @@ export function LoginForm() {
                     <div className="flex justify-center">
                       <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/25 caption-4 font-medium text-emerald-500">
                         <ShieldCheck className="h-4 w-4 shrink-0" weight="fill" />
-                        <span>Session chiffrée et protégée</span>
+                        <span>{t('Session chiffrée et protégée', 'Encrypted & protected session')}</span>
                       </div>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-3.5">
                       <Input
-                        label="Identifiant bancaire"
-                        placeholder="ex : alice, bob, admin"
+                        label={t('Identifiant bancaire', 'Banking identifier')}
+                        placeholder={t('ex : alice, bob, admin', 'e.g. alice, bob, admin')}
                         value={username}
                         onChange={(e) => handleUsernameChange(e.target.value)}
                         leftIcon={<User className="h-4 w-4" />}
@@ -278,7 +328,7 @@ export function LoginForm() {
                       />
 
                       <Input
-                        label="Mot de passe"
+                        label={t('Mot de passe', 'Password')}
                         type={showPassword ? 'text' : 'password'}
                         placeholder="••••••••••••"
                         value={password}
@@ -291,7 +341,11 @@ export function LoginForm() {
                           <button
                             type="button"
                             onClick={() => setShowPassword((prev) => !prev)}
-                            aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                            aria-label={
+                              showPassword
+                                ? t('Masquer le mot de passe', 'Hide password')
+                                : t('Afficher le mot de passe', 'Show password')
+                            }
                             className="text-platinum-400 hover:text-platinum-50 transition-colors cursor-pointer"
                           >
                             {showPassword ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -310,7 +364,7 @@ export function LoginForm() {
                             onChange={(e) => setRememberIdentifier(e.target.checked)}
                             className="h-4 w-4 accent-[#94702D] rounded cursor-pointer"
                           />
-                          <span>Se souvenir de mon identifiant</span>
+                          <span>{t('Se souvenir de mon identifiant', 'Remember my identifier')}</span>
                         </label>
 
                         <button
@@ -318,7 +372,7 @@ export function LoginForm() {
                           onClick={() => setForgotOpen(true)}
                           className="caption-4 text-gold-400 hover:underline cursor-pointer"
                         >
-                          Mot de passe oublié ?
+                          {t('Mot de passe oublié ?', 'Forgot password?')}
                         </button>
                       </div>
 
@@ -338,21 +392,21 @@ export function LoginForm() {
                         className="w-full rounded-full champagne-button-surface border-0 mt-1"
                         isLoading={isLoading}
                       >
-                        <span>Se connecter</span>
+                        <span>{t('Se connecter', 'Sign in')}</span>
                         <ArrowRight className="h-4 w-4 shrink-0" />
                       </Button>
                     </form>
 
-                    {/* Divider "Ou se connecter avec" */}
+                    {/* Divider */}
                     <div className="relative flex items-center py-1">
                       <div className="flex-grow border-t border-obsidian-700/80" />
                       <span className="shrink mx-3 caption-5 text-platinum-400">
-                        Ou se connecter avec
+                        {t('Ou se connecter avec', 'Or quick sign in with')}
                       </span>
                       <div className="flex-grow border-t border-obsidian-700/80" />
                     </div>
 
-                    {/* Quick Demo Accounts (conservés pour connexion rapide) */}
+                    {/* Quick Demo Accounts */}
                     <div className="grid grid-cols-2 gap-2">
                       {demoAccounts.map((acc) => {
                         const isSelected = username.trim().toLowerCase() === acc.id;
@@ -383,7 +437,7 @@ export function LoginForm() {
 
                     {/* Bottom link to Register */}
                     <div className="pt-1 text-center caption-4 text-platinum-400">
-                      <span>Vous n’avez pas de compte ? </span>
+                      <span>{t('Vous n’avez pas de compte ?', 'Don’t have an account?')} </span>
                       <button
                         type="button"
                         onClick={() => {
@@ -393,7 +447,7 @@ export function LoginForm() {
                         }}
                         className="inline-flex items-center gap-1 font-semibold text-gold-400 hover:underline cursor-pointer"
                       >
-                        <span>Créer un compte</span>
+                        <span>{t('Créer un compte', 'Create an account')}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -409,6 +463,7 @@ export function LoginForm() {
                     <RegisterWizard
                       onSwitchToLogin={handleRegistrationCompleted}
                       onStepChange={setRegStep}
+                      onHolderPreviewChange={setHolderPreview}
                     />
                   </motion.div>
                 )}
@@ -418,7 +473,7 @@ export function LoginForm() {
         </div>
       </div>
 
-      {/* Bottom Trust Signature matching reference captures */}
+      {/* Bottom Trust Signature */}
       <div className="pt-2 flex items-center justify-center lg:justify-start gap-2.5 caption-5 tracking-[0.14em] uppercase text-platinum-400">
         {isRegister ? (
           <>

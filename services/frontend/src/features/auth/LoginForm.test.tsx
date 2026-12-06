@@ -4,10 +4,12 @@ import { LoginForm } from './LoginForm';
 import { MfaModal } from './MfaModal';
 import { useAuthStore } from './auth.store';
 import { evaluatePasswordStrength } from './auth.schemas';
+import { useI18nStore } from '@/shared/i18n/i18n.store';
 
 describe('LoginForm, Inscription 3 Étapes & MfaModal (Luxury Private Banking)', () => {
   beforeEach(() => {
     localStorage.clear();
+    useI18nStore.getState().setLang('fr');
     useAuthStore.getState().logout();
   });
 
@@ -134,5 +136,23 @@ describe('LoginForm, Inscription 3 Étapes & MfaModal (Luxury Private Banking)',
     await waitFor(() => {
       expect(useAuthStore.getState().isAuthenticated).toBe(true);
     });
+  });
+
+  it('bascule intégralement l’authentification en anglais et n’affiche aucun nom personnel sur la carte 3D', () => {
+    render(<LoginForm />);
+
+    // Vérifier qu'aucun nom personnel n'est gravé sur la carte 3D
+    expect(screen.queryByText(/AYOUB ACHMAOUI/i)).toBeNull();
+    expect(screen.getByText(/CARTE PRIVÉE • OMNIPAY/i)).toBeTruthy();
+
+    // Basculer en anglais via le bouton EN
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(screen.getByText(/Your wealth deserves/i)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Sign in/i })).toBeTruthy();
+    expect(screen.getByText(/PRIVATE RESERVE • OMNIPAY/i)).toBeTruthy();
+
+    // Revenir en français
+    fireEvent.click(screen.getByRole('button', { name: 'FR' }));
+    expect(screen.getByText(/Votre patrimoine mérite/i)).toBeTruthy();
   });
 });

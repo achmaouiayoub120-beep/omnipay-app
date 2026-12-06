@@ -12,6 +12,7 @@ import { ChartLineUp } from '@phosphor-icons/react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/shared/ui';
 import { Transaction } from '@/features/transactions/transactions.types';
 import { formatMinorToCurrency } from '@/shared/lib/money';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 export interface BalanceEvolutionChartProps {
   currentBalanceMinor: number;
@@ -24,6 +25,7 @@ export function BalanceEvolutionChart({
   currentBalanceMinor,
   transactions,
 }: BalanceEvolutionChartProps) {
+  const { locale, t } = useI18n();
   const [range, setRange] = useState<TimeRange>('1M');
 
   // Reconstitution déterministe de l'évolution du solde à partir des transactions réelles
@@ -42,7 +44,7 @@ export function BalanceEvolutionChart({
       const stepDays = range === '3M' ? i * 3 : range === '1M' ? i * 2 : i;
       pointDate.setDate(now.getDate() - stepDays);
 
-      const label = pointDate.toLocaleDateString('fr-FR', {
+      const label = pointDate.toLocaleDateString(locale, {
         day: '2-digit',
         month: 'short',
       });
@@ -65,7 +67,7 @@ export function BalanceEvolutionChart({
     }
 
     return points;
-  }, [currentBalanceMinor, transactions, range]);
+  }, [currentBalanceMinor, transactions, range, locale]);
 
   return (
     <Card className="p-6 flex flex-col justify-between h-full">
@@ -73,16 +75,20 @@ export function BalanceEvolutionChart({
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2">
             <ChartLineUp className="h-5 w-5 text-gold-400 shrink-0" />
-            <span>Évolution de votre solde</span>
+            <span>{t('Évolution de votre solde', 'Balance trajectory')}</span>
           </CardTitle>
           <CardDescription>
-            Trajectoire reconstituée d’après le registre des opérations compensées
+            {t(
+              'Trajectoire reconstituée d’après le registre des opérations compensées',
+              'Reconstructed trajectory from the cleared transactions ledger'
+            )}
           </CardDescription>
         </div>
 
         <div className="flex items-center gap-1 bg-obsidian-950 p-1 rounded-lg border border-obsidian-700/80 self-start sm:self-auto">
           {(['7J', '1M', '3M'] as TimeRange[]).map((r) => {
             const active = range === r;
+            const rangeLabel = r === '7J' ? t('7J', '7D') : r;
             return (
               <button
                 key={r}
@@ -94,7 +100,7 @@ export function BalanceEvolutionChart({
                     : 'text-platinum-400 hover:text-platinum-50'
                 }`}
               >
-                {r}
+                {rangeLabel}
               </button>
             );
           })}
@@ -139,7 +145,7 @@ export function BalanceEvolutionChart({
                   const payload = props?.payload as { balanceMinor?: number } | undefined;
                   return [
                     formatMinorToCurrency(payload?.balanceMinor ?? currentBalanceMinor),
-                    'Solde estimé',
+                    t('Solde estimé', 'Estimated balance'),
                   ];
                 }}
               />

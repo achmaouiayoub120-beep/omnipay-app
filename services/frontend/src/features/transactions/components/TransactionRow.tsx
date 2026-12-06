@@ -12,49 +12,57 @@ import {
 import { Transaction, TransactionCategory } from '../transactions.types';
 import { formatMinorToCurrency } from '../../../shared/lib/money';
 import { maskIban } from '../../../shared/lib/iban';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 const CATEGORY_CONFIG: Record<
   TransactionCategory,
-  { label: string; icon: React.ElementType; colorClass: string; bgClass: string }
+  { labelFr: string; labelEn: string; icon: React.ElementType; colorClass: string; bgClass: string }
 > = {
   transfer: {
-    label: 'Virement',
+    labelFr: 'Virement',
+    labelEn: 'Transfer',
     icon: ArrowsLeftRight,
     colorClass: 'text-gold-400',
     bgClass: 'bg-gold-400/10 border-gold-400/30',
   },
   salary: {
-    label: 'Salaire',
+    labelFr: 'Salaire',
+    labelEn: 'Salary',
     icon: Briefcase,
     colorClass: 'text-emerald-500',
     bgClass: 'bg-emerald-500/10 border-emerald-500/30',
   },
   shopping: {
-    label: 'Achats',
+    labelFr: 'Achats',
+    labelEn: 'Shopping',
     icon: ShoppingBag,
     colorClass: 'text-platinum-200',
     bgClass: 'bg-obsidian-800 border-obsidian-600',
   },
   services: {
-    label: 'Services & Cloud',
+    labelFr: 'Services & Cloud',
+    labelEn: 'Services & Cloud',
     icon: HardDrives,
     colorClass: 'text-platinum-200',
     bgClass: 'bg-obsidian-800 border-obsidian-600',
   },
   dining: {
-    label: 'Restaurants & Sorties',
+    labelFr: 'Restaurants & Sorties',
+    labelEn: 'Dining & Leisure',
     icon: ForkKnife,
     colorClass: 'text-amber-500',
     bgClass: 'bg-amber-500/10 border-amber-500/30',
   },
   groceries: {
-    label: 'Alimentation',
+    labelFr: 'Alimentation',
+    labelEn: 'Groceries',
     icon: ShoppingCart,
     colorClass: 'text-emerald-500',
     bgClass: 'bg-emerald-500/10 border-emerald-500/30',
   },
   investment: {
-    label: 'Épargne & Rendement',
+    labelFr: 'Épargne & Rendement',
+    labelEn: 'Savings & Yield',
     icon: TrendUp,
     colorClass: 'text-gold-300',
     bgClass: 'bg-gold-400/10 border-gold-400/30',
@@ -70,11 +78,12 @@ export const TransactionRow: React.FC<TransactionRowProps> = ({
   transaction,
   onClick,
 }) => {
+  const { locale } = useI18n();
   const config = CATEGORY_CONFIG[transaction.category] || CATEGORY_CONFIG.transfer;
   const Icon = config.icon;
   const isDebit = transaction.direction === 'DEBIT';
 
-  const timeStr = new Date(transaction.createdAt).toLocaleTimeString('fr-FR', {
+  const timeStr = new Date(transaction.createdAt).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
   });

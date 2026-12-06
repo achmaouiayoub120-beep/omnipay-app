@@ -15,6 +15,7 @@ import {
   notifyTelegram,
   ScaChannelMode,
 } from '@/shared/lib/notifications.api';
+import { useI18n } from '@/shared/i18n/i18n.store';
 import {
   ShieldCheck,
   Lock,
@@ -27,6 +28,7 @@ import {
 
 export function MfaModal() {
   const { requiresMfa, pendingUsername, verifyMfa, logout } = useAuthStore();
+  const { t } = useI18n();
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [error, setError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -127,7 +129,7 @@ export function MfaModal() {
     setError(null);
 
     if (!isComplete) {
-      setError('Veuillez saisir un code à 6 chiffres valide.');
+      setError(t('Veuillez saisir un code à 6 chiffres valide.', 'Please enter a valid 6-digit code.'));
       return;
     }
 
@@ -136,7 +138,7 @@ export function MfaModal() {
       if (challengeId) {
         const check = await verifyScaChallenge(challengeId, code);
         if (!check.verified) {
-          setError(check.message || 'Code MFA incorrect ou expiré.');
+          setError(check.message || t('Code MFA incorrect ou expiré.', 'Incorrect or expired MFA code.'));
           return;
         }
         setChallengeId(null);
@@ -149,7 +151,7 @@ export function MfaModal() {
         'AUTHENTIFICATION MFA'
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Échec de la validation MFA.');
+      setError(err instanceof Error ? err.message : t('Échec de la validation MFA.', 'MFA validation failed.'));
     } finally {
       setIsVerifying(false);
     }
@@ -167,7 +169,6 @@ export function MfaModal() {
         />
 
         <DialogHeader className="text-center sm:text-center space-y-3">
-          {/* Security Illustration Emblem */}
           <div className="mx-auto w-14 h-14 rounded-2xl bg-[#C5A15A]/15 border border-[#C5A15A]/40 flex items-center justify-center text-gold-400 shadow-elevation-1">
             <Fingerprint className="h-7 w-7" />
           </div>
@@ -175,14 +176,17 @@ export function MfaModal() {
           <div className="flex items-center justify-center gap-1.5 text-gold-400">
             <ShieldCheck className="h-4 w-4 shrink-0" />
             <span className="caption-3 tracking-wide uppercase">
-              Double Authentification MFA
+              {t('Double Authentification MFA', 'Two-Factor MFA Authentication')}
             </span>
           </div>
           <DialogTitle className="heading-6 text-platinum-50">
-            Validation forte de session
+            {t('Validation forte de session', 'Strong session validation')}
           </DialogTitle>
           <DialogDescription>
-            Saisissez le code à 6 chiffres pour déverrouiller le compte{' '}
+            {t(
+              'Saisissez le code à 6 chiffres pour déverrouiller le compte',
+              'Enter the 6-digit verification code to unlock account'
+            )}{' '}
             <strong className="text-platinum-50 font-mono">{pendingUsername}</strong>.
           </DialogDescription>
         </DialogHeader>
@@ -192,30 +196,35 @@ export function MfaModal() {
           {scaMode === 'REQUESTING' && (
             <div className="px-3 py-2 rounded-xl bg-obsidian-950/70 border border-obsidian-700 caption-4 text-platinum-300 flex items-center justify-center gap-2">
               <CircleNotch className="w-4 h-4 animate-spin text-gold-400 shrink-0" />
-              <span>Envoi du code MFA vers votre Telegram…</span>
+              <span>{t('Envoi du code MFA vers votre Telegram…', 'Sending MFA code to your Telegram…')}</span>
             </div>
           )}
           {scaMode === 'TELEGRAM' && (
             <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 caption-4 text-emerald-500 flex items-center justify-center gap-2">
               <PaperPlaneTilt className="h-4 w-4 shrink-0" />
-              <span>Code envoyé sur votre bot Telegram</span>
+              <span>{t('Code envoyé sur votre bot Telegram', 'Code sent to your Telegram bot')}</span>
             </div>
           )}
           {scaMode === 'SIMULATED' && simulatedCode && (
             <div className="px-3 py-2 rounded-xl bg-[#C5A15A]/12 border border-[#C5A15A]/35 caption-4 text-platinum-200 text-center">
-              <span>Mode simulation (.env sans token) — code : </span>
+              <span>{t('Mode simulation (.env sans token) — code : ', 'Simulation mode (.env without token) — code: ')}</span>
               <strong className="font-mono text-gold-400 tracking-widest">{simulatedCode}</strong>
             </div>
           )}
           {scaMode === 'OFFLINE' && (
             <div className="px-3 py-2 rounded-xl bg-obsidian-950/70 border border-obsidian-700 caption-4 text-platinum-400 text-center">
-              <span>Mode autonome : saisissez un code de démonstration à 6 chiffres (ex. 123456).</span>
+              <span>
+                {t(
+                  'Mode autonome : saisissez un code de démonstration à 6 chiffres (ex. 123456).',
+                  'Standalone mode: enter any 6-digit demo code (e.g. 123456).'
+                )}
+              </span>
             </div>
           )}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5 py-2">
-          {/* 6-Digit OTP Boxes with Auto-Focus & Paste */}
+          {/* 6-Digit OTP Boxes */}
           <div className="flex items-center justify-center gap-2 sm:gap-2.5">
             {digits.map((digit, idx) => (
               <input
@@ -223,7 +232,7 @@ export function MfaModal() {
                 ref={(el) => (inputRefs.current[idx] = el)}
                 type="text"
                 inputMode="numeric"
-                aria-label={`Chiffre MFA ${idx + 1} sur 6`}
+                aria-label={t(`Chiffre MFA ${idx + 1} sur 6`, `MFA digit ${idx + 1} of 6`)}
                 maxLength={1}
                 value={digit}
                 onChange={(e) => handleDigitChange(idx, e.target.value)}
@@ -241,7 +250,7 @@ export function MfaModal() {
 
           {/* Countdown & Resend */}
           <div className="flex items-center justify-center gap-2 caption-4 text-platinum-400">
-            <span>Valide pendant :</span>
+            <span>{t('Valide pendant :', 'Valid for:')}</span>
             <span className="font-mono tabular-nums font-semibold text-gold-400">
               {Math.floor(countdown / 60)}:{(countdown % 60).toString().padStart(2, '0')}
             </span>
@@ -251,7 +260,7 @@ export function MfaModal() {
               className="inline-flex items-center gap-1 text-gold-400 hover:underline ml-2 cursor-pointer"
             >
               <ArrowsClockwise className="h-3.5 w-3.5" />
-              <span>Renvoyer</span>
+              <span>{t('Renvoyer', 'Resend')}</span>
             </button>
           </div>
 
@@ -273,7 +282,7 @@ export function MfaModal() {
               onClick={logout}
               disabled={isVerifying}
             >
-              Annuler
+              {t('Annuler', 'Cancel')}
             </Button>
             <Button
               type="submit"
@@ -284,7 +293,7 @@ export function MfaModal() {
               className="champagne-button-surface border-0"
             >
               <Lock className="h-4 w-4 shrink-0" />
-              <span>Valider la connexion</span>
+              <span>{t('Valider la connexion', 'Verify sign in')}</span>
             </Button>
           </DialogFooter>
         </form>

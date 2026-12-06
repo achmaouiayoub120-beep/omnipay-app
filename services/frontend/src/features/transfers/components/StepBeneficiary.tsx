@@ -12,8 +12,10 @@ import { useTransferStore } from '../transfers.store';
 import { validateIban, maskIban } from '../../../shared/lib/iban';
 import { Beneficiary } from '../transfers.types';
 import { Button } from '@/shared/ui';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 export const StepBeneficiary: React.FC = () => {
+  const { t } = useI18n();
   const { beneficiaries, draft, selectBeneficiary, addCustomBeneficiary, setStep } = useTransferStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -45,7 +47,7 @@ export const StepBeneficiary: React.FC = () => {
     setFormError(null);
 
     if (!newName.trim()) {
-      setFormError('Le nom du titulaire est requis.');
+      setFormError(t('Le nom du titulaire est requis.', 'Holder name is required.'));
       return;
     }
 
@@ -54,7 +56,7 @@ export const StepBeneficiary: React.FC = () => {
       selectBeneficiary(added);
       setStep('amount');
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'IBAN invalide');
+      setFormError(err instanceof Error ? err.message : t('IBAN invalide', 'Invalid IBAN'));
     }
   };
 
@@ -64,13 +66,13 @@ export const StepBeneficiary: React.FC = () => {
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1">
           <label htmlFor={searchInputId} className="sr-only">
-            Rechercher un bénéficiaire
+            {t('Rechercher un bénéficiaire', 'Search beneficiary')}
           </label>
           <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-platinum-400 pointer-events-none" />
           <input
             id={searchInputId}
             type="text"
-            placeholder="Rechercher par nom, IBAN ou banque..."
+            placeholder={t('Rechercher par nom, IBAN ou banque...', 'Search by name, IBAN or bank...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full h-10 bg-obsidian-950 border border-obsidian-700 rounded-lg pl-10 pr-4 body-6 text-platinum-50 placeholder-platinum-500 focus:outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400 transition-colors"
@@ -85,7 +87,7 @@ export const StepBeneficiary: React.FC = () => {
           className="h-10"
         >
           <UserPlus className="w-4 h-4 shrink-0" />
-          <span>{showAddForm ? 'Liste des contacts' : 'Nouveau compte / IBAN'}</span>
+          <span>{showAddForm ? t('Liste des contacts', 'Contacts list') : t('Nouveau compte / IBAN', 'New account / IBAN')}</span>
         </Button>
       </div>
 
@@ -98,20 +100,20 @@ export const StepBeneficiary: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-obsidian-700/60">
             <h4 className="title-3 text-platinum-50 font-semibold flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-gold-400 shrink-0" />
-              <span>Saisie et validation sécurisée IBAN</span>
+              <span>{t('Saisie et validation sécurisée IBAN', 'Secure IBAN Entry & Validation')}</span>
             </h4>
-            <span className="caption-5 font-mono text-platinum-400">Algorithme ISO 7064 Mod 97</span>
+            <span className="caption-5 font-mono text-platinum-400">{t('Algorithme ISO 7064 Mod 97', 'ISO 7064 Mod 97 Algorithm')}</span>
           </div>
 
           <div className="space-y-4">
             <div>
               <label htmlFor={newNameId} className="block caption-3 text-platinum-200 mb-1.5">
-                Nom complet du titulaire ou raison sociale
+                {t('Nom complet du titulaire ou raison sociale', 'Full holder or company name')}
               </label>
               <input
                 id={newNameId}
                 type="text"
-                placeholder="Ex. Alice Dupont ou Entreprise SAS"
+                placeholder={t('Ex. Alice Dupont ou Entreprise SAS', 'E.g. Alice Dupont or Acme Corp')}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 className="w-full h-10 bg-obsidian-900 border border-obsidian-700 rounded-lg px-3.5 body-6 text-platinum-50 focus:outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400 transition-colors"
@@ -122,7 +124,7 @@ export const StepBeneficiary: React.FC = () => {
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label htmlFor={newIbanId} className="block caption-3 text-platinum-200">
-                  Numéro de compte international (IBAN)
+                  {t('Numéro de compte international (IBAN)', 'International Bank Account Number (IBAN)')}
                 </label>
                 {ibanValidation && (
                   <span
@@ -133,12 +135,12 @@ export const StepBeneficiary: React.FC = () => {
                     {ibanValidation.isValid ? (
                       <>
                         <CheckCircle className="w-4 h-4" />
-                        <span>Clé Modulo 97 validée ({ibanValidation.countryCode})</span>
+                        <span>{t(`Clé Modulo 97 validée (${ibanValidation.countryCode})`, `Modulo 97 verified (${ibanValidation.countryCode})`)}</span>
                       </>
                     ) : (
                       <>
                         <WarningCircle className="w-4 h-4" />
-                        <span>Clé de contrôle invalide</span>
+                        <span>{t('Clé de contrôle invalide', 'Invalid check digits')}</span>
                       </>
                     )}
                   </span>
@@ -160,7 +162,10 @@ export const StepBeneficiary: React.FC = () => {
                 required
               />
               <p className="caption-5 text-platinum-400 mt-1.5">
-                Les identifiants internes ne sont pas des IBAN. Saisissez un format SEPA valide (ex. FR76).
+                {t(
+                  'Les identifiants internes ne sont pas des IBAN. Saisissez un format SEPA valide (ex. FR76).',
+                  'Internal usernames are not IBANs. Enter a valid SEPA format (e.g. FR76).'
+                )}
               </p>
             </div>
           </div>
@@ -179,7 +184,7 @@ export const StepBeneficiary: React.FC = () => {
               size="sm"
               onClick={() => setShowAddForm(false)}
             >
-              Annuler
+              {t('Annuler', 'Cancel')}
             </Button>
             <Button
               type="submit"
@@ -187,7 +192,7 @@ export const StepBeneficiary: React.FC = () => {
               size="sm"
               disabled={!ibanValidation?.isValid}
             >
-              <span>Enregistrer et continuer</span>
+              <span>{t('Enregistrer et continuer', 'Save and continue')}</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </Button>
           </div>
@@ -197,15 +202,18 @@ export const StepBeneficiary: React.FC = () => {
       {/* Beneficiary list */}
       <div className="space-y-3">
         <div className="caption-3 text-platinum-400">
-          Bénéficiaires enregistrés et vérifiés ({filtered.length})
+          {t('Bénéficiaires enregistrés et vérifiés', 'Saved & verified beneficiaries')} ({filtered.length})
         </div>
 
         {filtered.length === 0 ? (
           <div className="text-center py-10 bg-obsidian-950/60 border border-obsidian-700/60 rounded-xl space-y-2">
             <Buildings className="w-8 h-8 mx-auto text-platinum-500" />
-            <p className="body-5 text-platinum-200">Aucun bénéficiaire correspondant.</p>
+            <p className="body-5 text-platinum-200">{t('Aucun bénéficiaire correspondant.', 'No matching beneficiary.')}</p>
             <p className="caption-5 text-platinum-400">
-              Utilisez « Nouveau compte / IBAN » pour ajouter un destinataire.
+              {t(
+                'Utilisez « Nouveau compte / IBAN » pour ajouter un destinataire.',
+                'Use “New account / IBAN” to add a recipient.'
+              )}
             </p>
           </div>
         ) : (
@@ -248,7 +256,7 @@ export const StepBeneficiary: React.FC = () => {
                         </span>
                         {b.isRecent && (
                           <span className="px-2 py-0.5 text-xs font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/25 rounded-md">
-                            Récent
+                            {t('Récent', 'Recent')}
                           </span>
                         )}
                       </div>
@@ -263,7 +271,7 @@ export const StepBeneficiary: React.FC = () => {
 
                   <div className="flex items-center gap-3 shrink-0 ml-3">
                     <span className="caption-4 text-platinum-400 group-hover:text-platinum-50 transition-colors hidden sm:inline">
-                      Sélectionner
+                      {t('Sélectionner', 'Select')}
                     </span>
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-colors duration-300 ${
