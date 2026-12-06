@@ -43,7 +43,7 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: HeaderProps) {
   const { session, isAuthenticated, sessionRemainingSeconds } = useAuthStore();
   const { openDrawer } = useJuryStore();
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
@@ -56,10 +56,8 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
       setTheme(saved);
       document.documentElement.setAttribute('data-theme', saved);
     } else {
-      const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
-      const initial = prefersLight ? 'light' : 'dark';
-      setTheme(initial);
-      document.documentElement.setAttribute('data-theme', initial);
+      setTheme('light');
+      document.documentElement.setAttribute('data-theme', 'light');
     }
   }, []);
 

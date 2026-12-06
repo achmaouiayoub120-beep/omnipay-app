@@ -128,11 +128,14 @@ export function App() {
 
   const userAccount = INTERNAL_ACCOUNTS[userAccountKey] || INTERNAL_ACCOUNTS['ACC-USER-003'];
 
+  const isSeededAccount =
+    username === 'alice' || username === 'bob' || username === 'admin' || username === 'user' || username === 'auditor';
+
   const accountData = {
-    accountId: userAccount.accountId,
+    accountId: isSeededAccount ? userAccount.accountId : `ACC-${username.toUpperCase()}`,
     iban: userAccount.iban,
-    holderName: userAccount.holderName,
-    // Solde réel renvoyé par le serveur ; valeur de démonstration d'amorçage tant que la première lecture n'est pas arrivée.
+    holderName: isSeededAccount ? userAccount.holderName : username,
+    // Solde réel renvoyé par le serveur ; valeur de démonstration uniquement pour les comptes pré-initialisés.
     balanceMinor:
       accounts.find((a) => a.accountId === userAccount.accountId)?.balanceMinor ??
       (username === 'bob'
@@ -141,9 +144,11 @@ export function App() {
         ? 5000000
         : username === 'alice'
         ? 100000
-        : 1425000),
-    monthlyInflowMinor: 485000,
-    monthlyOutflowMinor: 145000,
+        : username === 'user'
+        ? 1425000
+        : 0),
+    monthlyInflowMinor: isSeededAccount ? 485000 : 0,
+    monthlyOutflowMinor: isSeededAccount ? 145000 : 0,
   };
 
   const recentTransactions = transactions.slice(0, 4);
