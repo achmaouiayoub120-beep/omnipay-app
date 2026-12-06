@@ -30,8 +30,8 @@ describe('LoginForm, Inscription 3 Étapes & MfaModal (Luxury Private Banking)',
     fireEvent.click(screen.getByRole('button', { name: /Afficher le mot de passe/i }));
     expect(pwdInput.type).toBe('text');
 
-    // Mémoriser l'identifiant stocke UNIQUEMENT le username, jamais le mot de passe
-    fireEvent.click(screen.getByLabelText(/Mémoriser l’identifiant/i));
+    // Se souvenir de mon identifiant stocke UNIQUEMENT le username, jamais le mot de passe
+    fireEvent.click(screen.getByLabelText(/Se souvenir de mon identifiant/i));
     expect(localStorage.getItem('omnipay.remembered_username')).toBe('bob');
     expect(JSON.stringify(localStorage)).not.toContain('bob-demo-pass');
   });
@@ -52,22 +52,22 @@ describe('LoginForm, Inscription 3 Étapes & MfaModal (Luxury Private Banking)',
     vi.stubGlobal('fetch', fetchMock);
 
     render(<LoginForm />);
-    fireEvent.click(screen.getByRole('tab', { name: /Créer un compte/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Créer un compte/i }));
 
     // Étape 01 (attend la fin de la transition AnimatePresence)
-    const firstNameInput = await screen.findByLabelText(/^Prénom$/i);
+    const firstNameInput = await screen.findByLabelText(/^Prénom \*/i);
     fireEvent.change(firstNameInput, { target: { value: 'Salma' } });
-    fireEvent.change(screen.getByLabelText(/^Nom$/i), { target: { value: 'Bennani' } });
-    fireEvent.change(screen.getByLabelText(/Adresse e-mail/i), { target: { value: 'salma@omnipay.ma' } });
-    fireEvent.change(screen.getByLabelText(/Téléphone mobile/i), { target: { value: '+212 6 12 34 56 78' } });
-    fireEvent.click(screen.getByRole('button', { name: /Continuer — Étape 02/i }));
+    fireEvent.change(screen.getByLabelText(/^Nom \*/i), { target: { value: 'Bennani' } });
+    fireEvent.change(screen.getByLabelText(/^Email \*/i), { target: { value: 'salma@omnipay.ma' } });
+    fireEvent.change(screen.getByLabelText(/^Téléphone \*/i), { target: { value: '+212 6 12 34 56 78' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continuer/i }));
 
     // Étape 02
-    await waitFor(() => expect(screen.getByLabelText(/Identifiant bancaire souhaité/i)).toBeTruthy());
-    fireEvent.change(screen.getByLabelText(/Identifiant bancaire souhaité/i), { target: { value: 'salma.bennani' } });
-    fireEvent.change(screen.getByLabelText(/Mot de passe privé/i), { target: { value: 'ZeroTrust!2026' } });
-    fireEvent.change(screen.getByLabelText(/Confirmer le mot de passe/i), { target: { value: 'ZeroTrust!2026' } });
-    fireEvent.click(screen.getByRole('button', { name: /Continuer — Étape 03/i }));
+    await waitFor(() => expect(screen.getByLabelText(/Identifiant bancaire souhaité \*/i)).toBeTruthy());
+    fireEvent.change(screen.getByLabelText(/Identifiant bancaire souhaité \*/i), { target: { value: 'salma.bennani' } });
+    fireEvent.change(screen.getByLabelText(/Mot de passe privé \*/i), { target: { value: 'ZeroTrust!2026' } });
+    fireEvent.change(screen.getByLabelText(/Confirmer le mot de passe \*/i), { target: { value: 'ZeroTrust!2026' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continuer/i }));
 
     // Étape 03
     await waitFor(() => expect(screen.getByText(/ROLE_USER/i)).toBeTruthy());

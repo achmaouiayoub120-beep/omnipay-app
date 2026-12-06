@@ -28,6 +28,12 @@ import {
   CircleHalf,
   MagnifyingGlass,
   WarningCircle,
+  House,
+  Question,
+  Sun,
+  Moon,
+  LockKey,
+  TelegramLogo,
 } from '@phosphor-icons/react';
 
 export type NavTab = 'dashboard' | 'transfers' | 'history' | 'security';
@@ -46,6 +52,7 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [publicDialog, setPublicDialog] = useState<'security' | 'help' | null>(null);
 
   const showJuryButton = isAuthenticated && canAccessControlTower(session);
   const transfersAllowed = isAuthenticated && canPerformTransfers(session);
@@ -115,7 +122,13 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
   return (
     <>
       <header className="sticky top-3 z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-xl border border-obsidian-700/80 bg-obsidian-900/90 backdrop-blur-md px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shadow-elevation-2">
+        <div
+          className={`border backdrop-blur-md px-4 sm:px-5 py-2 flex items-center justify-between gap-3 shadow-elevation-2 transition-colors ${
+            isAuthenticated
+              ? 'rounded-xl border-obsidian-700/80 bg-obsidian-900/90'
+              : 'rounded-full border-[#C5A15A]/25 bg-obsidian-900/85'
+          }`}
+        >
           {/* Brand & Logo (navigation SPA : ne recharge jamais la page et préserve la session active) */}
           <div className="flex items-center shrink-0">
             <button
@@ -123,7 +136,7 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
               onClick={handleLogoClick}
               className="flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 rounded-lg py-0.5 cursor-pointer"
               aria-label="OmniPay Zero-Trust — Accueil"
-              title={isAuthenticated ? 'Retour à l’accueil (Vue d’ensemble)' : 'OmniPay Zero-Trust'}
+              title={isAuthenticated ? 'Retour à l’accueil (Vue d’ensemble)' : 'OmniPay Banking Solutions'}
             >
               <img
                 src={logoImg}
@@ -133,7 +146,69 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
             </button>
           </div>
 
-          {/* Primary Navigation (Desktop >= lg, single-line strict) */}
+          {/* Public Navbar Center (Login / Onboarding Screen matching reference captures) */}
+          {!isAuthenticated && (
+            <div className="hidden md:flex items-center gap-6">
+              <nav aria-label="Navigation publique" className="flex items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo?.({ top: 0, behavior: 'smooth' })}
+                  className="inline-flex items-center gap-1.5 py-1.5 border-b-2 border-gold-400 caption-3 text-platinum-50 cursor-pointer"
+                >
+                  <House className="h-4 w-4 text-gold-400 shrink-0" />
+                  <span>Accueil</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPublicDialog('security')}
+                  className="inline-flex items-center gap-1.5 py-1.5 border-b-2 border-transparent hover:border-[#C5A15A]/50 caption-3 text-platinum-400 hover:text-platinum-50 transition-colors cursor-pointer"
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span>Sécurité</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPublicDialog('help')}
+                  className="inline-flex items-center gap-1.5 py-1.5 border-b-2 border-transparent hover:border-[#C5A15A]/50 caption-3 text-platinum-400 hover:text-platinum-50 transition-colors cursor-pointer"
+                >
+                  <Question className="h-4 w-4 shrink-0" />
+                  <span>Aide</span>
+                </button>
+              </nav>
+
+              <span aria-hidden="true" className="h-5 w-px bg-obsidian-700/80" />
+
+              {/* Pill Sun/Moon Switcher */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={theme === 'dark' ? 'Passer au mode clair ivoire' : 'Passer au mode sombre obsidienne'}
+                aria-label={theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'}
+                className="inline-flex items-center gap-1 p-1 rounded-full bg-obsidian-800/80 border border-obsidian-700/80 cursor-pointer"
+              >
+                <span
+                  className={`h-6 w-6 rounded-full flex items-center justify-center transition-colors ${
+                    theme === 'light'
+                      ? 'bg-obsidian-900 text-gold-400 shadow-sm'
+                      : 'text-platinum-400'
+                  }`}
+                >
+                  <Sun className="h-3.5 w-3.5" weight="fill" />
+                </span>
+                <span
+                  className={`h-6 w-6 rounded-full flex items-center justify-center transition-colors ${
+                    theme === 'dark'
+                      ? 'bg-obsidian-900 text-gold-400 shadow-sm'
+                      : 'text-platinum-400'
+                  }`}
+                >
+                  <Moon className="h-3.5 w-3.5" weight="fill" />
+                </span>
+              </button>
+            </div>
+          )}
+
+          {/* Primary Navigation (Authenticated Desktop >= lg) */}
           {isAuthenticated && onSelectTab && (
             <nav
               aria-label="Navigation principale"
@@ -164,8 +239,29 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
             </nav>
           )}
 
-          {/* Actions & Session Telemetry (strictly non-wrapping & zero horizontal overflow) */}
+          {/* Right Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {!isAuthenticated && (
+              <>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="md:hidden inline-flex items-center justify-center h-8 w-8 rounded-full border border-obsidian-700/80 bg-obsidian-950/60 text-gold-400 cursor-pointer"
+                  aria-label={theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'}
+                >
+                  {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPublicDialog('security')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-500/30 caption-4 font-semibold text-emerald-500 whitespace-nowrap hover:bg-emerald-500/18 transition-colors cursor-pointer"
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" weight="fill" />
+                  <span>Zero-Trust Security</span>
+                </button>
+              </>
+            )}
+
             {isAuthenticated && onOpenCommand && (
               <button
                 type="button"
@@ -181,7 +277,7 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
 
             {isAuthenticated && session && (
               <>
-                {/* Session Countdown (only on wide screens) */}
+                {/* Session Countdown */}
                 <div
                   className={`hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 bg-obsidian-950/70 rounded-lg border caption-4 whitespace-nowrap ${
                     isSessionLow
@@ -222,34 +318,32 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
                     <span className="hidden md:inline">Mode Jury</span>
                   </Button>
                 )}
+
+                {/* Theme Switcher when authenticated */}
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-obsidian-700/80 bg-obsidian-950/60 text-platinum-400 hover:text-platinum-50 hover:border-obsidian-600 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] caption-4 whitespace-nowrap cursor-pointer"
+                  title={theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'}
+                  aria-label={theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'}
+                >
+                  <CircleHalf className="h-4 w-4 text-gold-400 shrink-0" />
+                  <span className="hidden xl:inline">{theme === 'dark' ? 'Sombre' : 'Clair'}</span>
+                </button>
+
+                {/* Logout Button */}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleRequestLogout}
+                  className="text-crimson-500 hover:text-crimson-500 hover:bg-crimson-500/10 gap-1.5 px-2.5 whitespace-nowrap"
+                  title="Se déconnecter"
+                  aria-label="Déconnexion"
+                >
+                  <SignOut className="h-4 w-4 shrink-0" />
+                  <span className="hidden xl:inline">Déconnexion</span>
+                </Button>
               </>
-            )}
-
-            {/* Theme Switcher */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-obsidian-700/80 bg-obsidian-950/60 text-platinum-400 hover:text-platinum-50 hover:border-obsidian-600 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] caption-4 whitespace-nowrap cursor-pointer"
-              title={theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'}
-              aria-label={theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'}
-            >
-              <CircleHalf className="h-4 w-4 text-gold-400 shrink-0" />
-              <span className="hidden xl:inline">{theme === 'dark' ? 'Sombre' : 'Clair'}</span>
-            </button>
-
-            {/* Logout Button (ouvre une confirmation bancaire avant fermeture de session) */}
-            {isAuthenticated && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleRequestLogout}
-                className="text-crimson-500 hover:text-crimson-500 hover:bg-crimson-500/10 gap-1.5 px-2.5 whitespace-nowrap"
-                title="Se déconnecter"
-                aria-label="Déconnexion"
-              >
-                <SignOut className="h-4 w-4 shrink-0" />
-                <span className="hidden xl:inline">Déconnexion</span>
-              </Button>
             )}
 
             {/* Mobile Nav Toggle */}
@@ -275,7 +369,64 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
         </div>
       </header>
 
-      {/* Modale de confirmation de déconnexion (standard sécurité bancaire) */}
+      {/* Modales publiques Sécurité / Aide */}
+      <Dialog open={publicDialog !== null} onOpenChange={(o) => !o && setPublicDialog(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-gold-400 mb-1">
+              {publicDialog === 'security' ? (
+                <LockKey className="h-5 w-5 shrink-0" />
+              ) : (
+                <TelegramLogo className="h-5 w-5 shrink-0" />
+              )}
+              <span className="caption-3 tracking-wide">
+                {publicDialog === 'security' ? 'Architecture Zero-Trust' : 'Assistance & Connexion'}
+              </span>
+            </div>
+            <DialogTitle className="heading-6 text-platinum-50">
+              {publicDialog === 'security'
+                ? 'Garanties cryptographiques OmniPay'
+                : 'Guide d’accès & support privé'}
+            </DialogTitle>
+            <DialogDescription>
+              {publicDialog === 'security'
+                ? 'Chaque accès et transaction est vérifié indépendamment sans confiance implicite.'
+                : 'Utilisez votre compte privé, créez un nouveau profil en 3 étapes ou choisissez un compte de démonstration.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          {publicDialog === 'security' ? (
+            <ul className="space-y-2.5 py-2 caption-4 text-platinum-200">
+              <li className="p-3 rounded-xl bg-obsidian-950/70 border border-obsidian-700/70">
+                <strong className="text-platinum-50">Jeton JWT en mémoire RAM :</strong> aucun jeton d’accès persisté dans `localStorage` ou `sessionStorage`.
+              </li>
+              <li className="p-3 rounded-xl bg-obsidian-950/70 border border-obsidian-700/70">
+                <strong className="text-platinum-50">Double facteur MFA &amp; SCA Telegram :</strong> validation à 6 chiffres à usage unique avant ouverture de session et virement.
+              </li>
+              <li className="p-3 rounded-xl bg-obsidian-950/70 border border-obsidian-700/70">
+                <strong className="text-platinum-50">Isolation RBAC &amp; Idempotence :</strong> contrôle strict des rôles (`USER`, `ADMIN`, `AUDITOR`) et clé `X-Idempotency-Key`.
+              </li>
+            </ul>
+          ) : (
+            <ul className="space-y-2.5 py-2 caption-4 text-platinum-200">
+              <li className="p-3 rounded-xl bg-obsidian-950/70 border border-obsidian-700/70">
+                <strong className="text-platinum-50">Comptes démo instantanés :</strong> cliquez directement sur Alice Dupont, Bob Martin ou Administrateur dans la carte de connexion.
+              </li>
+              <li className="p-3 rounded-xl bg-obsidian-950/70 border border-obsidian-700/70">
+                <strong className="text-platinum-50">Code MFA / SCA :</strong> lorsque Telegram (`@OmniPay_ESTC_Bot`) est actif, saisissez le code reçu dans votre chat ; en mode autonome, 6 chiffres suffisent.
+              </li>
+            </ul>
+          )}
+
+          <DialogFooter>
+            <Button type="button" variant="primary" size="sm" onClick={() => setPublicDialog(null)}>
+              Compris
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modale de confirmation de déconnexion */}
       <Dialog open={logoutConfirmOpen} onOpenChange={setLogoutConfirmOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>

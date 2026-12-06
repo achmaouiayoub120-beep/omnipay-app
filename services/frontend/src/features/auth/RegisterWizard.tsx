@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -32,17 +32,12 @@ import { toast } from '@/shared/ui/toast/toast.store';
 
 export interface RegisterWizardProps {
   onSwitchToLogin: (prefillUsername?: string) => void;
+  onStepChange?: (step: 1 | 2 | 3 | 4) => void;
 }
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
-const STEPS = [
-  { num: 1, code: '01', label: 'Identité' },
-  { num: 2, code: '02', label: 'Accès' },
-  { num: 3, code: '03', label: 'Validation' },
-] as const;
-
-export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
+export function RegisterWizard({ onSwitchToLogin, onStepChange }: RegisterWizardProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [step1Data, setStep1Data] = useState<RegisterStep1Values>({
     firstName: '',
@@ -60,6 +55,10 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
   const [apiError, setApiError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdUsername, setCreatedUsername] = useState<string>('');
+
+  useEffect(() => {
+    onStepChange?.(step);
+  }, [step, onStepChange]);
 
   const form1 = useForm<RegisterStep1Values>({
     resolver: zodResolver(registerStep1Schema),
@@ -145,55 +144,7 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
   ];
 
   return (
-    <div className="space-y-5">
-      {/* Animated 3-Step Progress Bar */}
-      {step !== 4 && (
-        <div className="space-y-2.5" aria-label="Progression de l’inscription">
-          <div className="flex items-center justify-between gap-2">
-            {STEPS.map((item) => {
-              const active = step === item.num;
-              const completed = step > item.num;
-              return (
-                <div key={item.num} className="flex-1 space-y-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`h-5 w-5 rounded-full text-[11px] font-mono font-semibold flex items-center justify-center transition-colors ${
-                        completed
-                          ? 'bg-emerald-500 text-white'
-                          : active
-                          ? 'bg-[#C5A15A] text-[#FFFFFF]'
-                          : 'bg-obsidian-800 text-platinum-400 border border-obsidian-700'
-                      }`}
-                    >
-                      {completed ? <Check className="h-3 w-3" /> : item.code}
-                    </span>
-                    <span
-                      className={`caption-4 truncate ${
-                        active || completed ? 'text-platinum-50 font-semibold' : 'text-platinum-400'
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                  </div>
-                  <div className="h-1 w-full rounded-full bg-obsidian-800 overflow-hidden">
-                    <motion.div
-                      initial={false}
-                      animate={{
-                        width: completed ? '100%' : active ? '60%' : '0%',
-                      }}
-                      transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                      className={`h-full rounded-full ${
-                        completed ? 'bg-emerald-500' : 'bg-[#C5A15A]'
-                      }`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
+    <div className="space-y-4">
       <AnimatePresence mode="wait">
         {step === 1 && (
           <motion.form
@@ -203,47 +154,83 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
             exit={{ opacity: 0, x: -12 }}
             transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
             onSubmit={handleNextStep1}
-            className="space-y-3.5"
+            className="space-y-4"
           >
+            <div className="flex items-center gap-2 caption-3 text-platinum-50">
+              <span className="h-6 w-6 rounded-md bg-[#C5A15A]/15 border border-[#C5A15A]/30 flex items-center justify-center text-gold-400">
+                <User className="h-3.5 w-3.5" />
+              </span>
+              <span>Informations personnelles</span>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
-                label="Prénom"
-                placeholder="Ex : Salma"
+                label="Prénom *"
+                placeholder="Entrez votre prénom"
                 leftIcon={<User className="h-4 w-4" />}
+                className="rounded-xl bg-obsidian-950/60"
                 error={form1.formState.errors.firstName?.message}
                 {...form1.register('firstName')}
               />
               <Input
-                label="Nom"
-                placeholder="Ex : Bennani"
+                label="Nom *"
+                placeholder="Entrez votre nom"
                 leftIcon={<User className="h-4 w-4" />}
+                className="rounded-xl bg-obsidian-950/60"
                 error={form1.formState.errors.lastName?.message}
                 {...form1.register('lastName')}
               />
+              <Input
+                label="Email *"
+                type="email"
+                placeholder="vous@exemple.com"
+                leftIcon={<EnvelopeSimple className="h-4 w-4" />}
+                className="rounded-xl bg-obsidian-950/60"
+                error={form1.formState.errors.email?.message}
+                {...form1.register('email')}
+              />
+              <Input
+                label="Téléphone *"
+                type="tel"
+                placeholder="+212 6 12 34 56 78"
+                leftIcon={<Phone className="h-4 w-4" />}
+                className="rounded-xl bg-obsidian-950/60"
+                error={form1.formState.errors.phone?.message}
+                {...form1.register('phone')}
+              />
             </div>
 
-            <Input
-              label="Adresse e-mail"
-              type="email"
-              placeholder="salma.bennani@exemple.com"
-              leftIcon={<EnvelopeSimple className="h-4 w-4" />}
-              error={form1.formState.errors.email?.message}
-              {...form1.register('email')}
-            />
+            {/* Soft beige-gold privacy reassurance banner matching reference */}
+            <div className="p-3.5 rounded-xl bg-[#C5A15A]/10 border border-[#C5A15A]/25 flex items-center gap-3 caption-4 text-platinum-200">
+              <div className="h-8 w-8 rounded-lg bg-[#C5A15A]/20 flex items-center justify-center text-gold-400 shrink-0">
+                <ShieldCheck className="h-4 w-4" weight="fill" />
+              </div>
+              <span>
+                Vos informations sont protégées et ne seront jamais partagées avec des tiers.
+              </span>
+            </div>
 
-            <Input
-              label="Téléphone mobile"
-              type="tel"
-              placeholder="+212 6 12 34 56 78"
-              leftIcon={<Phone className="h-4 w-4" />}
-              error={form1.formState.errors.phone?.message}
-              {...form1.register('phone')}
-            />
-
-            <Button type="submit" variant="primary" size="lg" className="w-full champagne-button-surface border-0 mt-1">
-              <span>Continuer — Étape 02</span>
-              <ArrowRight className="h-4 w-4 shrink-0" />
-            </Button>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                onClick={() => onSwitchToLogin()}
+                className="rounded-full px-5"
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+                <span>Annuler</span>
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                className="flex-1 rounded-full champagne-button-surface border-0"
+              >
+                <span>Continuer</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
+              </Button>
+            </div>
           </motion.form>
         )}
 
@@ -257,20 +244,29 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
             onSubmit={handleNextStep2}
             className="space-y-3.5"
           >
+            <div className="flex items-center gap-2 caption-3 text-platinum-50">
+              <span className="h-6 w-6 rounded-md bg-[#C5A15A]/15 border border-[#C5A15A]/30 flex items-center justify-center text-gold-400">
+                <Lock className="h-3.5 w-3.5" />
+              </span>
+              <span>Identifiants de connexion</span>
+            </div>
+
             <Input
-              label="Identifiant bancaire souhaité"
+              label="Identifiant bancaire souhaité *"
               placeholder="ex : salma.bennani"
               leftIcon={<User className="h-4 w-4" />}
+              className="rounded-xl bg-obsidian-950/60"
               helperText="3 à 32 caractères (lettres, chiffres, '.', '_' ou '-')"
               error={form2.formState.errors.username?.message}
               {...form2.register('username')}
             />
 
             <Input
-              label="Mot de passe privé"
+              label="Mot de passe privé *"
               type={showPwd ? 'text' : 'password'}
               placeholder="••••••••••••"
               leftIcon={<Lock className="h-4 w-4" />}
+              className="rounded-xl bg-obsidian-950/60"
               rightIcon={
                 <button
                   type="button"
@@ -317,10 +313,11 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
             </div>
 
             <Input
-              label="Confirmer le mot de passe"
+              label="Confirmer le mot de passe *"
               type={showConfirmPwd ? 'text' : 'password'}
               placeholder="••••••••••••"
               leftIcon={<Lock className="h-4 w-4" />}
+              className="rounded-xl bg-obsidian-950/60"
               rightIcon={
                 <button
                   type="button"
@@ -344,12 +341,18 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
                   setStep2Data(form2.getValues());
                   setStep(1);
                 }}
+                className="rounded-full px-5"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" />
                 <span>Précédent</span>
               </Button>
-              <Button type="submit" variant="primary" size="md" className="flex-1 champagne-button-surface border-0">
-                <span>Continuer — Étape 03</span>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                className="flex-1 rounded-full champagne-button-surface border-0"
+              >
+                <span>Continuer</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </Button>
             </div>
@@ -366,7 +369,13 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
             onSubmit={handleFinalSubmit}
             className="space-y-4"
           >
-            {/* Account Review Box */}
+            <div className="flex items-center gap-2 caption-3 text-platinum-50">
+              <span className="h-6 w-6 rounded-md bg-[#C5A15A]/15 border border-[#C5A15A]/30 flex items-center justify-center text-gold-400">
+                <ShieldCheck className="h-3.5 w-3.5" />
+              </span>
+              <span>Sécurité &amp; confirmation finale</span>
+            </div>
+
             <div className="p-4 rounded-xl bg-obsidian-950/70 border border-obsidian-700/80 space-y-2 caption-4">
               <div className="flex items-center justify-between border-b border-obsidian-700/60 pb-2">
                 <span className="text-platinum-400">Titulaire</span>
@@ -435,6 +444,7 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
                 size="md"
                 disabled={isSubmitting}
                 onClick={() => setStep(2)}
+                className="rounded-full px-5"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" />
                 <span>Précédent</span>
@@ -444,7 +454,7 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
                 variant="primary"
                 size="md"
                 isLoading={isSubmitting}
-                className="flex-1 champagne-button-surface border-0"
+                className="flex-1 rounded-full champagne-button-surface border-0"
               >
                 <ShieldCheck className="h-4 w-4 shrink-0" />
                 <span>Créer mon compte</span>
@@ -477,7 +487,7 @@ export function RegisterWizard({ onSwitchToLogin }: RegisterWizardProps) {
               variant="primary"
               size="lg"
               onClick={() => onSwitchToLogin(createdUsername)}
-              className="w-full champagne-button-surface border-0"
+              className="w-full rounded-full champagne-button-surface border-0"
             >
               <span>Accéder à la connexion sécurisée</span>
               <ArrowRight className="h-4 w-4 shrink-0" />

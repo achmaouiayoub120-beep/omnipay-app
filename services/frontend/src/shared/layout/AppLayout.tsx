@@ -3,6 +3,7 @@ import { Header, NavTab } from './Header';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { performSecureLogout } from '@/shared/lib/secureLogout';
 import { cn } from '@/shared/lib/utils';
+import authBackdropImg from '@/assets/auth-backdrop.jpg';
 
 export interface AppLayoutProps {
   children: React.ReactNode;
@@ -69,10 +70,29 @@ export function AppLayout({ children, activeTab, onSelectTab, onOpenCommand }: A
   return (
     <div
       className={cn(
-        'min-h-[100dvh] bg-obsidian-950 surface-grain text-platinum-50 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        'relative min-h-[100dvh] bg-obsidian-950 surface-grain text-platinum-50 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
         isTabHidden && 'confidentiality-blur'
       )}
     >
+      {/* Décor architectural de banque privée sur l'écran d'authentification */}
+      {!isAuthenticated && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <img
+            src={authBackdropImg}
+            alt=""
+            className="w-full h-full object-cover object-center opacity-85"
+          />
+          {/* Voile adaptatif Ivoire / Obsidienne garantissant contraste texte AA */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(105deg, rgba(var(--tw-obsidian-950), 0.92) 0%, rgba(var(--tw-obsidian-950), 0.72) 48%, rgba(var(--tw-obsidian-950), 0.42) 100%)',
+            }}
+          />
+        </div>
+      )}
+
       {/* Lien d'évitement clavier (B10) */}
       <a
         href="#main-content"
@@ -87,57 +107,59 @@ export function AppLayout({ children, activeTab, onSelectTab, onOpenCommand }: A
       {/* Conteneur principal */}
       <main
         id="main-content"
-        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 flex flex-col justify-center"
+        className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 flex flex-col justify-center"
       >
         {children}
       </main>
 
-      {/* Footer sobre avec liens de conformité */}
-      <footer className="border-t border-obsidian-700/60 bg-obsidian-950/90">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 caption-5 text-platinum-500">
-          <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
-            <span>OmniPay Zero-Trust Banking · Version 2.0.0</span>
-          </div>
+      {/* Footer discret sur la session connectée (l'écran auth a son propre pied de page dédié) */}
+      {isAuthenticated && (
+        <footer className="relative z-10 border-t border-obsidian-700/60 bg-obsidian-950/90">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 caption-5 text-platinum-500">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+              <span>OmniPay Zero-Trust Banking · Version 2.0.0</span>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <span>Conforme WCAG 2.2 AA · Chiffrement AES-256</span>
-            <button
-              type="button"
-              onClick={() => setLegalNotice(legalNotice === 'privacy' ? null : 'privacy')}
-              className="text-platinum-400 hover:text-gold-400 transition-colors cursor-pointer"
-            >
-              Confidentialité
-            </button>
-            <button
-              type="button"
-              onClick={() => setLegalNotice(legalNotice === 'terms' ? null : 'terms')}
-              className="text-platinum-400 hover:text-gold-400 transition-colors cursor-pointer"
-            >
-              Conditions d’usage
-            </button>
-          </div>
-        </div>
-
-        {legalNotice && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
-            <div className="p-3 rounded-lg bg-obsidian-900 border border-obsidian-700/80 caption-5 text-platinum-400 flex items-center justify-between gap-4">
-              <span>
-                {legalNotice === 'privacy'
-                  ? 'Politique de confidentialité : les jetons JWT sont conservés exclusivement en mémoire vive et aucun cookie publicitaire ni script tiers n’est chargé.'
-                  : 'Conditions d’usage : environnement de simulation bancaire Zero-Trust réservé aux démonstrations techniques et audits de sécurité.'}
-              </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <span>Conforme WCAG 2.2 AA · Chiffrement AES-256</span>
               <button
                 type="button"
-                onClick={() => setLegalNotice(null)}
-                className="text-gold-400 hover:underline shrink-0 cursor-pointer"
+                onClick={() => setLegalNotice(legalNotice === 'privacy' ? null : 'privacy')}
+                className="text-platinum-400 hover:text-gold-400 transition-colors cursor-pointer"
               >
-                Fermer
+                Confidentialité
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalNotice(legalNotice === 'terms' ? null : 'terms')}
+                className="text-platinum-400 hover:text-gold-400 transition-colors cursor-pointer"
+              >
+                Conditions d’usage
               </button>
             </div>
           </div>
-        )}
-      </footer>
+
+          {legalNotice && (
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+              <div className="p-3 rounded-lg bg-obsidian-900 border border-obsidian-700/80 caption-5 text-platinum-400 flex items-center justify-between gap-4">
+                <span>
+                  {legalNotice === 'privacy'
+                    ? 'Politique de confidentialité : les jetons JWT sont conservés exclusivement en mémoire vive et aucun cookie publicitaire ni script tiers n’est chargé.'
+                    : 'Conditions d’usage : environnement de simulation bancaire Zero-Trust réservé aux démonstrations techniques et audits de sécurité.'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLegalNotice(null)}
+                  className="text-gold-400 hover:underline shrink-0 cursor-pointer"
+                >
+                  Fermer
+                </button>
+              </div>
+            </div>
+          )}
+        </footer>
+      )}
     </div>
   );
 }
