@@ -125,8 +125,8 @@ export function LoginForm() {
   };
 
   const demoAccounts = [
-    { id: 'alice', name: 'Alice Dupont', detail: '(1 000,00 $)' },
-    { id: 'bob', name: 'Bob Martin', detail: '(500,00 $)' },
+    { id: 'alice', name: 'Alice Dupont', detail: t('(1 000,00 $)', '($1,000.00)') },
+    { id: 'bob', name: 'Bob Martin', detail: t('(500,00 $)', '($500.00)') },
     { id: 'admin', name: t('Administrateur', 'Administrator'), detail: '(ROLE_ADMIN)' },
     { id: 'auditor', name: t('Auditeur', 'Auditor'), detail: '(ROLE_AUDITOR)' },
   ];

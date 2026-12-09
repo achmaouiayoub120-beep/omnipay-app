@@ -30,8 +30,8 @@ describe('Header — Navigation Logo & Confirmation de Déconnexion Bancaire', (
 
     render(<Header activeTab="transfers" onSelectTab={onSelectTab} />);
 
-    const logoBtn = screen.getByRole('button', { name: /OmniPay Zero-Trust — Accueil/i });
-    fireEvent.click(logoBtn);
+    const logoButtons = screen.getAllByRole('button', { name: /OmniPay Zero-Trust — Accueil/i });
+    fireEvent.click(logoButtons[0]);
 
     expect(onSelectTab).toHaveBeenCalledWith('dashboard');
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
@@ -63,13 +63,14 @@ describe('Header — Navigation Logo & Confirmation de Déconnexion Bancaire', (
   it('permet de basculer FR / EN à l’intérieur de l’application connectée', () => {
     render(<Header activeTab="dashboard" onSelectTab={vi.fn()} />);
 
-    expect(screen.getByText('Vue d’ensemble')).toBeTruthy();
+    expect(screen.getByText('Accueil')).toBeTruthy();
+    expect(screen.getByText('Virements')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
-    expect(screen.getByText('Overview')).toBeTruthy();
+    expect(screen.getByText('Home')).toBeTruthy();
     expect(screen.getByText('Transfers')).toBeTruthy();
     expect(screen.getByText('Security')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'FR' }));
-    expect(screen.getByText('Vue d’ensemble')).toBeTruthy();
+    expect(screen.getByText('Accueil')).toBeTruthy();
   });
 });

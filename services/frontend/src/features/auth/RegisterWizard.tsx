@@ -190,7 +190,7 @@ export function RegisterWizard({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
                 label={t('Prénom *', 'First name *')}
-                placeholder={t('Entrez votre prénom', 'Enter your first name')}
+                placeholder={t('Votre prénom', 'First name')}
                 leftIcon={<User className="h-4 w-4" />}
                 className="rounded-xl bg-obsidian-950/60"
                 error={form1.formState.errors.firstName?.message}
@@ -198,7 +198,7 @@ export function RegisterWizard({
               />
               <Input
                 label={t('Nom *', 'Last name *')}
-                placeholder={t('Entrez votre nom', 'Enter your last name')}
+                placeholder={t('Votre nom', 'Last name')}
                 leftIcon={<User className="h-4 w-4" />}
                 className="rounded-xl bg-obsidian-950/60"
                 error={form1.formState.errors.lastName?.message}

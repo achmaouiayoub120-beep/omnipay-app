@@ -22,11 +22,18 @@ interface I18nState {
   toggleLang: () => void;
 }
 
+function applyDocumentLang(lang: AppLang) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = lang;
+  document.title =
+    lang === 'en'
+      ? 'OmniPay Zero-Trust · Private Banking'
+      : 'OmniPay Zero-Trust · Banque Privée';
+}
+
 export const useI18nStore = create<I18nState>((set) => {
   const initial = getInitialLang();
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = initial;
-  }
+  applyDocumentLang(initial);
 
   return {
     lang: initial,
@@ -36,9 +43,7 @@ export const useI18nStore = create<I18nState>((set) => {
       } catch {
         // Ignore storage restriction
       }
-      if (typeof document !== 'undefined') {
-        document.documentElement.lang = lang;
-      }
+      applyDocumentLang(lang);
       set({ lang });
     },
     toggleLang: () =>
@@ -49,9 +54,7 @@ export const useI18nStore = create<I18nState>((set) => {
         } catch {
           // Ignore storage restriction
         }
-        if (typeof document !== 'undefined') {
-          document.documentElement.lang = next;
-        }
+        applyDocumentLang(next);
         return { lang: next };
       }),
   };

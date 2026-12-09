@@ -127,7 +127,7 @@ export function InteractiveAuthCard3D({
     sanitizedPreview && sanitizedPreview.length >= 2
       ? sanitizedPreview.toUpperCase().slice(0, 26)
       : variant === 'register'
-      ? t('MEMBRE PRIVÉ • RÉSERVE OR', 'PRIVATE CLIENT • GOLD RESERVE')
+      ? t('MEMBRE PRIVÉ • OR', 'PRIVATE CLIENT • GOLD')
       : t('CARTE PRIVÉE • OMNIPAY', 'PRIVATE RESERVE • OMNIPAY');
 
   const indicatorsGrid = (
@@ -326,17 +326,17 @@ export function InteractiveAuthCard3D({
           <div className="relative z-10 h-full p-4 sm:p-5 flex flex-col justify-between text-[#FFF9EC]">
             {/* Top Row: OmniPay Logo + Holographic Reserve Seal */}
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center px-2 py-1 rounded-xl bg-[#1E170D]/45 backdrop-blur-sm border border-[#F5E6C4]/30 shadow-sm">
+              <div className="inline-flex items-center px-2 py-1 rounded-xl bg-[#1E170D]/45 backdrop-blur-sm border border-[#F5E6C4]/30 shadow-sm shrink-0">
                 <img
                   src={logoImg}
                   alt="OmniPay Banking Solutions"
-                  className="h-6 sm:h-7 w-auto object-contain"
+                  className="h-5 sm:h-7 w-auto object-contain"
                 />
               </div>
 
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1E170D]/50 backdrop-blur-sm border border-[#FFF2D2]/45 shadow-sm">
-                <Sparkle className="w-3 h-3 text-[#FFE8B3]" weight="fill" />
-                <span className="text-[10px] font-mono tracking-[0.14em] font-semibold uppercase text-[#FFF6DE]">
+              <div className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-[#1E170D]/50 backdrop-blur-sm border border-[#FFF2D2]/45 shadow-sm whitespace-nowrap shrink-0">
+                <Sparkle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#FFE8B3] shrink-0" weight="fill" />
+                <span className="text-[8px] sm:text-[10px] font-mono tracking-[0.08em] sm:tracking-[0.14em] font-semibold uppercase text-[#FFF6DE]">
                   {t('RÉSERVE OR • ZERO-TRUST', 'GOLD RESERVE • ZERO-TRUST')}
                 </span>
               </div>
@@ -375,15 +375,15 @@ export function InteractiveAuthCard3D({
             <div className="flex items-end justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <div
-                  className="font-mono text-sm sm:text-[17px] font-semibold tracking-[0.17em] text-[#FFF9EC] tabular-nums"
+                  className="font-mono text-[13px] sm:text-[17px] font-semibold tracking-[0.12em] sm:tracking-[0.17em] text-[#FFF9EC] tabular-nums whitespace-nowrap"
                   style={{ textShadow: '0 1px 3px rgba(24, 18, 8, 0.72)' }}
                 >
                   {cardNumber}
                 </div>
-                <div className="flex items-center gap-3 text-[10px] tracking-[0.14em] text-[#FFF3D8]/90 font-mono">
-                  <span>{t('EXP 12/29', 'VALID 12/29')}</span>
+                <div className="flex items-center gap-2 sm:gap-3 text-[9px] sm:text-[10px] tracking-[0.11em] sm:tracking-[0.14em] text-[#FFF3D8]/90 font-mono">
+                  <span className="whitespace-nowrap shrink-0">{t('EXP 12/29', 'VALID 12/29')}</span>
                   <span aria-hidden="true">•</span>
-                  <span className="uppercase font-sans font-semibold tracking-[0.16em] truncate max-w-[185px] sm:max-w-[230px]">
+                  <span className="uppercase font-sans font-semibold tracking-[0.12em] sm:tracking-[0.16em] whitespace-nowrap truncate max-w-[165px] sm:max-w-[240px]">
                     {displayHolder}
                   </span>
                 </div>
