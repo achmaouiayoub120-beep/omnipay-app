@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Header, NavTab } from './Header';
+import { Header, AppNavTab } from './Header';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { performSecureLogout } from '@/shared/lib/secureLogout';
 import { cn } from '@/shared/lib/utils';
@@ -9,8 +9,8 @@ import authBackdropImg from '@/assets/auth-backdrop.jpg';
 
 export interface AppLayoutProps {
   children: React.ReactNode;
-  activeTab?: NavTab;
-  onSelectTab?: (tab: NavTab) => void;
+  activeTab?: AppNavTab;
+  onSelectTab?: (tab: any) => void;
   onOpenCommand?: () => void;
 }
 

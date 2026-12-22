@@ -12,7 +12,8 @@ import {
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useJuryStore } from '@/features/jury/jury.store';
 import { useSettingsStore } from '@/features/settings/settings.store';
-import { canAccessControlTower, canPerformTransfers } from '@/features/security/rbac';
+import { canAccessControlTower, canPerformTransfers, isAdmin } from '@/features/security/rbac';
+import { AdminTab } from '@/features/admin/admin.types';
 import { performSecureLogout } from '@/shared/lib/secureLogout';
 import { useI18n } from '@/shared/i18n/i18n.store';
 import { SidebarSecurityCard } from '@/shared/ui/illustrations/LuxuryBankIllustrations';
@@ -31,6 +32,9 @@ import {
   ShieldCheck,
   GearSix,
   Headset,
+  Users,
+  FileText,
+  Key,
   List,
   X,
   MagnifyingGlass,
@@ -59,9 +63,11 @@ export type NavTab =
   | 'settings'
   | 'support';
 
+export type AppNavTab = NavTab | AdminTab;
+
 export interface HeaderProps {
-  activeTab?: NavTab;
-  onSelectTab?: (tab: NavTab) => void;
+  activeTab?: AppNavTab;
+  onSelectTab?: (tab: any) => void;
   onOpenCommand?: () => void;
 }
 
@@ -81,6 +87,7 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
+  const adminMode = isAuthenticated && isAdmin(session);
   const showJuryButton = isAuthenticated && canAccessControlTower(session);
   const transfersAllowed = isAuthenticated && canPerformTransfers(session);
   const unreadCount = notifications.filter((n) => n.unread).length;
@@ -109,7 +116,7 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const navItems: { id: NavTab; label: string; icon: typeof House; visible: boolean }[] = [
+  const clientNavItems: { id: AppNavTab; label: string; icon: typeof House; visible: boolean }[] = [
     { id: 'dashboard', label: t('Accueil', 'Home'), icon: House, visible: true },
     { id: 'accounts', label: t('Comptes', 'Accounts'), icon: Wallet, visible: true },
     { id: 'transactions', label: t('Transactions', 'Transactions'), icon: ArrowsLeftRight, visible: true },
@@ -121,7 +128,23 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
     { id: 'support', label: t('Support', 'Support'), icon: Headset, visible: true },
   ];
 
-  const handleNavClick = (tab: NavTab) => {
+  const adminNavItems: { id: AppNavTab; label: string; icon: typeof House; visible: boolean }[] = [
+    { id: 'admin-dashboard', label: t('Dashboard Admin', 'Admin Dashboard'), icon: House, visible: true },
+    { id: 'admin-users', label: t('Utilisateurs', 'Users'), icon: Users, visible: true },
+    { id: 'admin-accounts', label: t('Comptes', 'Accounts'), icon: Wallet, visible: true },
+    { id: 'admin-transactions', label: t('Transactions', 'Transactions'), icon: ArrowsLeftRight, visible: true },
+    { id: 'admin-cards', label: t('Cartes', 'Cards'), icon: CreditCard, visible: true },
+    { id: 'admin-analytics', label: t('Analyses', 'Analytics'), icon: ChartLineUp, visible: true },
+    { id: 'admin-security', label: t('Sécurité', 'Security'), icon: ShieldCheck, visible: true },
+    { id: 'admin-roles', label: t('Rôles & RBAC', 'Roles & RBAC'), icon: Key, visible: true },
+    { id: 'admin-settings', label: t('Paramètres', 'Settings'), icon: GearSix, visible: true },
+    { id: 'admin-audit', label: t('Logs & Audit', 'Logs & Audit'), icon: FileText, visible: true },
+    { id: 'admin-support', label: t('Support', 'Support'), icon: Headset, visible: true },
+  ];
+
+  const navItems = adminMode ? adminNavItems : clientNavItems;
+
+  const handleNavClick = (tab: AppNavTab) => {
     onSelectTab?.(tab);
     setMobileMenuOpen(false);
     setUserMenuOpen(false);
@@ -130,7 +153,7 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
   const handleLogoClick = () => {
     setMobileMenuOpen(false);
     if (isAuthenticated) {
-      onSelectTab?.('dashboard');
+      onSelectTab?.(adminMode ? 'admin-dashboard' : 'dashboard');
     }
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
@@ -146,21 +169,20 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
     performSecureLogout('manual');
   };
 
-  const roleCode = session?.roles.includes('ROLE_ADMIN')
-    ? t('Administrateur', 'Administrator')
+  const roleCode = adminMode
+    ? 'Super Admin'
     : session?.roles.includes('ROLE_AUDITOR')
     ? t('Auditeur', 'Auditor')
     : t('Utilisateur', 'User');
 
-  const displayName =
-    profile.fullName.trim() ||
-    (session?.username === 'alice'
-      ? 'Alice Dupont'
-      : session?.username === 'bob'
-      ? 'Bob Martin'
-      : session?.username === 'admin'
-      ? t('Administrateur', 'Administrator')
-      : session?.username || 'Client');
+  const displayName = adminMode
+    ? t('Administrateur', 'Administrator')
+    : profile.fullName.trim() ||
+      (session?.username === 'alice'
+        ? 'Alice Dupont'
+        : session?.username === 'bob'
+        ? 'Bob Martin'
+        : session?.username || 'Client');
 
   const isSessionLow = sessionRemainingSeconds > 0 && sessionRemainingSeconds <= 120;
 
@@ -292,7 +314,10 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
             </div>
 
             {/* Primary Vertical Menu with Tooltips when collapsed */}
-            <nav aria-label={t('Navigation principale', 'Main navigation')} className="space-y-1.5">
+            <nav
+              aria-label={t('Navigation principale', 'Main navigation')}
+              className="space-y-1 max-h-[calc(100dvh-250px)] overflow-y-auto pr-0.5"
+            >
               {navItems
                 .filter((item) => item.visible)
                 .map((item) => {
@@ -344,7 +369,7 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
               <div className="relative group/sec flex justify-center">
                 <button
                   type="button"
-                  onClick={() => handleNavClick('security')}
+                  onClick={() => handleNavClick(adminMode ? 'admin-security' : 'security')}
                   aria-label="Zero-Trust Security"
                   className="h-11 w-11 rounded-2xl border border-[#C5A15A]/50 flex items-center justify-center text-[#F5E6C4] shadow-elevation-2 cursor-pointer transition-transform hover:scale-105"
                   style={{
@@ -363,8 +388,12 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
             ) : (
               <SidebarSecurityCard
                 title="Zero-Trust Security"
-                subtitle={t('Votre compte est protégé', 'Your account is protected')}
-                onClick={() => handleNavClick('security')}
+                subtitle={
+                  adminMode
+                    ? t('Système sécurisé et surveillé', 'System secured and monitored')
+                    : t('Votre compte est protégé', 'Your account is protected')
+                }
+                onClick={() => handleNavClick(adminMode ? 'admin-security' : 'security')}
               />
             )}
           </div>
@@ -408,7 +437,9 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
                 <span className="flex items-center gap-2.5 min-w-0">
                   <MagnifyingGlass className="h-4 w-4 text-platinum-400 shrink-0" />
                   <span className="caption-4 truncate">
-                    {t('Rechercher une transaction, un bénéficiaire...', 'Search a transaction, a beneficiary...')}
+                    {adminMode
+                      ? t('Rechercher un utilisateur, une transaction...', 'Search a user, a transaction...')
+                      : t('Rechercher une transaction, un bénéficiaire...', 'Search a transaction, a beneficiary...')}
                   </span>
                 </span>
                 <kbd className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-obsidian-950 border border-obsidian-700/70 font-mono text-[11px] text-platinum-400 shrink-0">
@@ -573,20 +604,44 @@ export function Header({ activeTab = 'dashboard', onSelectTab, onOpenCommand }: 
                   <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-obsidian-900 border border-obsidian-700/80 shadow-elevation-3 p-2 z-50 space-y-1">
                     <button
                       type="button"
-                      onClick={() => handleNavClick('settings')}
+                      onClick={() => handleNavClick(adminMode ? 'admin-settings' : 'settings')}
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl caption-4 text-platinum-200 hover:bg-obsidian-800 cursor-pointer text-left"
                     >
                       <UserCircle className="h-4 w-4 text-gold-400" />
-                      <span>{t('Mon Profil & Paramètres', 'My Profile & Settings')}</span>
+                      <span>
+                        {adminMode
+                          ? t('Paramètres Administrateur', 'Admin Settings')
+                          : t('Mon Profil & Paramètres', 'My Profile & Settings')}
+                      </span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleNavClick('security')}
+                      onClick={() => handleNavClick(adminMode ? 'admin-security' : 'security')}
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl caption-4 text-platinum-200 hover:bg-obsidian-800 cursor-pointer text-left"
                     >
                       <ShieldCheck className="h-4 w-4 text-emerald-500" />
                       <span>{t('Centre de Sécurité', 'Security Center')}</span>
                     </button>
+                    {adminMode && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleNavClick('admin-roles')}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl caption-4 text-platinum-200 hover:bg-obsidian-800 cursor-pointer text-left"
+                        >
+                          <Key className="h-4 w-4 text-gold-400" />
+                          <span>{t('Rôles & Permissions RBAC', 'RBAC Roles & Matrix')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleNavClick('admin-audit')}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl caption-4 text-platinum-200 hover:bg-obsidian-800 cursor-pointer text-left"
+                        >
+                          <FileText className="h-4 w-4 text-gold-400" />
+                          <span>{t('Logs & Audit Center', 'Logs & Audit Center')}</span>
+                        </button>
+                      </>
+                    )}
                     {showJuryButton && (
                       <button
                         type="button"
