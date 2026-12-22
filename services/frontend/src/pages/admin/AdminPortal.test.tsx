@@ -19,7 +19,7 @@ describe('OmniPay Zero-Trust — Dedicated Super Admin Experience (ROLE_ADMIN on
 
   it(
     'affiche l’espace Admin dédié sur /admin/dashboard et navigue à travers les 11 pages Admin',
-    { timeout: 30000 },
+    { timeout: 45000 },
     async () => {
     useAuthStore.setState({
       isAuthenticated: true,

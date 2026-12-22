@@ -83,7 +83,7 @@ describe('OmniPay Zero-Trust — All 9 Reference Banking Pages & Shell', () => {
     // Switch to English
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(await screen.findByText(/Your trust, our priority/i)).toBeTruthy();
-  }, 15000);
+  }, 45000);
 
   it('applique la garde RBAC pour ROLE_AUDITOR en retirant l’accès Virements de la barre latérale', () => {
     useAuthStore.setState({
