@@ -103,23 +103,23 @@ pipeline {
                 echo '============================================================'
                 sh '''
                     if command -v mvn >/dev/null 2>&1 && [ -f pom.xml ]; then
-                        mvn clean test \
+                        mvn clean verify \
                             -B \
-                            -Dmaven.test.failure.ignore=false \
-                            -Djacoco.destFile=target/jacoco.exec || echo "[WARN] Exécution Maven terminée avec avertissements."
-                        echo "[OK] Build Maven et tests JaCoCo exécutés."
+                            -Dmaven.test.failure.ignore=false
+                        echo "[OK] Build Maven, tests unitaires et seuils JaCoCo (80%) validés."
                     else
-                        echo "[INFO] Maven non disponible ou pom.xml absent."
+                        echo "[ERREUR] Maven non disponible ou pom.xml absent."
+                        exit 1
                     fi
 
                     if [ -d "services/frontend" ] && command -v npm >/dev/null 2>&1; then
                         echo "--- [Frontend] Vitest Tests & Compilation ---"
                         cd services/frontend
                         if [ ! -d "node_modules" ]; then
-                            npm ci --legacy-peer-deps || true
+                            npm ci --legacy-peer-deps
                         fi
-                        npm test || true
-                        npm run build || true
+                        npm test
+                        npm run build
                         cd ../..
                         echo "[OK] Build Frontend React 18 et tests Vitest vérifiés."
                     fi
@@ -186,15 +186,16 @@ pipeline {
                     elif [ -f pom.xml ]; then
                         mvn org.owasp:dependency-check-maven:check \
                             -B \
+                            -DnvdValidForHours=24 \
                             -DfailBuildOnCVSS=8 \
                             -Dformat=ALL \
-                            -DoutputDirectory=build/reports/dependency-check || true
+                            -Dodc.outputDirectory=build/reports/dependency-check || true
                     fi
                 '''
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'build/reports/dependency-check/**', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'build/reports/dependency-check/**,**/target/dependency-check-report.*', allowEmptyArchive: true
                 }
             }
         }

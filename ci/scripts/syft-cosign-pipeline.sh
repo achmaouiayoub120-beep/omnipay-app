@@ -10,7 +10,7 @@ PROJECT="${PROJECT:-omnipay}"
 BUILD_TAG="${1:?Usage: $0 <build-tag>}"
 COSIGN_KEY="${COSIGN_KEY:-k8s://jenkins/cosign-signing-key}"
 
-SERVICES=("auth" "transaction" "notification")
+SERVICES=("auth" "transaction" "notification" "frontend")
 SBOM_DIR="build/sbom"
 EXIT_CODE=0
 
