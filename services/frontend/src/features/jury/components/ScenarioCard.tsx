@@ -10,6 +10,7 @@ import {
 } from '@phosphor-icons/react';
 import { JuryScenario } from '../jury.types';
 import { Button } from '@/shared/ui';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 interface ScenarioCardProps {
   scenario: JuryScenario;
@@ -24,6 +25,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
   onReset,
   isExecutingAny,
 }) => {
+  const { t } = useI18n();
   const isRunning = scenario.status === 'RUNNING';
   const isSuccess = scenario.status === 'SUCCESS';
 
@@ -85,17 +87,17 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
             {isRunning ? (
               <>
                 <CircleNotch className="w-4 h-4 animate-spin shrink-0" />
-                <span>Exécution...</span>
+                <span>{t('Exécution...', 'Running...')}</span>
               </>
             ) : isSuccess ? (
               <>
                 <CheckCircle className="w-4 h-4 shrink-0" />
-                <span>Rejouer la démo</span>
+                <span>{t('Rejouer la démo', 'Replay demo')}</span>
               </>
             ) : (
               <>
                 <Play className="w-4 h-4 shrink-0" weight="fill" />
-                <span>Lancer la démo</span>
+                <span>{t('Lancer la démo', 'Run demo')}</span>
               </>
             )}
           </Button>
@@ -105,7 +107,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
       {/* Prerequisites Checklist */}
       <div className="space-y-2">
         <span className="caption-3 text-platinum-400 block">
-          Prérequis validés dans le cluster
+          {t('Prérequis validés dans le cluster', 'Verified cluster prerequisites')}
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 caption-5 text-platinum-200">
           {scenario.prerequisites.map((prereq, idx) => (
@@ -123,7 +125,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
       {/* Expected Outcome */}
       <div className="p-3.5 bg-obsidian-950/70 border border-obsidian-700/60 rounded-lg space-y-1">
         <span className="caption-3 text-gold-400 block">
-          Résultat attendu
+          {t('Résultat attendu', 'Expected outcome')}
         </span>
         <p className="caption-5 leading-relaxed text-platinum-400">
           {scenario.expectedOutcome}

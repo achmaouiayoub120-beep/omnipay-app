@@ -206,7 +206,7 @@ export const useTransferStore = create<TransferState>((set, get) => ({
     }
 
     if (draft.amountMinor <= 0) {
-      set({ errorMessage: 'Le montant du virement doit être supérieur à 0,00 €.' });
+      set({ errorMessage: 'Le montant du virement doit être supérieur à 0,00 $.' });
       return false;
     }
 
@@ -259,7 +259,7 @@ export const useTransferStore = create<TransferState>((set, get) => ({
           transactionId: response.transactionId,
           status: 'SUCCESS',
           amountMinor: requestedMinor,
-          currency: 'EUR',
+          currency: 'USD',
           sourceAccount: source.accountId,
           sourceIban: source.iban,
           sourceHolderName: source.holderName,

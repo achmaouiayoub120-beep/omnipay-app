@@ -54,7 +54,7 @@ describe('Toasts de virement et idempotence', () => {
   it('virement confirmé : toast vert avec l’identifiant, puis solde et historique relus automatiquement', async () => {
     const fetchMock = mockFetch((url, init) => {
       if (isPost(init)) return { status: 200, body: { transactionId: 'tx-123', status: 'SUCCESS', amount: 250 } };
-      if (url.endsWith('/accounts/me')) return { status: 200, body: [{ accountId: 'ACC-ALICE-001', balance: 750, currency: 'EUR' }] };
+      if (url.endsWith('/accounts/me')) return { status: 200, body: [{ accountId: 'ACC-ALICE-001', balance: 750, currency: 'USD' }] };
       return { status: 200, body: [] };
     });
     readyTransfer();
@@ -108,10 +108,10 @@ describe('Toasts de virement et idempotence', () => {
   it('HTTP 422 : toast rouge au libellé bancaire exact avec le solde réel', async () => {
     mockFetch((url, init) => {
       if (isPost(init)) return { status: 422, body: { status: 422, error: 'Unprocessable Entity' } };
-      if (url.endsWith('/accounts/me')) return { status: 200, body: [{ accountId: 'ACC-ALICE-001', balance: 1250, currency: 'EUR' }] };
+      if (url.endsWith('/accounts/me')) return { status: 200, body: [{ accountId: 'ACC-ALICE-001', balance: 1250, currency: 'USD' }] };
       return { status: 200, body: [] };
     });
-    readyTransfer(500000); // 5 000,00 €
+    readyTransfer(500000); // 5 000,00 $
 
     expect(await useTransferStore.getState().submitTransfer()).toBe(false);
 
@@ -125,7 +125,7 @@ describe('Toasts de virement et idempotence', () => {
     expect(useTransferStore.getState().lastReceipt).toBeNull();
   });
 
-  it('insufficientFundsMessage formate solde et montant en euros', () => {
+  it('insufficientFundsMessage formate solde et montant en dollars', () => {
     expect(insufficientFundsMessage(125000, 500000)).toBe(
       `Fonds insuffisants : solde disponible ${formatMinorToCurrency(125000)} vs montant requis ${formatMinorToCurrency(500000)}`
     );

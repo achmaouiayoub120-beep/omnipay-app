@@ -47,7 +47,7 @@ describe('Transfer Store & 5-Step Wizard', () => {
   });
 
   it('manages amount and transitions through the wizard steps', () => {
-    useTransferStore.getState().setAmountMinor(15000); // 150.00 €
+    useTransferStore.getState().setAmountMinor(15000); // 150.00 $
     expect(useTransferStore.getState().draft.amountMinor).toBe(15000);
 
     useTransferStore.getState().setStep('review');

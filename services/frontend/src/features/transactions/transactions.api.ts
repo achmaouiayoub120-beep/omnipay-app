@@ -17,7 +17,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     id: 'TX-7928-8491',
     sourceAccount: 'ACC-USER-003',
     targetAccount: 'ACC-BOB-002',
-    amountMinor: 15000, // 150.00 €
+    amountMinor: 15000, // 150.00 $
     direction: 'DEBIT',
     status: 'SUCCESS',
     reason: 'Remboursement dîner équipe ESTC',
@@ -33,7 +33,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     id: 'TX-6102-4412',
     sourceAccount: 'ACC-EXT-CORP',
     targetAccount: 'ACC-USER-003',
-    amountMinor: 485000, // 4 850.00 €
+    amountMinor: 485000, // 4 850.00 $
     direction: 'CREDIT',
     status: 'SUCCESS',
     reason: 'Salaire Mensuel & Prime Performance',
@@ -49,7 +49,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     id: 'TX-5510-9281',
     sourceAccount: 'ACC-USER-003',
     targetAccount: 'ACC-ALICE-001',
-    amountMinor: 4200, // 42.00 €
+    amountMinor: 4200, // 42.00 $
     direction: 'DEBIT',
     status: 'SUCCESS',
     reason: 'Abonnement Cloud & Vault Secrets',
@@ -65,7 +65,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     id: 'TX-4401-2098',
     sourceAccount: 'ACC-USER-003',
     targetAccount: 'ACC-EXT-STORE',
-    amountMinor: 8990, // 89.90 €
+    amountMinor: 8990, // 89.90 $
     direction: 'DEBIT',
     status: 'SUCCESS',
     reason: 'Apple Store Opéra - Équipement Pro',
@@ -81,7 +81,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     id: 'TX-3309-1823',
     sourceAccount: 'ACC-ADMIN-004',
     targetAccount: 'ACC-USER-003',
-    amountMinor: 25000, // 250.00 €
+    amountMinor: 25000, // 250.00 $
     direction: 'CREDIT',
     status: 'SUCCESS',
     reason: 'Intérêts Trésorerie Privée OmniPay',
@@ -97,7 +97,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     id: 'TX-2210-9482',
     sourceAccount: 'ACC-USER-003',
     targetAccount: 'ACC-EXT-BIO',
-    amountMinor: 6450, // 64.50 €
+    amountMinor: 6450, // 64.50 $
     direction: 'DEBIT',
     status: 'SUCCESS',
     reason: 'Courses Bio & Terroir Marché Central',

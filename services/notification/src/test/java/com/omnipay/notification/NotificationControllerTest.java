@@ -14,7 +14,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "omnipay.telegram.enabled=false",
+        "omnipay.telegram.bot-token=",
+        "omnipay.telegram.chat-id="
+})
 @AutoConfigureMockMvc
 class NotificationControllerTest {
 
@@ -30,7 +34,8 @@ class NotificationControllerTest {
         mockMvc.perform(get("/api/notifications/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
-                .andExpect(jsonPath("$.service").value("notification-service"));
+                .andExpect(jsonPath("$.service").value("notification-service"))
+                .andExpect(jsonPath("$.telegramConfigured").value(false));
     }
 
     @Test
@@ -38,6 +43,7 @@ class NotificationControllerTest {
         send("{\"recipient\":\"user@omnipay.local\",\"message\":\"Virement recu\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SENT"))
+                .andExpect(jsonPath("$.channel").value("SIMULATED"))
                 .andExpect(jsonPath("$.notificationId").value(Matchers.startsWith("NT-")));
     }
 
@@ -54,5 +60,29 @@ class NotificationControllerTest {
     @Test
     void blankRecipientIsRejected() throws Exception {
         send("{\"recipient\":\"  \",\"message\":\"hello\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void scaRequestAndVerifyFlowWorksInSimulatedMode() throws Exception {
+        String responseJson = mockMvc.perform(post("/api/notifications/sca/request")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"purpose\":\"TRANSFER\",\"recipient\":\"alice\",\"amount\":\"100.00 $\",\"beneficiary\":\"Bob\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.challengeId").value(Matchers.startsWith("SCA-")))
+                .andExpect(jsonPath("$.channel").value("SIMULATED"))
+                .andExpect(jsonPath("$.simulatedCode").value(Matchers.matchesPattern("^[0-9]{6}$")))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        com.fasterxml.jackson.databind.JsonNode node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(responseJson);
+        String challengeId = node.get("challengeId").asText();
+        String code = node.get("simulatedCode").asText();
+
+        mockMvc.perform(post("/api/notifications/sca/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"challengeId\":\"" + challengeId + "\",\"code\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.verified").value(true));
     }
 }

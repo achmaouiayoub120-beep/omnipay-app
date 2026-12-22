@@ -84,6 +84,7 @@ kubeconfig*
 
 # Rapports generes (audit IaC)
 build/
+desktop/win64/out/
 
 # Assistant & Agent tooling
 .agents/

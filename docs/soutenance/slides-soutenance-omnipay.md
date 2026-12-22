@@ -101,7 +101,7 @@
 - **Action Démo :**
   - Connexion client (`alice` / mot de passe sécurisé).
   - Consultation en direct du solde de compte.
-  - Exécution d'un virement de 250 € vers le compte de `bob`.
+  - Exécution d'un virement de 250 $ vers le compte de `bob`.
   - Notification toast instantanée et rafraîchissement du grand livre.
   - Tentative de virement supérieur au solde disponible ➔ Rejet bancaire immédiat.
 - **Lien :** `https://app.omnipay.local` & `demos/demo-frontend-user-journey.md`

@@ -57,8 +57,8 @@ Les identifiants sont vérifiés dans la table `users` (mots de passe en BCrypt)
 
 | Utilisateur | Rôles dans le jeton | Compte bancaire (transaction) |
 |---|---|---|
-| `admin` | `ROLE_ADMIN`, `ROLE_USER` | `ACC-ADMIN-004` (50 000,00 EUR) |
-| `user` | `ROLE_USER` | `ACC-USER-003` (14 250,00 EUR) |
+| `admin` | `ROLE_ADMIN`, `ROLE_USER` | `ACC-ADMIN-004` (50 000,00 USD) |
+| `user` | `ROLE_USER` | `ACC-USER-003` (14 250,00 USD) |
 | `auditor` | `ROLE_AUDITOR` (lecture seule) | aucun |
 | `alice`, `bob` | `ROLE_USER` (mot de passe `<nom>-demo-pass`) | `ACC-ALICE-001`, `ACC-BOB-002` |
 
@@ -80,7 +80,7 @@ Tous les appels (hors `/health` et `/actuator/**`) exigent un jeton JWT valide (
 des identifiants, puis débit, crédit et ligne `transactions` (statut `SUCCESS`) sont validés ensemble.
 Sans `sourceAccount`, le compte de l'appelant est débité ; un `ROLE_USER` ne peut débiter que ses propres comptes
 (403 sinon), un `ROLE_ADMIN` n'importe lequel. Comptes de démonstration : voir le tableau §2.1
-(`ACC-ALICE-001` 1000.00 EUR, `ACC-BOB-002` 500.00 EUR, `ACC-USER-003`, `ACC-ADMIN-004`).
+(`ACC-ALICE-001` 1000.00 USD, `ACC-BOB-002` 500.00 USD, `ACC-USER-003`, `ACC-ADMIN-004`).
 
 ```json
 // requête  (en-têtes : Authorization: Bearer <jwt>, X-Idempotency-Key: <uuid>)
@@ -256,7 +256,7 @@ fonctionnement hors-ligne. Le portail appelle l'**API réelle** (aucune donnée 
 | Couleur | Déclencheur | Message |
 |---|---|---|
 | Vert | HTTP 200, statut `SUCCESS` | « Virement confirmé » + montant, destinataire et identifiant de transaction |
-| Rouge | HTTP 422 | « Fonds insuffisants : solde disponible 1 000,00 € vs montant requis 10 000,00 € » (solde relu juste après le rejet) |
+| Rouge | HTTP 422 | « Fonds insuffisants : solde disponible 1 000,00 $ vs montant requis 10 000,00 $ » (solde relu juste après le rejet) |
 | Rouge | autres rejets (400, 403, 404, 5xx, réseau) | message fixe par code (jamais le détail serveur) |
 | Jaune | HTTP 200, statut `IDEMPOTENT_REPLAY` | « Transaction déjà enregistrée, pas de double prélèvement » |
 
@@ -273,13 +273,13 @@ sans rechargement de page.
 jamais `notification-service` et `/api/notifications` n'est pas routé par Nginx. La preuve réelle de ce découplage est
 `docker compose stop notification-service`, puis un virement (il reste `SUCCESS`).
 
-Les autres boutons de la console jury envoient du vrai trafic : 50 virements de 0,50 € (5 en parallèle), double envoi simultané de la même
+Les autres boutons de la console jury envoient du vrai trafic : 50 virements de 0,50 $ (5 en parallèle), double envoi simultané de la même
 clé, et rafale d'erreurs HTTP 500 (`X-Chaos-Fail`, ROLE_ADMIN, `OMNIPAY_CHAOS_ENABLED=true`).
 
 ### 7.2 Banc de charge k6 (`tests/load/`)
 
 Scénario par utilisateur virtuel : (a) `POST /api/auth/login` (alice pour les VUs impairs, bob pour les pairs) ; (b) `GET /api/transactions/accounts/me`
-puis `GET /api/transactions` ; (c) `POST /api/transactions` de 0,01 € vers l'autre compte, `X-Idempotency-Key` = UUID v4 aléatoire unique.
+puis `GET /api/transactions` ; (c) `POST /api/transactions` de 0,01 $ vers l'autre compte, `X-Idempotency-Key` = UUID v4 aléatoire unique.
 
 | Élément | Valeur |
 |---|---|
@@ -362,7 +362,7 @@ Points à connaître :
 - Il n'y a pas de clé étrangère entre `transactions` et `accounts` : l'intégrité repose sur le service (verrouillage `SELECT … FOR UPDATE` des deux comptes
   dans l'ordre de `account_id`, vérifications d'existence et de propriété avant écriture). Évolution possible : ajouter les clés étrangères.
 - Seuls les virements réussis sont inscrits dans `transactions` (statut `SUCCESS`) ; un rejet (422, 403, …) n'écrit rien.
-- Soldes de démo réels : `ACC-ALICE-001` 1 000,00 €, `ACC-BOB-002` 500,00 €, `ACC-USER-003` 14 250,00 €, `ACC-ADMIN-004` 50 000,00 €.
+- Soldes de démo réels : `ACC-ALICE-001` 1 000,00 $, `ACC-BOB-002` 500,00 $, `ACC-USER-003` 14 250,00 $, `ACC-ADMIN-004` 50 000,00 $.
 - `idempotency_keys` n'est pas purgée automatiquement.
 
 ---
@@ -450,7 +450,7 @@ components:
       properties:
         accountId: { type: string }
         balance: { type: number }
-        currency: { type: string, example: EUR }
+        currency: { type: string, example: USD }
     SendRequest:
       type: object
       required: [recipient, message]

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatMinorToCurrency, SupportedCurrency } from '@/shared/lib/money';
 import { Button } from '@/shared/ui';
 import { Eye, EyeSlash } from '@phosphor-icons/react';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 export interface AnimatedBalanceProps {
   amountMinor: number;
@@ -11,9 +12,10 @@ export interface AnimatedBalanceProps {
 
 export function AnimatedBalance({
   amountMinor,
-  currency = 'EUR',
+  currency = 'USD',
   className = '',
 }: AnimatedBalanceProps) {
+  const { t } = useI18n();
   const [displayValue, setDisplayValue] = useState(0);
   const [isMasked, setIsMasked] = useState(false);
 
@@ -52,8 +54,8 @@ export function AnimatedBalance({
         variant="ghost"
         size="iconSm"
         onClick={() => setIsMasked((m) => !m)}
-        title={isMasked ? 'Afficher le solde' : 'Masquer le solde (Confidentialité)'}
-        aria-label={isMasked ? 'Afficher le solde' : 'Masquer le solde'}
+        title={isMasked ? t('Afficher le solde', 'Show balance') : t('Masquer le solde (Confidentialité)', 'Hide balance (Privacy)')}
+        aria-label={isMasked ? t('Afficher le solde', 'Show balance') : t('Masquer le solde', 'Hide balance')}
         className="text-platinum-400 hover:text-gold-400"
       >
         {isMasked ? <Eye className="h-4 w-4" /> : <EyeSlash className="h-4 w-4" />}

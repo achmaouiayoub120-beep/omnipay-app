@@ -50,37 +50,49 @@ export function canAccessControlTower(session: UserSession | null): boolean {
   return isAdmin(session) || isDemoMode;
 }
 
+import { AppLang } from '@/shared/i18n/i18n.store';
+
 /**
  * Helper to display human-friendly role information.
  */
-export function getRoleBadgeInfo(roles: Role[] = []): {
+export function getRoleBadgeInfo(
+  roles: Role[] = [],
+  lang: AppLang = 'fr'
+): {
   primaryRole: Role;
   label: string;
   badgeClass: string;
   description: string;
 } {
+  const en = lang === 'en';
   if (roles.includes('ROLE_ADMIN')) {
     return {
       primaryRole: 'ROLE_ADMIN',
-      label: 'Administrateur Système (DevSecOps)',
+      label: en ? 'System Administrator (DevSecOps)' : 'Administrateur Système (DevSecOps)',
       badgeClass: 'bg-gold-400/10 text-gold-400 border-gold-400/30',
-      description: 'Accès complet au registre bancaire, Tour de Contrôle et injection de pannes canary.',
+      description: en
+        ? 'Full access to the banking ledger, Control Tower, and canary fault injection.'
+        : 'Accès complet au registre bancaire, Tour de Contrôle et injection de pannes canary.',
     };
   }
 
   if (roles.includes('ROLE_AUDITOR')) {
     return {
       primaryRole: 'ROLE_AUDITOR',
-      label: 'Auditeur de Sécurité & Conformité',
+      label: en ? 'Security & Compliance Auditor' : 'Auditeur de Sécurité & Conformité',
       badgeClass: 'bg-sky-500/10 text-sky-500 border-sky-500/30',
-      description: 'Accès en lecture seule aux flux et traçabilité intégrale du journal eBPF/Vault.',
+      description: en
+        ? 'Read-only access to flows and full traceability of eBPF/Vault audit logs.'
+        : 'Accès en lecture seule aux flux et traçabilité intégrale du journal eBPF/Vault.',
     };
   }
 
   return {
     primaryRole: 'ROLE_USER',
-    label: 'Client Titulaire de Compte',
+    label: en ? 'Private Account Holder' : 'Client Titulaire de Compte',
     badgeClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
-    description: 'Gestion des comptes personnels, virements instantanés et cartes physiques/virtuelles.',
+    description: en
+      ? 'Personal account management, instant transfers, and physical/virtual cards.'
+      : 'Gestion des comptes personnels, virements instantanés et cartes physiques/virtuelles.',
   };
 }

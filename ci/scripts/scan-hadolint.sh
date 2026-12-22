@@ -13,6 +13,7 @@ DOCKERFILES=(
     "services/auth/Dockerfile"
     "services/transaction/Dockerfile"
     "services/notification/Dockerfile"
+    "services/frontend/Dockerfile"
 )
 
 HADOLINT_IMAGE="hadolint/hadolint:latest"

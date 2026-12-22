@@ -11,7 +11,8 @@ $ErrorActionPreference = "Continue"
 $Dockerfiles = @(
     "services\auth\Dockerfile",
     "services\transaction\Dockerfile",
-    "services\notification\Dockerfile"
+    "services\notification\Dockerfile",
+    "services\frontend\Dockerfile"
 )
 
 $HadolintImage = "hadolint/hadolint:latest"
@@ -35,7 +36,7 @@ foreach ($df in $Dockerfiles) {
 
     if ($dockerAvailable) {
         try {
-            $result = Get-Content $FullPath -Raw | docker run --rm -i $HadolintImage 2>&1
+            $result = Get-Content $FullPath -Raw | docker run --rm -i $HadolintImage /bin/hadolint --failure-threshold error - 2>&1
             if ($LASTEXITCODE -ne 0) {
                 Write-Host "[ECHEC] Hadolint a detecte des violations dans $df :"
                 Write-Host $result

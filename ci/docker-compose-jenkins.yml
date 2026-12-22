@@ -20,8 +20,12 @@ services:
       - JENKINS_URL=http://localhost:8088/
       - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
       - CONTAINER_NAME=omnipay-jenkins
+      - DOCKER_BUILDKIT=1
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
     volumes:
       - jenkins_data:/var/jenkins_home
+      - jenkins_m2:/root/.m2
       - ./jenkins-casc.yaml:/var/jenkins_home/casc_configs/jenkins-casc.yaml:ro
       - /var/run/docker.sock:/var/run/docker.sock
     dns:
@@ -37,3 +41,5 @@ networks:
 volumes:
   jenkins_data:
     name: omnipay_jenkins_data
+  jenkins_m2:
+    name: omnipay_jenkins_m2

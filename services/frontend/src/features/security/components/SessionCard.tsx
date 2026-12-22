@@ -2,6 +2,7 @@ import React from 'react';
 import { Monitor, DeviceMobile, Laptop, Trash, ShieldCheck, MapPin } from '@phosphor-icons/react';
 import { ActiveSession } from '../security.types';
 import { Button } from '@/shared/ui';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 interface SessionCardProps {
   session: ActiveSession;
@@ -9,6 +10,7 @@ interface SessionCardProps {
 }
 
 export const SessionCard: React.FC<SessionCardProps> = ({ session, onRevoke }) => {
+  const { t } = useI18n();
   const getDeviceIcon = () => {
     const text = (session.deviceName + session.browser + session.os).toLowerCase();
     if (text.includes('iphone') || text.includes('android') || text.includes('mobile')) {
@@ -49,7 +51,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session, onRevoke }) =
             {session.isCurrent && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/25">
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                Session actuelle
+                {t('Session actuelle', 'Current session')}
               </span>
             )}
           </div>
@@ -70,7 +72,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session, onRevoke }) =
 
       <div className="flex items-center justify-end shrink-0 sm:ml-4">
         {session.isCurrent ? (
-          <span className="caption-4 text-platinum-400">Connecté</span>
+          <span className="caption-4 text-platinum-400">{t('Connecté', 'Connected')}</span>
         ) : (
           <Button
             type="button"
@@ -80,7 +82,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session, onRevoke }) =
             className="bg-crimson-500/10 text-crimson-500 border-crimson-500/30 hover:bg-crimson-500 hover:text-white"
           >
             <Trash className="w-3.5 h-3.5 shrink-0" />
-            <span>Révoquer l’accès</span>
+            <span>{t('Révoquer l’accès', 'Revoke access')}</span>
           </Button>
         )}
       </div>

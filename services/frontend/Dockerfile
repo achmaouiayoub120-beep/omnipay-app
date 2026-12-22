@@ -20,7 +20,11 @@ RUN find dist -type d -exec chmod 0555 {} + \
     && find dist -type f -exec chmod 0444 {} +
 
 # --- Stage 2 : Runtime Nginx Unprivileged durci ---
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:alpine3.23
+
+USER 0
+RUN apk upgrade --no-cache || (sleep 2 && apk upgrade --no-cache) || (sleep 4 && apk upgrade --no-cache)
+USER 101
 
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY upstreams.conf /etc/nginx/upstreams.conf

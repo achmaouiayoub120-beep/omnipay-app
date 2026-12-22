@@ -20,6 +20,7 @@ param (
     [string]$Action = "start",
     [switch]$WithJenkins,
     [switch]$NoBuild,
+    [switch]$Rebuild,
     [switch]$OpenBrowser,
     [switch]$Clean,
     [int]$HealthTimeoutSec = 180
@@ -149,10 +150,16 @@ function Invoke-Compose {
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
+        [Environment]::SetEnvironmentVariable("DOCKER_BUILDKIT", "1", "Process")
+        [Environment]::SetEnvironmentVariable("COMPOSE_DOCKER_CLI_BUILD", "1", "Process")
+        $envArgs = @()
+        if (Test-Path $EnvFile) {
+            $envArgs = @("--env-file", $EnvFile)
+        }
         if ($Runner -eq "v2") {
-            & docker compose -f $File @ComposeArgs
+            & docker compose @envArgs -f $File @ComposeArgs
         } else {
-            & docker-compose -f $File @ComposeArgs
+            & docker-compose @envArgs -f $File @ComposeArgs
         }
         if ($LASTEXITCODE -ne 0) {
             throw "La commande Docker Compose a échoué (code $LASTEXITCODE)."
@@ -459,9 +466,33 @@ try {
             $runner = Get-ComposeRunner -AutoStartDocker
             Resolve-ServiceHostPorts
 
+            $requiredImages = @(
+                "omnipay/auth-service:local",
+                "omnipay/transaction-service:local",
+                "omnipay/notification-service:local",
+                "omnipay/frontend-service:local"
+            )
+            $allImagesExist = $true
+            $prevPrefImg = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
+            try {
+                foreach ($img in $requiredImages) {
+                    & docker image inspect $img 2>&1 | Out-Null
+                    if ($LASTEXITCODE -ne 0) {
+                        $allImagesExist = $false
+                        break
+                    }
+                }
+            } finally {
+                $ErrorActionPreference = $prevPrefImg
+            }
+
             $upArgs = @("up", "-d")
-            if (-not $NoBuild) {
+            if ($Rebuild -or (-not $NoBuild -and -not $allImagesExist)) {
                 $upArgs += "--build"
+            } elseif ($allImagesExist -and -not $NoBuild) {
+                Write-Host "`n[INFO] Images Docker locales déjà présentes -> démarrage rapide (--no-build). Utilisez -Rebuild pour recompiler." -ForegroundColor DarkCyan
+                $upArgs += "--no-build"
             }
 
             Write-Host "`n[START] Démarrage de la stack complète OmniPay Zero-Trust..." -ForegroundColor Yellow
@@ -469,7 +500,8 @@ try {
 
             if ($WithJenkins -and (Test-Path $JenkinsComposeFile)) {
                 Write-Host "`n[START] Démarrage de Jenkins CI/CD..." -ForegroundColor Yellow
-                Invoke-Compose -Runner $runner -File $JenkinsComposeFile -ComposeArgs $upArgs
+                $jArgs = if ($Rebuild) { @("up", "-d", "--build") } else { @("up", "-d") }
+                Invoke-Compose -Runner $runner -File $JenkinsComposeFile -ComposeArgs $jArgs
             }
 
             $null = Wait-ForServicesHealth -TimeoutSeconds $HealthTimeoutSec
@@ -514,12 +546,17 @@ try {
             }
 
             Write-Host "`n[STATUS] Vérification des endpoints locaux :" -ForegroundColor Yellow
+            $frontPort = Get-OmnipayContainerHostPort -ContainerName "omnipay-frontend" -ContainerPort 8080; if (-not $frontPort) { $frontPort = 8080 }
+            $authPort  = Get-OmnipayContainerHostPort -ContainerName "omnipay-auth" -ContainerPort 8081; if (-not $authPort) { $authPort = 8081 }
+            $txPort    = Get-OmnipayContainerHostPort -ContainerName "omnipay-transaction" -ContainerPort 8082; if (-not $txPort) { $txPort = 8082 }
+            $notifPort = Get-OmnipayContainerHostPort -ContainerName "omnipay-notification" -ContainerPort 8083; if (-not $notifPort) { $notifPort = 8083 }
+            $jenkPort  = Get-OmnipayContainerHostPort -ContainerName "omnipay-jenkins" -ContainerPort 8080; if (-not $jenkPort) { $jenkPort = 8088 }
             $probes = @(
-                @{ Label = "Frontend Nginx (:8080)";   Url = "http://localhost:8080/health" },
-                @{ Label = "Auth (:8081)";             Url = "http://localhost:8081/api/auth/health" },
-                @{ Label = "Transaction (:8082)";      Url = "http://localhost:8082/api/transactions/health" },
-                @{ Label = "Notification (:8083)";     Url = "http://localhost:8083/api/notifications/health" },
-                @{ Label = "Jenkins CI (:8088)";       Url = "http://localhost:8088/login" },
+                @{ Label = "Frontend Nginx (:$frontPort)";   Url = "http://localhost:$frontPort/health" },
+                @{ Label = "Auth (:$authPort)";             Url = "http://localhost:$authPort/api/auth/health" },
+                @{ Label = "Transaction (:$txPort)";      Url = "http://localhost:$txPort/api/transactions/health" },
+                @{ Label = "Notification (:$notifPort)";     Url = "http://localhost:$notifPort/api/notifications/health" },
+                @{ Label = "Jenkins CI (:$jenkPort)";       Url = "http://localhost:$jenkPort/login" },
                 @{ Label = "Frontend Vite (:3000)";    Url = "http://localhost:3000/" }
             )
             foreach ($p in $probes) {
