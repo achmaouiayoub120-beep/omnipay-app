@@ -14,7 +14,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "omnipay.telegram.enabled=false",
+        "omnipay.telegram.bot-token=",
+        "omnipay.telegram.chat-id="
+})
 @AutoConfigureMockMvc
 class NotificationControllerTest {
 
