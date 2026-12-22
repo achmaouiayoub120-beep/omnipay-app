@@ -29,13 +29,6 @@ export function getDemoPassword(u: string): string {
   return 'password';
 }
 
-function getDemoPassword(u: string): string {
-  const norm = u.toLowerCase();
-  if (norm === 'alice') return 'alice-demo-pass';
-  if (norm === 'bob') return 'bob-demo-pass';
-  return 'password';
-}
-
 export function LoginForm() {
   const { login } = useAuthStore();
   const { lang, setLang, t } = useI18n();
