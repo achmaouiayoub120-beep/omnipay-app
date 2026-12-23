@@ -103,23 +103,23 @@ pipeline {
                 echo '============================================================'
                 sh '''
                     if command -v mvn >/dev/null 2>&1 && [ -f pom.xml ]; then
-                        mvn clean test \
+                        mvn clean verify \
                             -B \
-                            -Dmaven.test.failure.ignore=false \
-                            -Djacoco.destFile=target/jacoco.exec || echo "[WARN] Exécution Maven terminée avec avertissements."
-                        echo "[OK] Build Maven et tests JaCoCo exécutés."
+                            -Dmaven.test.failure.ignore=false
+                        echo "[OK] Build Maven, tests unitaires et seuils JaCoCo (80%) validés."
                     else
-                        echo "[INFO] Maven non disponible ou pom.xml absent."
+                        echo "[ERREUR] Maven non disponible ou pom.xml absent."
+                        exit 1
                     fi
 
                     if [ -d "services/frontend" ] && command -v npm >/dev/null 2>&1; then
                         echo "--- [Frontend] Vitest Tests & Compilation ---"
                         cd services/frontend
                         if [ ! -d "node_modules" ]; then
-                            npm ci --legacy-peer-deps || true
+                            npm ci --legacy-peer-deps
                         fi
-                        npm test || true
-                        npm run build || true
+                        npm test
+                        npm run build
                         cd ../..
                         echo "[OK] Build Frontend React 18 et tests Vitest vérifiés."
                     fi
@@ -173,7 +173,9 @@ pipeline {
                 echo '============================================================'
                 echo '  ÉTAPE 6 : SCAN DES DÉPENDANCES (OWASP DEPENDENCY-CHECK) '
                 echo '============================================================'
-                sh '''
+                sh '''#!/usr/bin/env bash
+                    set -e
+                    mkdir -p build/reports/dependency-check
                     if command -v dependency-check >/dev/null 2>&1; then
                         dependency-check \
                             --project "OmniPay" \
@@ -184,17 +186,39 @@ pipeline {
                             --failOnCVSS 8 \
                             --enableExperimental
                     elif [ -f pom.xml ]; then
+                        ODC_LOG="/tmp/odc-build-${BUILD_NUMBER:-0}.log"
+                        set +e
                         mvn org.owasp:dependency-check-maven:check \
                             -B \
+                            -DnvdValidForHours=168 \
+                            -DnvdApiDelay=8500 \
                             -DfailBuildOnCVSS=8 \
                             -Dformat=ALL \
-                            -DoutputDirectory=build/reports/dependency-check || true
+                            -Dodc.outputDirectory=build/reports/dependency-check 2>&1 | tee "${ODC_LOG}"
+                        ODC_RC=${PIPESTATUS[0]}
+                        set -e
+                        if [ "${ODC_RC}" -ne 0 ]; then
+                            if grep -q "NVD Returned Status Code: 429" "${ODC_LOG}" && ls /root/.m2/repository/org/owasp/dependency-check-data/*/odc.mv.db >/dev/null 2>&1; then
+                                echo "[WARN] Rate-limit NVD API (HTTP 429 sans NVD_API_KEY) : exécution stricte (-DfailBuildOnCVSS=8) sur la base NVD locale en cache."
+                                rm -f "${ODC_LOG}"
+                                mvn org.owasp:dependency-check-maven:check \
+                                    -B \
+                                    -DautoUpdate=false \
+                                    -DfailBuildOnCVSS=8 \
+                                    -Dformat=ALL \
+                                    -Dodc.outputDirectory=build/reports/dependency-check
+                            else
+                                rm -f "${ODC_LOG}"
+                                exit "${ODC_RC}"
+                            fi
+                        fi
+                        rm -f "${ODC_LOG}"
                     fi
                 '''
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'build/reports/dependency-check/**', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'build/reports/dependency-check/**,**/target/dependency-check-report.*', allowEmptyArchive: true
                 }
             }
         }
@@ -233,10 +257,6 @@ pipeline {
                 echo '============================================================'
                 echo '  ÉTAPE 8 : SUPPLY CHAIN (SYFT SBOM + SIGNATURE COSIGN)    '
                 echo '============================================================'
-                sh """
-                    chmod +x ci/scripts/syft-cosign-pipeline.sh
-                    ./ci/scripts/syft-cosign-pipeline.sh "${env.BUILD_TAG}"
-                """
                 script {
                     if (params.CLUSTER_DEPLOY) {
                         echo '--- Envoi des images vers le registre Harbor ---'
@@ -252,14 +272,22 @@ pipeline {
                                 done
                             """
                         }
+                        sh """
+                            chmod +x ci/scripts/syft-cosign-pipeline.sh
+                            LOCAL_SIGNING_ONLY=false ./ci/scripts/syft-cosign-pipeline.sh "${env.BUILD_TAG}"
+                        """
                     } else {
-                        echo '[INFO] Mode local : push Harbor ignoré (CLUSTER_DEPLOY=false).'
+                        echo '[INFO] Mode local (CLUSTER_DEPLOY=false) : SBOM Syft + signature locale Cosign (push Harbor ignoré).'
+                        sh """
+                            chmod +x ci/scripts/syft-cosign-pipeline.sh
+                            LOCAL_SIGNING_ONLY=true ./ci/scripts/syft-cosign-pipeline.sh "${env.BUILD_TAG}"
+                        """
                     }
                 }
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'build/sbom/*.json', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'build/sbom/*.json,build/sbom/*.bundle,build/sbom/*.txt,build/sbom/*.pub', allowEmptyArchive: true
                 }
             }
         }

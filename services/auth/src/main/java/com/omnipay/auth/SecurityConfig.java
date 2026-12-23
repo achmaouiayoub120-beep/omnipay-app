@@ -78,7 +78,7 @@ public class SecurityConfig {
                         // Page d'erreur interne du conteneur : sinon tout 400/500 serait masque en 401
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/**", "/api/auth/health").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
                         // /validate verifie lui-meme le jeton et renvoie 401 s'il est invalide
                         .requestMatchers(HttpMethod.GET, "/api/auth/validate").permitAll()
                         .anyRequest().authenticated())

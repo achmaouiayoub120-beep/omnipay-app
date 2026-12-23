@@ -13,8 +13,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 
 class NotificationClientTest {
@@ -55,8 +55,8 @@ class NotificationClientTest {
 
             assertEquals("/api/notifications/send", path.get());
             JsonNode json = mapper.readTree(body.get());
-            assertEquals("ACC-BOB-002", json.get("recipient").asText());
-            String message = json.get("message").asText();
+            assertEquals("ACC-BOB-002", json.get("recipient").asString());
+            String message = json.get("message").asString();
             assertTrue(message.contains("150.50 $"));
             assertTrue(message.contains("alice"));
             assertTrue(message.contains("tx-42"));

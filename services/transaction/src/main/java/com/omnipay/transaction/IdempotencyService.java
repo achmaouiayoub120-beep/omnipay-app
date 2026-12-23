@@ -18,8 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.omnipay.transaction.TransferService.TransferResponse;
 
 /**
@@ -104,7 +104,7 @@ public class IdempotencyService {
     private String toJson(TransferResponse response) {
         try {
             return mapper.writeValueAsString(response);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("cannot serialize response", e);
         }
     }
@@ -112,7 +112,7 @@ public class IdempotencyService {
     private TransferResponse fromJson(String json) {
         try {
             return mapper.readValue(json, TransferResponse.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("cannot read stored idempotent response", e);
         }
     }

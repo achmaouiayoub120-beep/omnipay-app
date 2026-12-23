@@ -15,8 +15,8 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.omnipay.notification.ScaChallengeService.ScaChallengeResponse;
 import com.omnipay.notification.ScaChallengeService.ScaVerifyResult;
 import com.sun.net.httpserver.HttpServer;
@@ -33,7 +33,7 @@ class ScaChallengeServiceTest {
         server.createContext("/", exchange -> {
             String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             JsonNode json = mapper.readTree(body);
-            telegramText.set(json.get("text").asText());
+            telegramText.set(json.get("text").asString());
             byte[] resp = "{\"ok\":true}".getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(200, resp.length);
             exchange.getResponseBody().write(resp);

@@ -29,9 +29,18 @@ services:
     container_name: omnipay-auth
     environment:
       SERVER_PORT: "8081"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-omnipay_db}?currentSchema=auth
+      SPRING_DATASOURCE_DRIVER: org.postgresql.Driver
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-omnipay}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans .env (voir .env.example)}
+      SPRING_FLYWAY_SCHEMAS: auth
+      SPRING_FLYWAY_CREATE_SCHEMAS: "true"
       OMNIPAY_JWT_SECRET: ${OMNIPAY_JWT_SECRET:?Definir OMNIPAY_JWT_SECRET dans .env (voir .env.example)}
     ports:
       - "${AUTH_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - omnipay-network
 
@@ -43,11 +52,12 @@ services:
     container_name: omnipay-transaction
     environment:
       SERVER_PORT: "8082"
-      DB_HOST: postgres
-      DB_PORT: "5432"
-      DB_NAME: ${POSTGRES_DB:-omnipay_db}
-      DB_USER: ${POSTGRES_USER:-omnipay}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans .env (voir .env.example)}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-omnipay_db}?currentSchema=transactions
+      SPRING_DATASOURCE_DRIVER: org.postgresql.Driver
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-omnipay}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans .env (voir .env.example)}
+      SPRING_FLYWAY_SCHEMAS: transactions
+      SPRING_FLYWAY_CREATE_SCHEMAS: "true"
       OMNIPAY_JWT_SECRET: ${OMNIPAY_JWT_SECRET:?Definir OMNIPAY_JWT_SECRET dans .env (voir .env.example)}
       OMNIPAY_CHAOS_ENABLED: ${OMNIPAY_CHAOS_ENABLED:-false}
       OMNIPAY_NOTIFICATION_URL: ${OMNIPAY_NOTIFICATION_URL:-http://notification-service:8083}

@@ -18,8 +18,10 @@ import { AuditLogTable } from './AuditLogTable';
 import { getRoleBadgeInfo } from '../rbac';
 import { Role } from '../../auth/auth.types';
 import { Card, Badge, Button } from '@/shared/ui';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 export const SecurityCenter: React.FC = () => {
+  const { lang, locale, t } = useI18n();
   const { session } = useAuthStore();
   const { activeSessions, trustedDevices, auditLogs, revokeSession, revokeAllOtherSessions } =
     useSecurityStore();
@@ -28,7 +30,7 @@ export const SecurityCenter: React.FC = () => {
   const isDemoMode =
     (import.meta as unknown as { env?: { VITE_DEMO_MODE?: string } }).env?.VITE_DEMO_MODE === 'true';
 
-  const roleInfo = getRoleBadgeInfo(session?.roles || ['ROLE_USER']);
+  const roleInfo = getRoleBadgeInfo(session?.roles || ['ROLE_USER'], lang);
 
   const handleSwitchDemoRole = (targetRole: Role) => {
     if (!session) return;
@@ -55,7 +57,7 @@ export const SecurityCenter: React.FC = () => {
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="heading-6 text-platinum-50">
-                Centre de commandement Zero-Trust
+                {t('Centre de commandement Zero-Trust', 'Zero-Trust Command Center')}
               </h2>
               <span
                 className={`px-2.5 py-0.5 rounded-md text-xs font-semibold border ${roleInfo.badgeClass}`}
@@ -64,7 +66,10 @@ export const SecurityCenter: React.FC = () => {
               </span>
             </div>
             <p className="caption-2 text-platinum-400">
-              Contrôle RBAC, surveillance eBPF Falco, sessions cryptographiques et journal d’audit immuable.
+              {t(
+                'Contrôle RBAC, surveillance eBPF Falco, sessions cryptographiques et journal d’audit immuable.',
+                'RBAC governance, eBPF Falco runtime telemetry, cryptographic sessions, and immutable audit trail.'
+              )}
             </p>
           </div>
         </div>
@@ -73,7 +78,7 @@ export const SecurityCenter: React.FC = () => {
         {isDemoMode && (
           <div className="p-3 bg-obsidian-950 border border-obsidian-700/80 rounded-xl shrink-0">
             <span className="caption-3 text-gold-400 block mb-2">
-              Simulateur de rôle RBAC (Jury ESTC)
+              {t('Simulateur de rôle RBAC (Jury ESTC)', 'RBAC Role Simulator (Jury ESTC)')}
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
@@ -118,46 +123,46 @@ export const SecurityCenter: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl bg-obsidian-900 border border-obsidian-700/80 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="caption-5 text-platinum-400">Surveillance runtime eBPF</span>
+            <span className="caption-5 text-platinum-400">{t('Surveillance runtime eBPF', 'eBPF runtime monitoring')}</span>
             <Pulse className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="title-1 font-mono tabular-nums text-emerald-500 font-semibold">
             {metrics.falco.status}
           </div>
           <p className="caption-5 text-platinum-500">
-            {metrics.falco.alertsCount} alerte active · {metrics.kyverno.verifiedSignatureCount} images signées
+            {metrics.falco.alertsCount} {t('alerte active', 'active alert')} · {metrics.kyverno.verifiedSignatureCount} {t('images signées', 'signed images')}
           </p>
         </div>
 
         <div className="p-4 rounded-xl bg-obsidian-900 border border-obsidian-700/80 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="caption-5 text-platinum-400">Incidents détectés</span>
+            <span className="caption-5 text-platinum-400">{t('Incidents détectés', 'Detected incidents')}</span>
             <ShieldWarning className={`w-4 h-4 ${criticalCount > 0 ? 'text-crimson-500' : 'text-gold-400'}`} />
           </div>
           <div className="title-1 font-mono tabular-nums text-platinum-50 font-semibold">
-            {criticalCount} critique{criticalCount > 1 ? 's' : ''}
+            {criticalCount} {t(`critique${criticalCount > 1 ? 's' : ''}`, 'critical')}
           </div>
           <p className="caption-5 text-platinum-500 tabular-nums">
-            {warningCount} avertissement{warningCount > 1 ? 's' : ''} sur {auditLogs.length} événements
+            {warningCount} {t(`avertissement${warningCount > 1 ? 's' : ''} sur`, `warning${warningCount > 1 ? 's' : ''} of`)} {auditLogs.length} {t('événements', 'events')}
           </p>
         </div>
 
         <div className="p-4 rounded-xl bg-obsidian-900 border border-obsidian-700/80 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="caption-5 text-platinum-400">Authentification & sessions</span>
+            <span className="caption-5 text-platinum-400">{t('Authentification & sessions', 'Authentication & sessions')}</span>
             <Lock className="w-4 h-4 text-gold-400" />
           </div>
           <div className="title-1 font-mono tabular-nums text-platinum-50 font-semibold">
-            {activeSessions.length} active{activeSessions.length > 1 ? 's' : ''}
+            {activeSessions.length} {t(`active${activeSessions.length > 1 ? 's' : ''}`, 'active')}
           </div>
           <p className="caption-5 text-platinum-500 tabular-nums">
-            {trustedDevices.length} clés matérielles FIDO2 enrôlées
+            {trustedDevices.length} {t('clés matérielles FIDO2 enrôlées', 'FIDO2 hardware keys enrolled')}
           </p>
         </div>
 
         <div className="p-4 rounded-xl bg-obsidian-900 border border-obsidian-700/80 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="caption-5 text-platinum-400">Bail Vault & PKI</span>
+            <span className="caption-5 text-platinum-400">{t('Bail Vault & PKI', 'Vault Lease & PKI')}</span>
             <Key className="w-4 h-4 text-gold-400" />
           </div>
           <div className="title-1 font-mono tabular-nums text-platinum-50 font-semibold">
@@ -174,12 +179,15 @@ export const SecurityCenter: React.FC = () => {
         <UserCheck className="w-5 h-5 text-gold-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <div>
-            <strong className="text-platinum-50">Privilèges actifs : </strong>
+            <strong className="text-platinum-50">{t('Privilèges actifs :', 'Active privileges:')} </strong>
             <span className="text-platinum-400">{roleInfo.description}</span>
           </div>
           {session?.roles.includes('ROLE_AUDITOR') && (
             <p className="text-amber-500 caption-3">
-              Mode Auditeur actif : les fonctionnalités transactionnelles (Virements, Gel/dégel de carte) sont retirées de l’interface conformément à la politique RBAC bancaire.
+              {t(
+                'Mode Auditeur actif : les fonctionnalités transactionnelles (Virements, Gel/dégel de carte) sont retirées de l’interface conformément à la politique RBAC bancaire.',
+                'Auditor mode active: transactional actions (Transfers, Card freeze/unfreeze) are removed from the UI in strict compliance with banking RBAC policy.'
+              )}
             </p>
           )}
         </div>
@@ -194,10 +202,10 @@ export const SecurityCenter: React.FC = () => {
               <Lock className="w-5 h-5 text-gold-400 shrink-0" />
               <div>
                 <h3 className="title-3 text-platinum-50 font-semibold">
-                  Activité d’authentification & sessions
+                  {t('Activité d’authentification & sessions', 'Authentication activity & sessions')}
                 </h3>
                 <p className="caption-5 text-platinum-400">
-                  Périphériques authentifiés avec jetons JWT en mémoire.
+                  {t('Périphériques authentifiés avec jetons JWT en mémoire.', 'Authenticated devices using in-memory JWT tokens.')}
                 </p>
               </div>
             </div>
@@ -210,7 +218,7 @@ export const SecurityCenter: React.FC = () => {
                 onClick={revokeAllOtherSessions}
               >
                 <SignOut className="w-4 h-4 shrink-0" />
-                <span>Révoquer ({otherSessionsCount})</span>
+                <span>{t('Révoquer', 'Revoke')} ({otherSessionsCount})</span>
               </Button>
             )}
           </div>
@@ -228,10 +236,10 @@ export const SecurityCenter: React.FC = () => {
             <DeviceMobile className="w-5 h-5 text-gold-400 shrink-0" />
             <div>
               <h3 className="title-3 text-platinum-50 font-semibold">
-                Appareils de confiance FIDO2
+                {t('Appareils de confiance FIDO2', 'Trusted FIDO2 Devices')}
               </h3>
               <p className="caption-5 text-platinum-400">
-                Clés WebAuthn associées à votre identité.
+                {t('Clés WebAuthn associées à votre identité.', 'WebAuthn keys bound to your identity.')}
               </p>
             </div>
           </div>
@@ -247,19 +255,19 @@ export const SecurityCenter: React.FC = () => {
                     {dev.deviceName}
                   </span>
                   <Badge variant="success" size="sm" className="font-mono tabular-nums">
-                    Confiance {dev.trustScore}%
+                    {t('Confiance', 'Trust')} {dev.trustScore}%
                   </Badge>
                 </div>
 
                 <div className="space-y-1.5 caption-5 text-platinum-400">
                   <div className="flex items-center justify-between">
-                    <span>Enrôlement biométrique</span>
-                    <span className="text-emerald-500 font-semibold">Actif</span>
+                    <span>{t('Enrôlement biométrique', 'Biometric enrollment')}</span>
+                    <span className="text-emerald-500 font-semibold">{t('Actif', 'Active')}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span>Enregistré le</span>
+                    <span>{t('Enregistré le', 'Registered on')}</span>
                     <span className="text-platinum-200 font-mono tabular-nums">
-                      {new Date(dev.registeredAt).toLocaleDateString('fr-FR')}
+                      {new Date(dev.registeredAt).toLocaleDateString(locale)}
                     </span>
                   </div>
                 </div>
@@ -267,7 +275,7 @@ export const SecurityCenter: React.FC = () => {
                 <div className="pt-2 border-t border-obsidian-700/60 flex items-center justify-between caption-5 font-mono text-platinum-500">
                   <span className="flex items-center gap-1.5">
                     <Fingerprint className="w-3.5 h-3.5 text-gold-400" />
-                    Empreinte
+                    {t('Empreinte', 'Fingerprint')}
                   </span>
                   <span className="tabular-nums">{dev.fingerprint}</span>
                 </div>
@@ -284,15 +292,18 @@ export const SecurityCenter: React.FC = () => {
             <ShieldCheck className="w-5 h-5 text-gold-400 shrink-0" />
             <div>
               <h3 className="title-3 text-platinum-50 font-semibold">
-                Journal d’audit de sécurité en temps réel
+                {t('Journal d’audit de sécurité en temps réel', 'Real-Time Security Audit Log')}
               </h3>
               <p className="caption-5 text-platinum-400">
-                Chronologie des authentifications, signatures JWT et détections eBPF Falco.
+                {t(
+                  'Chronologie des authentifications, signatures JWT et détections eBPF Falco.',
+                  'Timeline of authentications, JWT signatures, and eBPF Falco detections.'
+                )}
               </p>
             </div>
           </div>
           <Badge variant="success" dot>
-            Journal immuable vérifié
+            {t('Journal immuable vérifié', 'Verified immutable log')}
           </Badge>
         </div>
 

@@ -28,6 +28,12 @@ unclassified:
   location:
     url: "${JENKINS_URL:-http://localhost:8088/}"
     adminAddress: "devsecops@omnipay.local"
+  sonarGlobalConfiguration:
+    buildWrapperEnabled: true
+    installations:
+      - name: "SonarQube-OmniPay"
+        serverUrl: "${SONAR_HOST_URL:-http://sonarqube.omnipay.local:30003}"
+        credentialsId: "sonar-auth-token"
 
 # Configuration des credentials via variables d'environnement
 credentials:

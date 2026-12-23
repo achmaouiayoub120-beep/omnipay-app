@@ -125,7 +125,7 @@
         mode: "0700"
       when: not k3s_binary.stat.exists
 
-    - name: K3s | Installer K3s (Traefik desactive : Ingress NGINX en S2)
+    - name: "K3s | Installer K3s (Traefik desactive : Ingress NGINX en S2)"
       ansible.builtin.command: /tmp/k3s-install.sh
       environment:
         INSTALL_K3S_EXEC: "{{ k3s_install_exec }}"

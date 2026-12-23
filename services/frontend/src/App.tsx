@@ -5,78 +5,101 @@ import { NavTab } from '@/shared/layout/Header';
 import { LoginForm } from '@/features/auth/LoginForm';
 import { MfaModal } from '@/features/auth/MfaModal';
 import { useAuthStore } from '@/features/auth/auth.store';
-import { useCardsStore } from '@/features/cards/cards.store';
 import { useTransactionsStore } from '@/features/transactions/transactions.store';
-import { useSecurityStore } from '@/features/security/security.store';
 import { useJuryStore } from '@/features/jury/jury.store';
 import { useAccountsStore } from '@/features/accounts/accounts.store';
-import { CreditCard3D } from '@/features/cards/CreditCard3D';
-import { AccountSummary } from '@/features/dashboard/AccountSummary';
-import { BalanceEvolutionChart } from '@/features/dashboard/BalanceEvolutionChart';
-import { SpendLimitsCard } from '@/features/dashboard/SpendLimitsCard';
-import { TransferWizard } from '@/features/transfers/components/TransferWizard';
-import { TransactionHistory } from '@/features/transactions/components/TransactionHistory';
-import { TransactionRow } from '@/features/transactions/components/TransactionRow';
 import { TransactionDrawer } from '@/features/transactions/components/TransactionDrawer';
-import { SecurityCenter } from '@/features/security/components/SecurityCenter';
 import { ControlTowerDrawer } from '@/features/jury/components/ControlTowerDrawer';
 import {
   canPerformTransfers,
   canManageCards,
   canAccessControlTower,
   getRoleBadgeInfo,
+  isAdmin,
 } from '@/features/security/rbac';
+import { AdminTab } from '@/features/admin/admin.types';
+import { resolveAdminTabFromPath, syncAdminBrowserPath } from '@/features/admin/admin.routes';
 import { INTERNAL_ACCOUNTS, accountIdForUsername } from '@/shared/lib/iban';
 import { formatMinorToCurrency } from '@/shared/lib/money';
+import { useI18n } from '@/shared/i18n/i18n.store';
 import {
-  Button,
-  Badge,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  Skeleton,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
 } from '@/shared/ui';
+import { MagnifyingGlass } from '@phosphor-icons/react';
+
+import { DashboardPage } from '@/pages/DashboardPage';
+import { AccountsPage } from '@/pages/AccountsPage';
+import { TransactionsPage } from '@/pages/TransactionsPage';
+import { TransfersPage } from '@/pages/TransfersPage';
+import { CardsPage } from '@/pages/CardsPage';
+import { AnalyticsPage } from '@/pages/AnalyticsPage';
+import { SecurityPage } from '@/pages/SecurityPage';
+import { SettingsPage } from '@/pages/SettingsPage';
+import { SupportPage } from '@/pages/SupportPage';
 import {
-  PaperPlaneTilt,
-  ArrowRight,
-  ShieldCheck,
-  Pulse,
-  Gauge,
-  Receipt,
-  MagnifyingGlass,
-  CreditCard,
-} from '@phosphor-icons/react';
+  AdminDashboardPage,
+  AdminUsersPage,
+  AdminAccountsPage,
+  AdminTransactionsPage,
+  AdminCardsPage,
+  AdminAnalyticsPage,
+  AdminSecurityPage,
+  AdminSettingsPage,
+  AdminSupportPage,
+  AdminRolesPage,
+  AdminAuditPage,
+} from '@/pages/admin';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export function App() {
   const { isAuthenticated, session } = useAuthStore();
-  const { cards } = useCardsStore();
+  const { lang, t } = useI18n();
   const {
     transactions,
-    isLoading: txLoading,
     selectedTransaction,
     loadTransactions,
     setSelectedTransaction,
   } = useTransactionsStore();
-  const { activeSessions, trustedDevices, auditLogs } = useSecurityStore();
-  const { metrics, openDrawer } = useJuryStore();
+  const { openDrawer } = useJuryStore();
   const { accounts, refresh: refreshAccounts, reset: resetAccounts } = useAccountsStore();
 
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [adminTab, setAdminTab] = useState<AdminTab>(() => resolveAdminTabFromPath());
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
 
+  const adminMode = isAuthenticated && isAdmin(session);
   const transfersAllowed = canPerformTransfers(session);
   const cardManagementAllowed = canManageCards(session);
   const controlTowerAllowed = canAccessControlTower(session);
-  const roleInfo = getRoleBadgeInfo(session?.roles || ['ROLE_USER']);
+  const roleInfo = getRoleBadgeInfo(session?.roles || ['ROLE_USER'], lang);
+
+  // Synchroniser l'URL réelle /admin/* uniquement pour le compte Administrateur
+  useEffect(() => {
+    if (adminMode) {
+      syncAdminBrowserPath(adminTab);
+    }
+  }, [adminMode, adminTab]);
+
+  useEffect(() => {
+    if (!adminMode) return;
+    const onPop = () => setAdminTab(resolveAdminTabFromPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [adminMode]);
+
+  const handleSelectAnyTab = (next: NavTab | AdminTab) => {
+    if (adminMode) {
+      setAdminTab(next as AdminTab);
+    } else {
+      setActiveTab(next as NavTab);
+    }
+  };
 
   // Charger les transactions réelles dès l'authentification
   useEffect(() => {
@@ -85,7 +108,7 @@ export function App() {
     }
   }, [isAuthenticated, transactions.length, loadTransactions]);
 
-  // Solde et historique réels : relus à la connexion puis toutes les 10 s (et après chaque virement, voir transfers.store)
+  // Solde et historique réels : relus à la connexion puis toutes les 10 s
   useEffect(() => {
     if (!isAuthenticated) {
       resetAccounts();
@@ -99,7 +122,7 @@ export function App() {
     return () => clearInterval(timer);
   }, [isAuthenticated, refreshAccounts, resetAccounts, loadTransactions]);
 
-  // Raccourci clavier Ctrl+K / Cmd+K pour la palette de commande rapide
+  // Raccourci clavier Ctrl+K / Cmd+K
   useEffect(() => {
     if (!isAuthenticated) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -112,27 +135,28 @@ export function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isAuthenticated]);
 
-  // Si le rôle actuel ne permet pas les virements (ex: AUDITOR), forcer le retour au dashboard
+  // Garde RBAC stricte sur l'onglet Virements
   useEffect(() => {
     if (activeTab === 'transfers' && !transfersAllowed) {
       setActiveTab('dashboard');
     }
   }, [activeTab, transfersAllowed]);
 
-  // Résolution dynamique du compte utilisateur avec IBAN Modulo-97 certifié
   const username = session?.username || 'user';
-  const activeCard =
-    cards.find((c) => c.cardholderName.toLowerCase().includes(username)) || cards[0];
-
   const userAccountKey = accountIdForUsername(username);
-
   const userAccount = INTERNAL_ACCOUNTS[userAccountKey] || INTERNAL_ACCOUNTS['ACC-USER-003'];
 
+  const isSeededAccount =
+    username === 'alice' ||
+    username === 'bob' ||
+    username === 'admin' ||
+    username === 'user' ||
+    username === 'auditor';
+
   const accountData = {
-    accountId: userAccount.accountId,
+    accountId: isSeededAccount ? userAccount.accountId : `ACC-${username.toUpperCase()}`,
     iban: userAccount.iban,
-    holderName: userAccount.holderName,
-    // Solde réel renvoyé par le serveur ; valeur de démonstration d'amorçage tant que la première lecture n'est pas arrivée.
+    holderName: isSeededAccount ? userAccount.holderName : username,
     balanceMinor:
       accounts.find((a) => a.accountId === userAccount.accountId)?.balanceMinor ??
       (username === 'bob'
@@ -141,13 +165,14 @@ export function App() {
         ? 5000000
         : username === 'alice'
         ? 100000
-        : 1425000),
-    monthlyInflowMinor: 485000,
-    monthlyOutflowMinor: 145000,
+        : username === 'user'
+        ? 1425000
+        : 0),
+    monthlyInflowMinor: isSeededAccount ? 485000 : 0,
+    monthlyOutflowMinor: isSeededAccount ? 145000 : 0,
   };
 
-  const recentTransactions = transactions.slice(0, 4);
-  const criticalEventsCount = auditLogs.filter((l) => l.severity === 'CRITICAL').length;
+  const firstName = accountData.holderName.split(' ')[0];
 
   const commandResults = transactions
     .filter((tx) => {
@@ -161,28 +186,58 @@ export function App() {
     })
     .slice(0, 5);
 
+  const quickNavEntries: { id: NavTab | AdminTab; label: string; visible: boolean }[] = adminMode
+    ? [
+        { id: 'admin-dashboard', label: t('Dashboard Admin', 'Admin Dashboard'), visible: true },
+        { id: 'admin-users', label: t('Utilisateurs', 'Users'), visible: true },
+        { id: 'admin-accounts', label: t('Comptes', 'Accounts'), visible: true },
+        { id: 'admin-transactions', label: 'Transactions', visible: true },
+        { id: 'admin-cards', label: t('Cartes', 'Cards'), visible: true },
+        { id: 'admin-analytics', label: t('Analyses', 'Analytics'), visible: true },
+        { id: 'admin-security', label: t('Sécurité', 'Security'), visible: true },
+        { id: 'admin-roles', label: t('Rôles & RBAC', 'Roles & RBAC'), visible: true },
+        { id: 'admin-settings', label: t('Paramètres', 'Settings'), visible: true },
+        { id: 'admin-audit', label: t('Logs & Audit', 'Logs & Audit'), visible: true },
+        { id: 'admin-support', label: 'Support', visible: true },
+      ]
+    : [
+        { id: 'dashboard', label: t('Accueil', 'Overview'), visible: true },
+        { id: 'accounts', label: t('Mes Comptes', 'Accounts'), visible: true },
+        { id: 'transactions', label: t('Transactions', 'Transactions'), visible: true },
+        { id: 'transfers', label: t('Virements SEPA', 'SEPA Transfers'), visible: transfersAllowed },
+        { id: 'cards', label: t('Cartes', 'Cards'), visible: true },
+        { id: 'analytics', label: t('Analyses', 'Analytics'), visible: true },
+        { id: 'security', label: t('Sécurité', 'Security'), visible: true },
+        { id: 'settings', label: t('Paramètres', 'Settings'), visible: true },
+        { id: 'support', label: 'Support 24/7', visible: true },
+      ];
+
   return (
     <AppLayout
-      activeTab={activeTab}
-      onSelectTab={setActiveTab}
+      activeTab={adminMode ? adminTab : activeTab}
+      onSelectTab={handleSelectAnyTab}
       onOpenCommand={() => setCommandOpen(true)}
     >
       <MfaModal />
       <ControlTowerDrawer />
+      <TransactionDrawer
+        transaction={selectedTransaction}
+        onClose={() => setSelectedTransaction(null)}
+      />
 
       {/* Palette de commande rapide (Ctrl+K) */}
       <Dialog open={commandOpen} onOpenChange={setCommandOpen}>
         <DialogContent className="max-w-lg p-0 overflow-hidden">
           <DialogHeader className="p-4 border-b border-obsidian-700/70">
-            <DialogTitle className="sr-only">Recherche rapide OmniPay</DialogTitle>
+            <DialogTitle className="sr-only">{t('Recherche rapide OmniPay', 'OmniPay Quick Search')}</DialogTitle>
             <DialogDescription className="sr-only">
-              Rechercher une transaction ou naviguer entre les modules
+              {t('Rechercher une transaction ou naviguer entre les modules', 'Search a transaction or navigate between modules')}
             </DialogDescription>
             <div className="relative flex items-center">
               <MagnifyingGlass className="h-4 w-4 text-gold-400 shrink-0 mr-3" />
               <input
                 type="text"
-                placeholder="Rechercher une opération, un bénéficiaire ou une action..."
+                placeholder={t('Rechercher une opération, un bénéficiaire ou un module...', 'Search an operation, beneficiary, or module...')}
                 value={commandQuery}
                 onChange={(e) => setCommandQuery(e.target.value)}
                 className="w-full bg-transparent body-5 text-platinum-50 placeholder-platinum-500 focus:outline-none"
@@ -191,58 +246,31 @@ export function App() {
             </div>
           </DialogHeader>
 
-          <div className="p-3 space-y-4 max-h-80 overflow-y-auto">
+          <div className="p-3 space-y-4 max-h-96 overflow-y-auto">
             <div className="space-y-1">
-              <span className="px-2 caption-5 text-platinum-500 block">Navigation directe</span>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('dashboard');
-                    setCommandOpen(false);
-                  }}
-                  className="p-2.5 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
-                >
-                  Vue d’ensemble
-                </button>
-                {transfersAllowed && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('transfers');
-                      setCommandOpen(false);
-                    }}
-                    className="p-2.5 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
-                  >
-                    Nouveau virement SEPA
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('history');
-                    setCommandOpen(false);
-                  }}
-                  className="p-2.5 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
-                >
-                  Historique complet
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('security');
-                    setCommandOpen(false);
-                  }}
-                  className="p-2.5 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
-                >
-                  Centre de sécurité
-                </button>
+              <span className="px-2 caption-5 text-platinum-500 block">{t('Navigation directe', 'Direct navigation')}</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {quickNavEntries
+                  .filter((e) => e.visible)
+                  .map((entry) => (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() => {
+                        handleSelectAnyTab(entry.id);
+                        setCommandOpen(false);
+                      }}
+                      className="p-2 rounded-lg text-left caption-4 text-platinum-200 hover:bg-obsidian-800 hover:text-platinum-50 transition-colors cursor-pointer"
+                    >
+                      {entry.label}
+                    </button>
+                  ))}
               </div>
             </div>
 
             {commandResults.length > 0 && (
               <div className="space-y-1">
-                <span className="px-2 caption-5 text-platinum-500 block">Opérations correspondantes</span>
+                <span className="px-2 caption-5 text-platinum-500 block">{t('Opérations correspondantes', 'Matching operations')}</span>
                 <div className="space-y-1">
                   {commandResults.map((tx) => (
                     <button
@@ -277,305 +305,143 @@ export function App() {
 
       {!isAuthenticated ? (
         <LoginForm />
+      ) : adminMode ? (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={adminTab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
+          >
+            {adminTab === 'admin-dashboard' && (
+              <AdminDashboardPage
+                transactions={transactions}
+                onNavigate={setAdminTab}
+                onOpenControlTower={openDrawer}
+              />
+            )}
+            {adminTab === 'admin-users' && <AdminUsersPage onNavigate={setAdminTab} />}
+            {adminTab === 'admin-accounts' && <AdminAccountsPage onNavigate={setAdminTab} />}
+            {adminTab === 'admin-transactions' && (
+              <AdminTransactionsPage
+                onNavigate={setAdminTab}
+                onInspectTransaction={setSelectedTransaction}
+              />
+            )}
+            {adminTab === 'admin-cards' && (
+              <AdminCardsPage
+                transactions={transactions}
+                onNavigate={setAdminTab}
+                onSelectTransaction={setSelectedTransaction}
+              />
+            )}
+            {adminTab === 'admin-analytics' && (
+              <AdminAnalyticsPage
+                transactions={transactions}
+                onNavigate={setAdminTab}
+                onSelectTransaction={setSelectedTransaction}
+              />
+            )}
+            {adminTab === 'admin-security' && (
+              <AdminSecurityPage
+                onNavigate={setAdminTab}
+                onOpenControlTower={openDrawer}
+              />
+            )}
+            {adminTab === 'admin-settings' && <AdminSettingsPage onNavigate={setAdminTab} />}
+            {adminTab === 'admin-support' && <AdminSupportPage onNavigate={setAdminTab} />}
+            {adminTab === 'admin-roles' && <AdminRolesPage onNavigate={setAdminTab} />}
+            {adminTab === 'admin-audit' && <AdminAuditPage onNavigate={setAdminTab} />}
+          </motion.div>
+        </AnimatePresence>
       ) : (
-        <div className="space-y-8">
-          {/* En-tête éditorial sobre */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-obsidian-700/60">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="caption-3 text-gold-400">
-                  Espace bancaire privé
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-md text-xs font-semibold border ${roleInfo.badgeClass}`}
-                >
-                  {roleInfo.label}
-                </span>
-              </div>
-              <h1 className="heading-5 sm:heading-4 text-platinum-50">
-                Bienvenue, {accountData.holderName.split(' ')[0]}
-              </h1>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {transfersAllowed && activeTab !== 'transfers' && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => setActiveTab('transfers')}
-                >
-                  <PaperPlaneTilt className="h-4 w-4 shrink-0" />
-                  <span>Nouveau virement</span>
-                </Button>
-              )}
-              {controlTowerAllowed && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={openDrawer}
-                >
-                  <Gauge className="h-4 w-4 text-gold-400 shrink-0" />
-                  <span>Tour de contrôle</span>
-                </Button>
-              )}
-            </div>
-          </div>
-
-          <AnimatePresence mode="wait">
-            {/* Tab 1: Dashboard Signature View */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
+          >
             {activeTab === 'dashboard' && (
-              <motion.div
-                key="dashboard"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                className="space-y-8"
-              >
-                {/* Bandeau 1 (Asymétrique 8/4) : Solde & Flux Mensuels */}
-                <AccountSummary
-                  accountId={accountData.accountId}
-                  iban={accountData.iban}
-                  balanceMinor={accountData.balanceMinor}
-                  monthlyInflowMinor={accountData.monthlyInflowMinor}
-                  monthlyOutflowMinor={accountData.monthlyOutflowMinor}
-                  transfersAllowed={transfersAllowed}
-                  onQuickTransfer={() => setActiveTab('transfers')}
-                />
-
-                {/* Bandeau 2 (Asymétrique 7/5) : Courbe Évolution du Solde + Écrin Carte 3D */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                  <div className="lg:col-span-7">
-                    <BalanceEvolutionChart
-                      currentBalanceMinor={accountData.balanceMinor}
-                      transactions={transactions}
-                    />
-                  </div>
-
-                  <Card className="lg:col-span-5 p-6 space-y-5 flex flex-col justify-between">
-                    <CardHeader className="mb-0">
-                      <div>
-                        <CardTitle className="flex items-center gap-2">
-                          <CreditCard className="h-5 w-5 text-gold-400 shrink-0" />
-                          <span>Carte Ultra Platinum</span>
-                        </CardTitle>
-                        <CardDescription>
-                          Titulaire : {activeCard.cardholderName}
-                        </CardDescription>
-                      </div>
-                      <Badge variant={activeCard.isFrozen ? 'danger' : 'gold'} dot>
-                        {activeCard.isFrozen ? 'Gelée' : 'Active'}
-                      </Badge>
-                    </CardHeader>
-
-                    <CreditCard3D card={activeCard} canManage={cardManagementAllowed} />
-
-                    <SpendLimitsCard
-                      spentMinor={activeCard.currentMonthSpentMinor}
-                      limitMinor={activeCard.monthlySpendLimitMinor}
-                    />
-                  </Card>
-                </div>
-
-                {/* Bandeau 3 (Asymétrique 7/5) : Opérations récentes & Posture Zero-Trust */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  {/* Dernières opérations certifiées */}
-                  <Card className="lg:col-span-7 p-6 space-y-4">
-                    <div className="flex items-center justify-between gap-4 pb-3 border-b border-obsidian-700/60">
-                      <div className="flex items-center gap-2.5">
-                        <Receipt className="h-5 w-5 text-gold-400 shrink-0" />
-                        <div>
-                          <h3 className="title-3 text-platinum-50 font-semibold">
-                            Activité récente du compte
-                          </h3>
-                          <p className="caption-5 text-platinum-400">
-                            Cliquez sur une ligne pour consulter son sceau cryptographique.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('history')}
-                        className="inline-flex items-center gap-1 caption-3 text-gold-400 hover:text-gold-300 transition-colors cursor-pointer shrink-0"
-                      >
-                        <span>Tout voir</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-
-                    {txLoading && recentTransactions.length === 0 ? (
-                      <div className="space-y-2.5">
-                        {[0, 1, 2, 3].map((i) => (
-                          <Skeleton key={i} className="h-16 w-full rounded-lg" />
-                        ))}
-                      </div>
-                    ) : recentTransactions.length === 0 ? (
-                      <div className="p-6 text-center rounded-lg bg-obsidian-950/60 border border-obsidian-700/60">
-                        <p className="caption-2 text-platinum-400">
-                          Aucune opération enregistrée sur cette session.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        {recentTransactions.map((tx) => (
-                          <TransactionRow
-                            key={tx.id}
-                            transaction={tx}
-                            onClick={(t) => setSelectedTransaction(t)}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </Card>
-
-                  {/* Actions rapides & Posture Zero-Trust */}
-                  <Card variant="flat" className="lg:col-span-5 p-6 space-y-5">
-                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-obsidian-700/60">
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
-                        <h3 className="title-3 text-platinum-50 font-semibold">
-                          Posture Zero-Trust & accès rapides
-                        </h3>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('security')}
-                        className="inline-flex items-center gap-1 caption-3 text-platinum-200 hover:text-gold-400 transition-colors cursor-pointer shrink-0"
-                      >
-                        <span>Sécurité</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-
-                    {/* Indicateurs réels de sécurité & SLO */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-3">
-                      <div className="p-3.5 rounded-lg bg-obsidian-950/70 border border-obsidian-700/70 space-y-1">
-                        <span className="caption-5 text-platinum-400">Sessions JWT</span>
-                        <div className="title-3 font-mono tabular-nums text-platinum-50">
-                          {activeSessions.length} active{activeSessions.length > 1 ? 's' : ''}
-                        </div>
-                        <span className="caption-5 text-emerald-500">
-                          {trustedDevices.length} clés FIDO2
-                        </span>
-                      </div>
-
-                      <div className="p-3.5 rounded-lg bg-obsidian-950/70 border border-obsidian-700/70 space-y-1">
-                        <span className="caption-5 text-platinum-400">Sonde eBPF</span>
-                        <div className="title-3 font-mono tabular-nums text-platinum-50">
-                          {metrics.falco.status}
-                        </div>
-                        <span className="caption-5 text-platinum-400 tabular-nums">
-                          {criticalEventsCount} alerte{criticalEventsCount > 1 ? 's' : ''} critique{criticalEventsCount > 1 ? 's' : ''}
-                        </span>
-                      </div>
-
-                      <div className="p-3.5 rounded-lg bg-obsidian-950/70 border border-obsidian-700/70 space-y-1">
-                        <span className="caption-5 text-platinum-400">SLO cluster</span>
-                        <div className="title-3 font-mono tabular-nums text-emerald-500 flex items-center gap-1.5">
-                          <Pulse className="h-4 w-4 shrink-0" />
-                          <span>{metrics.slo.availabilityPercent}%</span>
-                        </div>
-                        <span className="caption-5 text-platinum-400 tabular-nums">
-                          ArgoCD {metrics.argoCd.syncStatus}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Actions rapides réelles */}
-                    <div className="grid grid-cols-2 gap-3 pt-2 border-t border-obsidian-700/60">
-                      {transfersAllowed && (
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => setActiveTab('transfers')}
-                          className="w-full"
-                        >
-                          <PaperPlaneTilt className="h-4 w-4 shrink-0" />
-                          <span>Virement</span>
-                        </Button>
-                      )}
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setActiveTab('history')}
-                        className="w-full"
-                      >
-                        <Receipt className="h-4 w-4 shrink-0" />
-                        <span>Historique</span>
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setActiveTab('security')}
-                        className="w-full"
-                      >
-                        <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
-                        <span>Audit RBAC</span>
-                      </Button>
-                      {controlTowerAllowed && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={openDrawer}
-                          className="w-full"
-                        >
-                          <Gauge className="h-4 w-4 shrink-0" />
-                          <span>Mode Jury</span>
-                        </Button>
-                      )}
-                    </div>
-                  </Card>
-                </div>
-
-                {/* Drawer latéral accessible directement depuis le dashboard */}
-                <TransactionDrawer
-                  transaction={selectedTransaction}
-                  onClose={() => setSelectedTransaction(null)}
-                />
-              </motion.div>
+              <DashboardPage
+                firstName={firstName}
+                fullName={accountData.holderName}
+                iban={accountData.iban}
+                balanceMinor={accountData.balanceMinor}
+                transactions={transactions}
+                transfersAllowed={transfersAllowed}
+                controlTowerAllowed={controlTowerAllowed}
+                onNavigate={setActiveTab}
+                onSelectTransaction={setSelectedTransaction}
+                onOpenControlTower={openDrawer}
+              />
             )}
 
-            {/* Tab 2: 5-Step Transfer Wizard (Uniquement si autorisé) */}
+            {activeTab === 'accounts' && (
+              <AccountsPage
+                fullName={accountData.holderName}
+                iban={accountData.iban}
+                balanceMinor={accountData.balanceMinor}
+                transactions={transactions}
+                transfersAllowed={transfersAllowed}
+                onNavigate={setActiveTab}
+                onSelectTransaction={setSelectedTransaction}
+              />
+            )}
+
+            {activeTab === 'transactions' && (
+              <TransactionsPage
+                fullName={accountData.holderName}
+                balanceMinor={accountData.balanceMinor}
+                monthlyInflowMinor={accountData.monthlyInflowMinor}
+                monthlyOutflowMinor={accountData.monthlyOutflowMinor}
+                transfersAllowed={transfersAllowed}
+                onNavigate={setActiveTab}
+              />
+            )}
+
             {transfersAllowed && activeTab === 'transfers' && (
-              <motion.div
-                key="transfers"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                className="max-w-3xl mx-auto w-full"
-              >
-                <TransferWizard onGoToHistory={() => setActiveTab('history')} />
-              </motion.div>
+              <TransfersPage onNavigate={setActiveTab} />
             )}
 
-            {/* Tab 3: Paginated Transaction History */}
-            {activeTab === 'history' && (
-              <motion.div
-                key="history"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-              >
-                <TransactionHistory />
-              </motion.div>
+            {activeTab === 'cards' && (
+              <CardsPage
+                fullName={accountData.holderName}
+                canManage={cardManagementAllowed}
+                transactions={transactions}
+                onNavigate={setActiveTab}
+                onSelectTransaction={setSelectedTransaction}
+              />
             )}
 
-            {/* Tab 4: Security Center & RBAC Audit */}
-            {activeTab === 'security' && (
-              <motion.div
-                key="security"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-              >
-                <SecurityCenter />
-              </motion.div>
+            {activeTab === 'analytics' && (
+              <AnalyticsPage
+                balanceMinor={accountData.balanceMinor}
+                monthlyInflowMinor={accountData.monthlyInflowMinor}
+                monthlyOutflowMinor={accountData.monthlyOutflowMinor}
+                transactions={transactions}
+                onNavigate={setActiveTab}
+                onSelectTransaction={setSelectedTransaction}
+              />
             )}
-          </AnimatePresence>
-        </div>
+
+            {activeTab === 'security' && <SecurityPage onNavigate={setActiveTab} />}
+
+            {activeTab === 'settings' && (
+              <SettingsPage
+                fullName={accountData.holderName}
+                roleLabel={roleInfo.label}
+                onNavigate={setActiveTab}
+              />
+            )}
+
+            {activeTab === 'support' && (
+              <SupportPage username={username} onNavigate={setActiveTab} />
+            )}
+          </motion.div>
+        </AnimatePresence>
       )}
     </AppLayout>
   );

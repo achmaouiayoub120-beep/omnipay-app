@@ -131,7 +131,8 @@ done
 
 echo "---> [2/3] Validation de la syntaxe YAML..."
 if command -v kubectl >/dev/null 2>&1; then
-    kubectl kustomize "${ENV_DIR}" >/dev/null 2>&1 && echo "       Syntaxe kustomize validée avec succès." || true
+    kubectl kustomize "${ENV_DIR}" >/dev/null
+    echo "       Syntaxe kustomize validée avec succès."
 fi
 
 echo "---> [3/3] Enregistrement du commit GitOps..."

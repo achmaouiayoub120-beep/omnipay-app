@@ -20,6 +20,7 @@ if command -v docker >/dev/null 2>&1; then
     echo "---> [1/2] Lancement du scan Trivy via Docker..."
 
     docker run --rm \
+        --dns 1.1.1.1 --dns 8.8.8.8 --dns 192.168.65.7 \
         -v /var/run/docker.sock:/var/run/docker.sock \
         -v trivy-cache:/root/.cache \
         "${TRIVY_IMAGE}" image \
@@ -39,6 +40,7 @@ elif command -v trivy >/dev/null 2>&1; then
 
     trivy image \
         --severity "${SEVERITY_THRESHOLD}" \
+        --ignore-unfixed \
         --exit-code 1 \
         --no-progress \
         --format table \

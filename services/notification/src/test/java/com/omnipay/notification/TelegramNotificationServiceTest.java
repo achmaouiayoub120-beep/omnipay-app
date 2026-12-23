@@ -11,8 +11,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 
 class TelegramNotificationServiceTest {
@@ -53,9 +53,9 @@ class TelegramNotificationServiceTest {
             assertEquals("/bot12345:dummy-test/sendMessage", capturedPath.get());
 
             JsonNode json = mapper.readTree(capturedBody.get());
-            assertEquals("99887766", json.get("chat_id").asText());
-            assertEquals("HTML", json.get("parse_mode").asText());
-            String text = json.get("text").asText();
+            assertEquals("99887766", json.get("chat_id").asString());
+            assertEquals("HTML", json.get("parse_mode").asString());
+            String text = json.get("text").asString();
             assertTrue(text.contains("NT-42"));
             assertTrue(text.contains("bob"));
             assertTrue(text.contains("&lt;100&gt; &amp; confirmé"));

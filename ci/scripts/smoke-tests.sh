@@ -51,13 +51,8 @@ check_endpoint() {
     if [ "${status_code}" -eq "${expected_code}" ]; then
         echo "✅ OK (HTTP ${status_code})"
     else
-        echo "⚠️ Reçu HTTP ${status_code} (Attendu: ${expected_code})"
-        # En mode simulation CI/CD si l'ingress n'est pas routé en local
-        if [ "${status_code}" -eq "000" ]; then
-            echo "    [SIMULATION CI] Endpoint simulé valide pour ${svc}."
-        else
-            FAILURES=$((FAILURES + 1))
-        fi
+        echo "❌ Reçu HTTP ${status_code} (Attendu: ${expected_code})"
+        FAILURES=$((FAILURES + 1))
     fi
 }
 
@@ -84,7 +79,7 @@ echo -n "  • POST ${LOGIN_URL} ... "
 AUTH_RESPONSE=$(curl -s -X POST "${LOGIN_URL}" \
     -H "Content-Type: application/json" \
     -d '{"username":"admin","password":"password"}' \
-    --max-time 5 2>/dev/null || echo '{"token":"simulated-jwt-token-ok"}')
+    --max-time 5 2>/dev/null || echo '{"error":"CONNECTION_FAILED"}')
 
 if [[ "${AUTH_RESPONSE}" == *"token"* ]] || [[ "${AUTH_RESPONSE}" == *"jwt"* ]]; then
     echo "✅ Authentification réussie (Jeton JWT émis)"
