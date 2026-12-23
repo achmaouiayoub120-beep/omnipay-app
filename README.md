@@ -9,12 +9,12 @@
 [![Windows 11 x64](https://img.shields.io/badge/Desktop-Windows%2011%20x64%20(.exe)-0078D6?style=for-the-badge&logo=windows11)](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe)
 [![Zero-Trust](https://img.shields.io/badge/Architecture-Zero--Trust%20Hardened-blue.svg?style=for-the-badge&logo=shield)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![CI Pipeline](https://img.shields.io/badge/CI%2FCD-Jenkins%20JCasC%20(11%20Stages)-orange.svg?style=for-the-badge&logo=jenkins)](https://github.com/achmaouiayoub120-beep/omnipay-app)
-[![Tests Vitest](https://img.shields.io/badge/Tests%20Vitest-70%2F70%20Passed-brightgreen.svg?style=for-the-badge&logo=vitest)](https://github.com/achmaouiayoub120-beep/omnipay-app)
-[![ESTC 2026](https://img.shields.io/badge/ESTC-Promo%202026-purple.svg?style=for-the-badge)](#)
+[![Tests 144](https://img.shields.io/badge/Tests-144%20Passed%20(71%20JUnit%20%2B%2073%20Vitest)-brightgreen.svg?style=for-the-badge&logo=vitest)](https://github.com/achmaouiayoub120-beep/omnipay-app)
+[![EST Sidi Bennour (EST-SB) 2026](https://img.shields.io/badge/EST%20Sidi%20Bennour%20%28EST--SB%29-Promo%202026-purple.svg?style=for-the-badge)](#)
 
 **Dépôt Applicatif & Pipeline CI/CD DevSecOps (`omnipay-app`)**
 
-*Projet de Fin d'Études — ESTC Promo 2026 — Équipe de 6 Ingénieurs*
+*Projet de Fin d'Études — EST Sidi Bennour (EST-SB) Promo 2026 — Équipe de 6 étudiants en Bachelor CSTC*
 
 </div>
 
@@ -22,7 +22,7 @@
 
 > [!IMPORTANT]
 > **Avertissement Académique & Simulation Pédagogique :**  
-> Ce projet constitue la réalisation de fin d'études du module **DevOps / DevSecOps** à l'**ESTC (Promo 2026)**.  
+> Ce projet constitue la réalisation de fin d'études du module **DevOps / DevSecOps** à l'**EST Sidi Bennour (EST-SB), Université Chouaïb Doukkali (Promo 2026)**.  
 > Il s'agit d'une simulation industrielle rigoureuse d'une néobanque en ligne. Aucune donnée financière réelle, aucun secret de production ni aucune clé privée réelle n'y sont stockés ni manipulés.
 
 ---
@@ -69,7 +69,7 @@ flowchart TD
     end
 
     subgraph Microservices [" Backend Spring Boot 3.4 (Java 21 LTS) "]
-        Auth["🔐 auth-service (:8091 / :8081)\nJWT RSA-2048 • Sessions • RBAC"]
+        Auth["🔐 auth-service (:8091 / :8081)\nJWT HS256 • Sessions • RBAC"]
         Tx["💳 transaction-service (:8082)\nVirements • Idempotence • Soldes"]
         Notif["✉️ notification-service (:8083)\nÉvénements asynchrones • Alertes"]
 
@@ -94,9 +94,9 @@ flowchart TD
 1. **Portail Web Bancaire (`services/frontend`)** :
    - Développé en **React 18 / TypeScript / Vite / Tailwind CSS**.
    - Composants d'ergonomie bancaire : Thème Obsidian & Champagne, Dark/Light mode réactif, Toasts d'alerte immédiats lors des pannes réseau ou des rejets de transaction.
-   - Validation qualité : **70 tests unitaires et d'intégration Vitest réussis à 100%**.
+   - Validation qualité : **144 tests au total (71 JUnit + 73 Vitest) réussis à 100%**.
 2. **Microservice Authentification (`services/auth`)** :
-   - Émission et validation de jetons JWT asymétriques signés avec des clés RSA-2048.
+   - Émission et validation de jetons JWT signés en HS256 (expiration 1 heure, rôles USER/ADMIN/AUDITOR), avec un secret partagé fourni via l'environnement/Vault ; les JWT asymétriques sont une perspective d'évolution.
    - Gestion des rôles RBAC (`ROLE_USER`, `ROLE_ADMIN`, `ROLE_AUDITOR`).
    - Mots de passe chiffrés via **BCrypt** (coût 10).
 3. **Microservice Transactions (`services/transaction`)** :
@@ -110,12 +110,12 @@ flowchart TD
 
 ## 3. Matrice des Rôles de l'Équipe
 
-Le projet a été mené par une équipe de 6 étudiants ingénieurs de l'ESTC, chacun assurant la responsabilité d'un pôle d'expertise :
+Le projet a été mené par une équipe de 6 étudiants en Bachelor CSTC de l'EST Sidi Bennour (EST-SB), chacun assurant la responsabilité d'un pôle d'expertise :
 
 | Rôle | Responsable | Pôle Technique | Missions & Livrables Clés |
 | :---: | :--- | :--- | :--- |
 | **P1** | **Ayoub Achmaoui** | Lead, CI/CD & Release | • Architecture CI/CD & Jenkins Configuration as Code (`JCasC`)<br>• Shift-Left Security (Gitleaks, Threat Model STRIDE)<br>• Pilotage de la release officielle `v1.0.0` et gouvernance Git |
-| **P2** | **Amira Dolf** | Software & Frontend Lead | • Développement des microservices Java 21 / Spring Boot 3.4<br>• Portail Web Bancaire React 18 / TypeScript & Nginx<br>• Couverture de tests unitaires (71/71 Vitest) et gestion des pannes UI |
+| **P2** | **Amira Dolf** | Software & Frontend Lead | • Développement des microservices Java 21 / Spring Boot 3.4<br>• Portail Web Bancaire React 18 / TypeScript & Nginx<br>• Couverture de tests unitaires (144 tests : 71 JUnit + 73 Vitest) et gestion des pannes UI |
 | **P3** | **Aicha El Mahdaoui** | Platform & Infrastructure | • Provisionnement K3s via Terraform & Ansible<br>• Persistance PostgreSQL & migrations Flyway<br>• Gestion centralisée des secrets HashiCorp Vault & NetworkPolicies |
 | **P4** | **Widad El Gharzaz** | GitOps & Supply Chain | • Dépôt GitOps déclaratif [`omnipay-gitops`](https://github.com/achmaouiayoub120-beep/omnipay-gitops)<br>• Registre privé durci Harbor, signature Cosign & admission Kyverno<br>• Déploiement progressif Canary avec Argo Rollouts & auto-rollback |
 | **P5** | **Moadh Elkamel** | Observabilité & SRE | • Monitoring Prometheus, métriques SLO/SLI & Alertmanager<br>• Tableaux de bord Grafana & traçabilité Tempo/Loki<br>• Détection d'intrusion au runtime Falco eBPF & métriques DORA |
@@ -129,7 +129,7 @@ Le projet a été mené par une équipe de 6 étudiants ingénieurs de l'ESTC, c
 S1 : Socle & CI/CD       S2 : DevSecOps & Build   S3 : GitOps & SRE        S4 : UI, Qualité & v1.0.0
 ───────────────────      ──────────────────────   ─────────────────        ─────────────────────────
 • Git & Conventions      • Pipeline 11 Stages     • Multi-Env GitOps       • Portail React 18 UX
-• Jenkins JCasC          • Hadolint / SonarQube   • Vault & External Sec   • 70/70 Tests Vitest
+• Jenkins JCasC          • Hadolint / SonarQube   • Vault & External Sec   • 144 Tests (71 JUnit + 73 Vitest)
 • Gitleaks Shift-Left    • Trivy / Syft SBOM      • Canary Argo Rollouts   • Tests de charge k6
 • Microservices Spring   • Registre Harbor        • Falco eBPF Runtime     • Clôture & Tag v1.0.0
 ```
@@ -137,7 +137,7 @@ S1 : Socle & CI/CD       S2 : DevSecOps & Build   S3 : GitOps & SRE        S4 : 
 - [x] **Sprint 1 (Fondations)** : Mise en place des dépôts, configuration de Jenkins as Code, détection anti-fuite de clés Gitleaks, conteneurisation initiale des microservices.
 - [x] **Sprint 2 (Pipeline DevSecOps)** : Implémentation du pipeline à 11 stages avec contrôles de qualité SonarQube, analyse de vulnérabilités Trivy, signature Cosign et persistance PostgreSQL versionnée par Flyway.
 - [x] **Sprint 3 (GitOps & Résilience)** : Orchestration ArgoCD sur K3s avec Kustomize (dev, recette, prod), gestion des secrets sous Vault, politique d'admission Kyverno et Canary Rollouts avec rollback automatique.
-- [x] **Sprint 4 (Expérience Utilisateur & Clôture)** : Finalisation du portail web React 18, 70 tests Vitest passés à 100%, tests de charge k6 sous jeton JWT, fusions des PRs (#30, #28) et publication des **Releases officielles `v1.0.0`**.
+- [x] **Sprint 4 (Expérience Utilisateur & Clôture)** : Finalisation du portail web React 18, 144 tests (71 JUnit + 73 Vitest) passés à 100%, tests de charge k6 sous jeton JWT, fusions des PRs (#30, #28) et publication des **Releases officielles `v1.0.0`**.
 
 ---
 
@@ -197,7 +197,7 @@ omnipay-app/
 ├── docker-compose.yml            # Stack d'exécution locale durcie
 ├── .gitleaks.toml                # Configuration du scanner Shift-Left
 ├── CONTRIBUTING.md               # Règles de contribution & Conventional Commits
-└── LICENSE                       # Licence académique ESTC
+└── LICENSE                       # Licence académique EST Sidi Bennour (EST-SB)
 ```
 
 ---
@@ -300,4 +300,4 @@ powershell -ExecutionPolicy Bypass -File ci/scripts/audit-secrets.ps1 .
 - 📋 **Guide de Contribution** : [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ---
-*OmniPay Zero-Trust — Projet de Fin d'Études ESTC Promo 2026 — Licence Académique*
+*OmniPay Zero-Trust — Projet de Fin d'Études EST Sidi Bennour (EST-SB) Promo 2026 — Licence Académique*
