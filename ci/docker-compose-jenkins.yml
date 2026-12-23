@@ -29,8 +29,12 @@ services:
       - ./jenkins-casc.yaml:/var/jenkins_home/casc_configs/jenkins-casc.yaml:ro
       - /var/run/docker.sock:/var/run/docker.sock
     dns:
+      - 1.1.1.1
       - 8.8.8.8
-      - 8.8.4.4
+      - 192.168.65.7
+    dns_opt:
+      - timeout:2
+      - attempts:2
     networks:
       - omnipay-ci-net
 

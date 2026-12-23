@@ -189,7 +189,7 @@ pipeline {
                             -DnvdValidForHours=24 \
                             -DfailBuildOnCVSS=8 \
                             -Dformat=ALL \
-                            -Dodc.outputDirectory=build/reports/dependency-check || true
+                            -Dodc.outputDirectory=build/reports/dependency-check
                     fi
                 '''
             }
@@ -234,10 +234,6 @@ pipeline {
                 echo '============================================================'
                 echo '  ÉTAPE 8 : SUPPLY CHAIN (SYFT SBOM + SIGNATURE COSIGN)    '
                 echo '============================================================'
-                sh """
-                    chmod +x ci/scripts/syft-cosign-pipeline.sh
-                    ./ci/scripts/syft-cosign-pipeline.sh "${env.BUILD_TAG}"
-                """
                 script {
                     if (params.CLUSTER_DEPLOY) {
                         echo '--- Envoi des images vers le registre Harbor ---'
@@ -253,14 +249,22 @@ pipeline {
                                 done
                             """
                         }
+                        sh """
+                            chmod +x ci/scripts/syft-cosign-pipeline.sh
+                            LOCAL_SIGNING_ONLY=false ./ci/scripts/syft-cosign-pipeline.sh "${env.BUILD_TAG}"
+                        """
                     } else {
-                        echo '[INFO] Mode local : push Harbor ignoré (CLUSTER_DEPLOY=false).'
+                        echo '[INFO] Mode local (CLUSTER_DEPLOY=false) : SBOM Syft + signature locale Cosign (push Harbor ignoré).'
+                        sh """
+                            chmod +x ci/scripts/syft-cosign-pipeline.sh
+                            LOCAL_SIGNING_ONLY=true ./ci/scripts/syft-cosign-pipeline.sh "${env.BUILD_TAG}"
+                        """
                     }
                 }
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'build/sbom/*.json', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'build/sbom/*.json,build/sbom/*.bundle,build/sbom/*.txt,build/sbom/*.pub', allowEmptyArchive: true
                 }
             }
         }

@@ -38,23 +38,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends jq unzip && rm 
     && ARCH="$(dpkg --print-architecture)" \
     && AMD64_ALT="$( [ "$ARCH" = "amd64" ] && echo "x86_64" || echo "arm64" )" \
     && TRIVY_ARCH="$( [ "$ARCH" = "amd64" ] && echo "64bit" || echo "ARM64" )" \
-    && SYFT_VER="$(curl -sI https://github.com/anchore/syft/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
-    && COSIGN_VER="$(curl -sI https://github.com/sigstore/cosign/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
-    && GL_VER="$(curl -sI https://github.com/gitleaks/gitleaks/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
-    && HL_VER="$(curl -sI https://github.com/hadolint/hadolint/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
-    && TRIVY_VER="$(curl -sI https://github.com/aquasecurity/trivy/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
-    && HELM_VER="$(curl -sI https://github.com/helm/helm/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
-    && K6_VER="$(curl -sI https://github.com/grafana/k6/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
-    && KUBE_VER="$(curl -sSL https://dl.k8s.io/release/stable.txt)" \
-    && TF_VER="$(curl -sSL https://checkpoint-api.hashicorp.com/v1/check/terraform | jq -r '.current_version')" \
-    && curl -sSL "https://github.com/anchore/syft/releases/download/${SYFT_VER}/syft_${SYFT_VER#v}_linux_${ARCH}.tar.gz" -o /tmp/syft.tgz && tar -xzf /tmp/syft.tgz -C /usr/local/bin syft && rm -f /tmp/syft.tgz \
-    && curl -sSL "https://github.com/sigstore/cosign/releases/download/${COSIGN_VER}/cosign-linux-${ARCH}" -o /usr/local/bin/cosign && chmod +x /usr/local/bin/cosign \
-    && curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/${GL_VER}/gitleaks_${GL_VER#v}_linux_$( [ "$ARCH" = "amd64" ] && echo "x64" || echo "arm64" ).tar.gz" -o /tmp/gl.tgz && tar -xzf /tmp/gl.tgz -C /usr/local/bin gitleaks && rm -f /tmp/gl.tgz \
-    && curl -sSL "https://github.com/hadolint/hadolint/releases/download/${HL_VER}/hadolint-Linux-${AMD64_ALT}" -o /usr/local/bin/hadolint && chmod +x /usr/local/bin/hadolint \
-    && curl -sSL "https://github.com/aquasecurity/trivy/releases/download/${TRIVY_VER}/trivy_${TRIVY_VER#v}_Linux-${TRIVY_ARCH}.tar.gz" -o /tmp/trivy.tgz && tar -xzf /tmp/trivy.tgz -C /usr/local/bin trivy && rm -f /tmp/trivy.tgz \
-    && curl -sSL "https://dl.k8s.io/release/${KUBE_VER}/bin/linux/${ARCH}/kubectl" -o /usr/local/bin/kubectl && chmod +x /usr/local/bin/kubectl \
-    && curl -sSL "https://get.helm.sh/helm-${HELM_VER}-linux-${ARCH}.tar.gz" -o /tmp/helm.tgz && tar -xzf /tmp/helm.tgz --strip-components=1 -C /usr/local/bin "linux-${ARCH}/helm" && rm -f /tmp/helm.tgz \
-    && curl -sSL "https://releases.hashicorp.com/terraform/${TF_VER}/terraform_${TF_VER}_linux_${ARCH}.zip" -o /tmp/tf.zip && unzip -qo /tmp/tf.zip -d /usr/local/bin terraform && rm -f /tmp/tf.zip \
-    && curl -sSL "https://github.com/grafana/k6/releases/download/${K6_VER}/k6-${K6_VER}-linux-${ARCH}.tar.gz" -o /tmp/k6.tgz && tar -xzf /tmp/k6.tgz --strip-components=1 -C /usr/local/bin "k6-${K6_VER}-linux-${ARCH}/k6" && rm -f /tmp/k6.tgz
+    && SYFT_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sI https://github.com/anchore/syft/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
+    && COSIGN_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sI https://github.com/sigstore/cosign/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
+    && GL_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sI https://github.com/gitleaks/gitleaks/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
+    && HL_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sI https://github.com/hadolint/hadolint/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
+    && TRIVY_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sI https://github.com/aquasecurity/trivy/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
+    && HELM_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sI https://github.com/helm/helm/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
+    && K6_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sI https://github.com/grafana/k6/releases/latest | tr -d '\r' | awk '/^[Ll]ocation:/ {print $2}' | awk -F/ '{print $NF}')" \
+    && KUBE_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sSL https://dl.k8s.io/release/stable.txt)" \
+    && TF_VER="$(curl --retry 4 --retry-delay 2 --retry-all-errors -sSL https://checkpoint-api.hashicorp.com/v1/check/terraform | jq -r '.current_version')" \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://github.com/anchore/syft/releases/download/${SYFT_VER}/syft_${SYFT_VER#v}_linux_${ARCH}.tar.gz" -o /tmp/syft.tgz && tar -xzf /tmp/syft.tgz -C /usr/local/bin syft && rm -f /tmp/syft.tgz \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://github.com/sigstore/cosign/releases/download/${COSIGN_VER}/cosign-linux-${ARCH}" -o /usr/local/bin/cosign && chmod +x /usr/local/bin/cosign \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://github.com/gitleaks/gitleaks/releases/download/${GL_VER}/gitleaks_${GL_VER#v}_linux_$( [ "$ARCH" = "amd64" ] && echo "x64" || echo "arm64" ).tar.gz" -o /tmp/gl.tgz && tar -xzf /tmp/gl.tgz -C /usr/local/bin gitleaks && rm -f /tmp/gl.tgz \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://github.com/hadolint/hadolint/releases/download/${HL_VER}/hadolint-Linux-${AMD64_ALT}" -o /usr/local/bin/hadolint && chmod +x /usr/local/bin/hadolint \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://github.com/aquasecurity/trivy/releases/download/${TRIVY_VER}/trivy_${TRIVY_VER#v}_Linux-${TRIVY_ARCH}.tar.gz" -o /tmp/trivy.tgz && tar -xzf /tmp/trivy.tgz -C /usr/local/bin trivy && rm -f /tmp/trivy.tgz \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://dl.k8s.io/release/${KUBE_VER}/bin/linux/${ARCH}/kubectl" -o /usr/local/bin/kubectl && chmod +x /usr/local/bin/kubectl \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://get.helm.sh/helm-${HELM_VER}-linux-${ARCH}.tar.gz" -o /tmp/helm.tgz && tar -xzf /tmp/helm.tgz --strip-components=1 -C /usr/local/bin "linux-${ARCH}/helm" && rm -f /tmp/helm.tgz \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://releases.hashicorp.com/terraform/${TF_VER}/terraform_${TF_VER}_linux_${ARCH}.zip" -o /tmp/tf.zip && unzip -qo /tmp/tf.zip -d /usr/local/bin terraform && rm -f /tmp/tf.zip \
+    && curl --retry 4 --retry-delay 2 --retry-all-errors -sSL "https://github.com/grafana/k6/releases/download/${K6_VER}/k6-${K6_VER}-linux-${ARCH}.tar.gz" -o /tmp/k6.tgz && tar -xzf /tmp/k6.tgz --strip-components=1 -C /usr/local/bin "k6-${K6_VER}-linux-${ARCH}/k6" && rm -f /tmp/k6.tgz
 
 USER jenkins
