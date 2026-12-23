@@ -174,6 +174,8 @@ pipeline {
                 echo '  ÉTAPE 6 : SCAN DES DÉPENDANCES (OWASP DEPENDENCY-CHECK) '
                 echo '============================================================'
                 sh '''
+                    set -e
+                    mkdir -p build/reports/dependency-check
                     if command -v dependency-check >/dev/null 2>&1; then
                         dependency-check \
                             --project "OmniPay" \
@@ -184,12 +186,33 @@ pipeline {
                             --failOnCVSS 8 \
                             --enableExperimental
                     elif [ -f pom.xml ]; then
+                        ODC_LOG="/tmp/odc-build-${BUILD_NUMBER:-0}.log"
+                        set +e
                         mvn org.owasp:dependency-check-maven:check \
                             -B \
-                            -DnvdValidForHours=24 \
+                            -DnvdValidForHours=168 \
+                            -DnvdApiDelay=8500 \
                             -DfailBuildOnCVSS=8 \
                             -Dformat=ALL \
-                            -Dodc.outputDirectory=build/reports/dependency-check
+                            -Dodc.outputDirectory=build/reports/dependency-check 2>&1 | tee "${ODC_LOG}"
+                        ODC_RC=${PIPESTATUS[0]}
+                        set -e
+                        if [ "${ODC_RC}" -ne 0 ]; then
+                            if grep -q "NVD Returned Status Code: 429" "${ODC_LOG}" && ls /root/.m2/repository/org/owasp/dependency-check-data/*/odc.mv.db >/dev/null 2>&1; then
+                                echo "[WARN] Rate-limit NVD API (HTTP 429 sans NVD_API_KEY) : exécution stricte (-DfailBuildOnCVSS=8) sur la base NVD locale en cache."
+                                rm -f "${ODC_LOG}"
+                                mvn org.owasp:dependency-check-maven:check \
+                                    -B \
+                                    -DautoUpdate=false \
+                                    -DfailBuildOnCVSS=8 \
+                                    -Dformat=ALL \
+                                    -Dodc.outputDirectory=build/reports/dependency-check
+                            else
+                                rm -f "${ODC_LOG}"
+                                exit "${ODC_RC}"
+                            fi
+                        fi
+                        rm -f "${ODC_LOG}"
                     fi
                 '''
             }
