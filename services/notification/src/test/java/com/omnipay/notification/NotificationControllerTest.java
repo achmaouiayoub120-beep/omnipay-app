@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -75,9 +75,9 @@ class NotificationControllerTest {
                 .getResponse()
                 .getContentAsString();
 
-        com.fasterxml.jackson.databind.JsonNode node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(responseJson);
-        String challengeId = node.get("challengeId").asText();
-        String code = node.get("simulatedCode").asText();
+        tools.jackson.databind.JsonNode node = new tools.jackson.databind.ObjectMapper().readTree(responseJson);
+        String challengeId = node.get("challengeId").asString();
+        String code = node.get("simulatedCode").asString();
 
         mockMvc.perform(post("/api/notifications/sca/verify")
                         .contentType(MediaType.APPLICATION_JSON)
