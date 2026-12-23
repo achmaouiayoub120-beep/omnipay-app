@@ -173,7 +173,7 @@ pipeline {
                 echo '============================================================'
                 echo '  ÉTAPE 6 : SCAN DES DÉPENDANCES (OWASP DEPENDENCY-CHECK) '
                 echo '============================================================'
-                sh '''
+                sh '''#!/usr/bin/env bash
                     set -e
                     mkdir -p build/reports/dependency-check
                     if command -v dependency-check >/dev/null 2>&1; then
