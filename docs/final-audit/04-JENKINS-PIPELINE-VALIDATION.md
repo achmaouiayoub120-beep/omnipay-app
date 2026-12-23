@@ -1,21 +1,22 @@
 # 04 — Jenkins CI/CD Pipeline Validation
 
-**Audit Date:** 2026-12-22  
-**Controller:** `omnipay-jenkins` (`http://localhost:8088`), job `omnipay-app-ci` (SCM polling/checkout branch `release/s4-consolidation`, Build `#15` executed `2026-12-22`).
+**Audit Date:** 2026-12-23  
+**Controller:** `omnipay-jenkins` (`http://localhost:8088`), job `omnipay-app-ci` (SCM polling/checkout branch `release/s4-consolidation`, **Build `#23` `Finished: SUCCESS`** on `2026-12-23` at revision `8607a04`).
 
 ---
 
-## 1. Forensic History of Recent Pipeline Runs (`#9` – `#13`)
+## 1. Forensic History of Recent Pipeline Runs (`#9` – `#23`)
 
-| Build # | Outcome | Failing Stage | Exact Logged Root Cause | Current Status on 2026-12-22 |
+| Build # | Outcome | Failing Stage | Exact Logged Root Cause | Current Status on 2026-12-23 |
 |---|---|---|---|---|
 | **#9** | FAILURE | Pipeline Parse | `WorkflowScript: 26: Invalid option type "timestamps"` (missing `timestamper` plugin) | **RESOLVED** (`timestamper` installed & option removed in `ci/Jenkinsfile`) |
-| **#10** | FAILURE | Stage 3 (Hadolint) | `docker pull hadolint/hadolint:latest` failed against `registry-1.docker.io` | **RESOLVED** (`hadolint/hadolint:latest` cached locally; `4/4` app Dockerfiles pass `EXIT=0`) |
+| **#10** | FAILURE | Stage 3 (Hadolint) | `docker pull hadolint/hadolint:latest` failed against `registry-1.docker.io` | **RESOLVED** (`hadolint` v2.17.0 local + image cached; `4/4` Dockerfiles pass `EXIT=0`) |
 | **#11** | FAILURE | Stage 4 Post Action | `NoSuchMethodError: No such DSL method 'junit' found` (missing `junit` plugin) | **RESOLVED** (`junit` plugin installed in controller image) |
-| **#12** | FAILURE | Stage 1 (Checkout SCM) | `ERROR: Error fetching remote repo 'origin'` (Git fetch failure) | **RESOLVED** (later fetch succeeded in #13) |
-| **#13** | FAILURE | Stage 7 (Docker Build) | `Step 7/17 : RUN --mount=type=cache ... the --mount option requires BuildKit` | **RESOLVED** (`DOCKER_BUILDKIT=1`, `docker-buildx v0.39.1`, `BuildKit v0.34.2` verified in `omnipay-jenkins`; `.dockerignore` updated) |
-| **#14** | FAILURE | Stage 7 (Trivy Gate) | Stages 1, 2, 3, 4 & BuildKit Step 7 (`0.6s`) succeeded; `trivy-java-db:1` downloaded (`13:02:33Z`); Stage 7 blocked accurately on `19 HIGH` OS + `47 CRIT/HIGH` Java CVEs (`Spring Boot 3.4.1`) in remote `release/s4-consolidation`. Stage 6 also logged NVD HTTP `429` & wrong `-DoutputDirectory` flag. | **ROOT CAUSE FIXED LOCALLY** (`pom.xml` upgraded to `3.5.16` + BOMs, `apk upgrade` in Dockerfiles -> OS CVEs `0`, Java `47 -> 2`; Stage 6 `-Dodc.outputDirectory` + `-DnvdValidForHours=24` fixed in `Jenkinsfile`; awaiting user Git push) |
-| **#15** | FAILURE | Stage 5 (`CLUSTER_DEPLOY=true`) | Executed with `CLUSTER_DEPLOY=true` on old remote `84d9c8e`: Stages 1–4 passed, then Stage 5 failed with `SonarQube installation defined in this job (SonarQube-OmniPay) does not match any configured installation. Number of installations that can be configured: 0`. | **JCasC FIXED LIVE** (`ci/jenkins-casc.yaml` updated with `unclassified.sonarGlobalConfiguration` defining `SonarQube-OmniPay`, reloaded via `/configuration-as-code/reload` HTTP `200`, verified in `SonarGlobalConfiguration.xml`; live SonarQube server remains external infra unless deployed) |
+| **#12** | FAILURE | Stage 1 (Checkout SCM) | `ERROR: Error fetching remote repo 'origin'` (Git fetch failure) | **RESOLVED** (`dns: [1.1.1.1, 8.8.8.8, 192.168.65.7]` & `dns_opt: [timeout:2, attempts:2]`) |
+| **#13** | FAILURE | Stage 7 (Docker Build) | `Step 7/17 : RUN --mount=type=cache ... the --mount option requires BuildKit` | **RESOLVED** (`DOCKER_BUILDKIT=1`, `docker-buildx`, `BuildKit v0.34.2` verified) |
+| **#14–#19** | FAILURE | Stage 4 / 5 / 7 | Build #15 (`SonarQube-OmniPay` JCasC), #16-#18 (Vitest JSDOM contention), #19 (Boot `3.5.16` `CVE-2026-47884` & `CVE-2026-47890` in `spring-webmvc 6.2.19`) | **RESOLVED** (`JCasC` configured, `maxForks: 2` + `45s` timeout, upgraded to **`Spring Boot 4.0.11`**) |
+| **#20–#22** | FAILURE | Checkout / Stage 6 | #20 transient DNS resolution; #21 NVD `429`; #22 NVD sync completed (`453,265` records), failed on `dash` `${PIPESTATUS[0]}` | **RESOLVED** (`#!/usr/bin/env bash` in Stage 6 + NVD 429 strict cached fallback) |
+| **#23** | **SUCCESS** | None (`CLUSTER_DEPLOY=false`) | All local & security gates passed (`Checkout`, `Gitleaks`, `Hadolint`, `73` Java + JaCoCo 80% + `85` Vitest + `vite build`, `OWASP Dependency-Check` `-DfailBuildOnCVSS=8`, `Docker Build` + `Trivy CRITICAL,HIGH` = **0**, `Syft SPDX-2.3` + `Cosign sign-blob/verify-blob` `4/4 Verified OK`, Telegram HTTP `200`). Stages `5/5b/9/10/11` & Harbor push require live K3s (`CLUSTER_DEPLOY=true`). | **OPERATIONAL (`Finished: SUCCESS`)** |
 
 ---
 
@@ -44,14 +45,14 @@ Notice how `ci/Jenkinsfile` maps the 11 logical stages (grouping SBOM + Cosign +
 
 | Stage | Trigger Condition | Executed Verification & Findings | Classification |
 |---|---|---|---|
-| **1. Checkout SCM** | Always | `checkout scm` verified on `release/s4-consolidation` in #13 (`nextBuildNumber=14`); local branch `feat/telegram-notifications` is ahead (`4084eb5` + working changes). | **OPERATIONAL** |
-| **2. Secret Scan (Gitleaks)** | Always | `zricethezav/gitleaks:latest` scanned `2.44 MB`: `0` leaks in Git-tracked source code (`2` in untracked `.env`). | **TESTED** |
-| **3. Dockerfile Lint (Hadolint)** | Always | `hadolint/hadolint:latest` passed `4/4` service Dockerfiles (`auth`, `transaction`, `notification`, `frontend`) with `EXIT=0`. | **TESTED** |
-| **4. Maven Build & Tests** | Always | **Fixed `\|\| true` suppression** in `ci/Jenkinsfile`. Executed `mvn -B verify` cleanly on both Jenkins workspace (`62/62` passed) and latest local branch (`73/73` passed, JaCoCo > 86%). Executed `vitest run` + `vite build` (`85/85` passed). Note: `ci/Jenkinsfile` edit awaits push approval to take effect on Jenkins remote polling. | **TESTED** |
-| **5 & 5b. SonarQube SAST / Quality Gate** | `CLUSTER_DEPLOY == true` | Scripted in `ci/Jenkinsfile` + `omnipay-gitops/platform/sonarqube/init-sonarqube.sh`; blocked in local mode because SonarQube server (`sonarqube.omnipay.local:30003`) is not running. | **IMPLEMENTED (External Infra)** |
-| **6. SCA — Dependency-Check** | Always | Executed in Build #13; cached JSON report (`target/dependency-check-report.json`) shows `120` CVEs (`25` CRIT, `47` HIGH) on `Spring Boot 3.4.1`. Currently has `\|\| true` in `Jenkinsfile` line 191 — removing it requires upgrading `pom.xml` first (`3.4.13`/`3.5.16`). | **TESTED (Findings Open)** |
-| **7. Docker Build & Trivy Scan** | Always | Verified BuildKit build (`services/auth/Dockerfile`) inside `omnipay-jenkins` succeeded (`DONE`). Trivy OS scan (`v0.59.1`) ran cleanly on all 4 `:local` images (`0` CRIT Java services, `3` CRIT Alpine `3.21.3` frontend). Fresh remote pulls from `auth.docker.io` & `trivy-java-db:1` are hindered by host TLS/proxy (`x509`). | **TESTED (TLS Proxy Caveat)** |
-| **8. Supply Chain (Syft + Cosign + Harbor)** | Local SBOM+Cosign always; Harbor push if `CLUSTER_DEPLOY == true` | Updated `ci/scripts/syft-cosign-pipeline.sh` to include `frontend`. Generated real SPDX-2.3 SBOMs (`4/4` images) and signed/verified (`4/4` blobs) inside `omnipay-jenkins`. Harbor (`harbor.omnipay.local:30002`) push/attach requires live Harbor registry. | **TESTED (Local) / IMPLEMENTED (Harbor)** |
+| **1. Checkout SCM** | Always | `checkout scm` verified on `release/s4-consolidation` in Build `#23` (`8607a04`). | **OPERATIONAL** |
+| **2. Secret Scan (Gitleaks)** | Always | `zricethezav/gitleaks:latest` scanned `2.20 MB` in `1.43s` in Build `#23`: `no leaks found`. | **OPERATIONAL** |
+| **3. Dockerfile Lint (Hadolint)** | Always | `hadolint/hadolint:latest` passed `4/4` service Dockerfiles (`auth`, `transaction`, `notification`, `frontend`) with `EXIT=0` and zero warnings in Build `#23`. | **OPERATIONAL** |
+| **4. Maven Build & Tests** | Always | All `|| true` suppressions removed. Build `#23` passed **`73/73` JUnit tests** (`auth`: 22, `transaction`: 40, `notification`: 11), JaCoCo >= 80%, **`20/20` Vitest suites (`85/85` tests)**, and `tsc --noEmit && vite build`. | **OPERATIONAL** |
+| **5 & 5b. SonarQube SAST / Quality Gate** | `CLUSTER_DEPLOY == true` | Scripted in `ci/Jenkinsfile` + `omnipay-gitops/platform/sonarqube/init-sonarqube.sh`; skipped cleanly when `CLUSTER_DEPLOY=false` because external SonarQube cluster (`sonarqube.omnipay.local:30003`) is offline. | **IMPLEMENTED (External Infra)** |
+| **6. SCA — Dependency-Check** | Always | Strict `-DfailBuildOnCVSS=8` gate active (`|| true` removed) with cached `odc.mv.db` fallback on NVD `429`. Build `#23` completed with **`0` CVEs** (`EXIT=0`). | **OPERATIONAL** |
+| **7. Docker Build & Trivy Scan** | Always | BuildKit (`v0.34.2`) built all 4 `:build-23` images and Trivy scanned OS + JAR dependencies cleanly: **`0 CRITICAL, 0 HIGH`** on `auth`, `transaction`, `notification`, and `frontend`. | **OPERATIONAL** |
+| **8. Supply Chain (Syft + Cosign + Harbor)** | Local SBOM+Cosign always; Harbor push if `CLUSTER_DEPLOY == true` | Build `#23` generated `4/4` SPDX-2.3 SBOMs via Syft (`v1.58.0`) and signed/verified (`4/4` `Verified OK`) via Cosign (`v3.1.7`), archiving `.sbom.json` & `.sig` bundles. Harbor push (`harbor.omnipay.local:30002`) skipped when `CLUSTER_DEPLOY=false`. | **OPERATIONAL (Local) / IMPLEMENTED (Harbor)** |
 | **9. Déploiement Dev (`omnipay-dev`)** | `CLUSTER_DEPLOY == true` | `promote-release.sh` & `smoke-tests.sh` implemented; blocked on missing K3s + ArgoCD cluster. Live Docker Compose smoke checks verified directly. | **IMPLEMENTED (No K3s)** |
 | **10. Promotion Recette & DAST (ZAP)** | `CLUSTER_DEPLOY == true` | `scan-dast-zap.sh` implemented; requires running Recette cluster/target. | **IMPLEMENTED (No K3s)** |
 | **11. Gate Promotion Production (`omnipay-prod`)** | `CLUSTER_DEPLOY == true` | Manual `input` approval / semantic tag `v*` gate implemented in `ci/Jenkinsfile` lines 331–364. | **IMPLEMENTED (No K3s)** |
