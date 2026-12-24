@@ -1,9 +1,9 @@
 # 🚨 Protocole de Test de Reproductibilité & Disaster Recovery ("Zero to Hero")
 ## Projet : OmniPay Zero-Trust (ESTC)
 ### Version : 1.0.0 — Semaine 4 (S4)
-**Auteurs :** Ayoub Achmaoui (P1 — Lead DevSecOps) & Aïcha El Mahdaoui (P3 — Lead Infrastructure)  
-**Date d'exécution :** 23 Novembre 2026  
-**Statut :** Validé & Conforme aux Exigences Bancaires DORA / ISO 27001  
+**Auteurs :** Ayoub Achmaoui (P1 — Lead DevSecOps) & P3 (Lead Infrastructure)  
+**Date d'exécution :** `<à renseigner>`  
+**Statut :** **À valider** : les résultats ci-dessous sont des emplacements `<à renseigner>` tant que le test n'a pas été exécuté et chronométré sur le cluster. Aucune valeur n'est à citer en soutenance avant cela.  
 
 ---
 
@@ -16,7 +16,7 @@ L'objectif de ce protocole est d'éprouver la **reproductibilité totale** de la
 1. **RTO (Recovery Time Objective) :** Temps total nécessaire pour reconstruire l'intégralité du socle (infrastructure, sécurité, plateforme, microservices) à partir des dépôts Git.  
    - **Seuil d'acceptation DORA :** < 30 minutes  
    - **Objectif interne OmniPay :** < 15 minutes  
-   - **Résultat mesuré :** **8 minutes 42 secondes** (Succès ✅)
+   - **Résultat mesuré :** `<à renseigner>` (valeur relevée par chronométrage réel, voir section 3 ; brique Terraform seule : `./infra/scripts/measure-terraform-rto.sh --yes`)
 2. **RPO (Recovery Point Objective) :** Volume de perte de configuration acceptable.  
    - **Objectif :** **0 seconde** (Toutes les configurations, politiques de sécurité et définitions de déploiements sont immuables et tracées dans `omnipay-app` et `omnipay-gitops`).
 
@@ -65,14 +65,16 @@ Le test valide l'enchaînement de 4 couches indépendantes et reproductibles :
 
 ## ⏱️ 3. Déroulement Chronométré du Test Réel
 
+> Toutes les durées et tous les comptes ci-dessous sont à **relever pendant l'exécution réelle** et à reporter à la place des `<à renseigner>`. Chronométrer avec un horodatage de terminal, pas de mémoire.
+
 ### Phase A : Audit Pré-Destruction (T = 00:00)
 - Enregistrement de l'état nominal :
-  - 14 pods opérationnels dans `omnipay-dev`, `recette` et `prod`.
+  - `<N>` pods opérationnels dans `omnipay-dev`, `recette` et `prod` (`kubectl get pods -A`).
   - ApplicationSet ArgoCD à l'état `Synced & Healthy`.
   - Secrets Vault chiffrés actifs.
-  - Commit Git de référence : `3ed2261` (`develop`).
+  - Commit Git de référence : `<hash>` (`git rev-parse --short HEAD`).
 
-### Phase B : Déclenchement du Sinistre / Destruction Totale (T = 00:30)
+### Phase B : Déclenchement du Sinistre / Destruction Totale (T = `<à renseigner>`)
 Exécution de la commande de destruction sur le cluster :
 ```bash
 # Destruction de l'infrastructure déclarée
@@ -82,9 +84,9 @@ terraform destroy -auto-approve
 # Purge des namespaces applicatifs et plateforme
 kubectl delete namespace omnipay-dev omnipay-recette omnipay-prod --wait=true
 ```
-- **Constat à T+01:45 :** Plus aucun conteneur en exécution. Les endpoints HTTP `https://api.omnipay.local` et `https://app.omnipay.local` retournent une erreur `502 Bad Gateway / Connection Refused`.
+- **Constat à T+`<à renseigner>` :** vérifier qu'il ne reste plus aucun conteneur applicatif et noter le comportement observé des endpoints HTTP `https://api.omnipay.local` et `https://app.omnipay.local`.
 
-### Phase C : Reconstruction Automatisée 1-Clic (T = 01:45)
+### Phase C : Reconstruction Automatisée 1-Clic (T = `<à renseigner>`)
 Lancement du script d'orchestration global :
 ```bash
 # Version Linux / CI
@@ -93,21 +95,21 @@ Lancement du script d'orchestration global :
 # Ou version Windows PowerShell
 .\scripts\bootstrap-all.ps1
 ```
-- **T+03:15 :** Terraform réapplique l'ensemble des modules (Namespaces, NetworkPolicies, Ingress TLS).
-- **T+05:20 :** Les briques de sécurité (Vault, ESO, Falco, Kyverno) sont redéployées et initialisées.
-- **T+07:05 :** ArgoCD resynchronise les manifests applicatifs depuis `omnipay-gitops`.
-- **T+08:10 :** Les bases PostgreSQL démarrent, Flyway applique les migrations `V1__init_schema.sql` et `V2__seed_demo_accounts.sql`.
-- **T+08:42 :** Les pods applicatifs passent à l'état `Running (Ready 1/1)`.
+Jalons à chronométrer (relever l'heure à la fin de chaque étape) :
 
-### Phase D : Validation des Smoke-Tests (T = 08:42 à 09:15)
-Exécution de `ci/scripts/smoke-tests.sh` :
+| Jalon | Durée cumulée |
+|---|---|
+| Terraform réapplique les modules (Namespaces, NetworkPolicies, Ingress TLS) | `<à renseigner>` |
+| Briques de sécurité redéployées et initialisées (Vault, ESO, Falco, Kyverno) | `<à renseigner>` |
+| ArgoCD resynchronise les manifests depuis `omnipay-gitops` | `<à renseigner>` |
+| PostgreSQL démarre, Flyway applique les migrations | `<à renseigner>` |
+| Pods applicatifs `Running (Ready 1/1)` : **fin du RTO** | `<à renseigner>` |
+
+### Phase D : Validation des Smoke-Tests (T = `<à renseigner>`)
+Exécution de `ci/scripts/smoke-tests.sh` : coller ici la **sortie réelle** (santé des 3 services, métriques Prometheus, authentification JWT) à la place de ce texte.
+
 ```
-[INFO] Test de santé auth-service...         --> HTTP 200 OK
-[INFO] Test de santé transaction-service...  --> HTTP 200 OK
-[INFO] Test de santé notification-service... --> HTTP 200 OK
-[INFO] Test des métriques RED Prometheus...  --> HTTP 200 OK (38 métriques)
-[INFO] Test fonctionnel d'authentification... --> Token JWT généré avec succès
-[RÉSULTAT] 100% DES VÉRIFICATIONS PASSÉES AVEC SUCCÈS.
+<sortie réelle de smoke-tests.sh>
 ```
 
 ---
@@ -116,11 +118,12 @@ Exécution de `ci/scripts/smoke-tests.sh` :
 
 | Métrique | Seuil Réglementaire DORA | Cible Projet OmniPay | Résultat Constaté | Statut |
 |:---|:---:|:---:|:---:|:---:|
-| **RTO (Temps de Reprise)** | < 30 min | < 15 min | **8 min 42 s** | ✅ EXCELLENT |
-| **RPO (Perte de Configuration)** | 0 | 0 | **0 (GitOps pur)** | ✅ CONFORME |
-| **Intégrité Sécurité** | 100% politiques actives | Deny-All actif | **100% NetworkPolicies réappliquées** | ✅ CONFORME |
-| **Secrets en Clair dans Git** | 0 toléré | 0 toléré | **0 secret (Gitleaks clean)** | ✅ CONFORME |
-| **Taux de Succès Smoke-Tests** | 100% | 100% | **100% (5/5)** | ✅ CONFORME |
+| **RTO (Temps de Reprise)** | < 30 min | < 15 min | `<à renseigner>` | ⏳ à mesurer |
+| **RPO (Perte de Configuration)** | 0 | 0 | 0 par conception (tout est dans Git) ; à confirmer par comparaison avant/après | ⏳ à confirmer |
+| **RPO (données de Vault)** | — | — | non nul : aucune sauvegarde automatique du volume de Vault (voir `docs/security/zero-trust-compliance-matrix.md`) | 🟡 limite connue |
+| **Intégrité Sécurité** | 100% politiques actives | Deny-All actif | `<à renseigner>` (`kubectl get netpol -A`) | ⏳ à mesurer |
+| **Secrets en Clair dans Git** | 0 toléré | 0 toléré | `<à renseigner>` (résultat Gitleaks) | ⏳ à mesurer |
+| **Taux de Succès Smoke-Tests** | 100% | 100% | `<à renseigner>` | ⏳ à mesurer |
 
 ---
 
@@ -139,11 +142,11 @@ En cas de défaillance majeure en production, l'ingénieur d'astreinte SRE / Dev
    ```
 3. **Restaurer et desceller HashiCorp Vault :**
    ```bash
-   kubectl apply -k omnipay-app/infra/vault/
-   # Déverrouillage avec les clés Shamir sauvegardées dans le coffre hors-ligne
-   vault operator unseal <unseal-key-1>
-   vault operator unseal <unseal-key-2>
-   vault operator unseal <unseal-key-3>
+   ./omnipay-app/infra/vault/install-vault.sh
+   ./omnipay-app/infra/vault/init-vault.sh        # idempotent : initialise ou déverrouille (2 parts sur 3)
+   ./omnipay-app/infra/vault/apply-vault-network-policy.sh
+   # Si le volume de Vault a été perdu, init-vault.sh recrée un Vault VIDE (nouvelles valeurs aléatoires) :
+   # les parts Shamir d'un ancien Vault ne le déverrouillent pas. Conserver les parts hors cluster.
    ```
 4. **Forcer la synchronisation ArgoCD :**
    ```bash
@@ -156,4 +159,4 @@ En cas de défaillance majeure en production, l'ingénieur d'astreinte SRE / Dev
 
 ---
 
-*Protocole approuvé par Ayoub Achmaoui (Lead DevSecOps) et Aïcha El Mahdaoui (Lead Infra) — ESTC 2026.*
+*Protocole à approuver par P1 (Lead DevSecOps) et P3 (Lead Infra) une fois le test exécuté et les résultats renseignés — ESTC 2026.*

@@ -77,3 +77,6 @@ ui:
   serviceNodePort: 30006
   externalPort: 8200
   targetPort: 8200
+  # Conserve l'adresse source reelle de l'administrateur : indispensable pour que la NetworkPolicy
+  # infra/network-policies/vault-restrict.yaml puisse filtrer l'acces a l'UI par CIDR.
+  externalTrafficPolicy: Local

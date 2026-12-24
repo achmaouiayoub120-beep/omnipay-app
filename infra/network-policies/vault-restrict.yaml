@@ -1,0 +1,44 @@
+# Restriction des ENTREES vers Vault (namespace vault) : matrice Zero-Trust, controle 1.6.
+#   ./infra/vault/apply-vault-network-policy.sh        (ou .ps1) : applique avec le CIDR administrateur voulu
+#   kubectl apply -f infra/network-policies/vault-restrict.yaml   (CIDR par defaut ci-dessous)
+#
+# Des qu'une NetworkPolicy Ingress selectionne les pods Vault, TOUT ce qui n'est pas liste est refuse :
+#   1. External Secrets Operator (namespace external-secrets) -> 8200 : seul consommateur applicatif.
+#   2. Administrateurs (UI / API Vault exposee en NodePort 30006) -> 8200 : depuis un CIDR configurable.
+# Les pods omnipay-* ne sont pas listes : ils n'ont aucun acces a Vault (en plus de leur egress deny-all).
+#
+# POURQUOI UN CIDR ET NON UN NAMESPACE POUR L'UI : le navigateur de l'administrateur est HORS cluster.
+# Pour que Vault voie sa vraie adresse (et non celle du noeud apres SNAT), le Service de l'UI est en
+# externalTrafficPolicy: Local (infra/vault/values-vault.yaml). Adapter le CIDR a votre reseau
+# d'administration (par defaut : reseau host-only des VM, variable admin_cidr du module Terraform network).
+# Les sondes kubelet (readiness/liveness) viennent du noeud et ne sont pas bloquees par la politique.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vault-restrict-ingress
+  namespace: vault
+  labels:
+    app.kubernetes.io/part-of: omnipay
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: vault
+      component: server
+  policyTypes:
+    - Ingress
+  ingress:
+    # 1. External Secrets Operator
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: external-secrets
+      ports:
+        - protocol: TCP
+          port: 8200
+    # 2. Administrateurs (UI NodePort 30006 -> targetPort 8200) : CIDR configurable
+    - from:
+        - ipBlock:
+            cidr: 192.168.56.0/24
+      ports:
+        - protocol: TCP
+          port: 8200

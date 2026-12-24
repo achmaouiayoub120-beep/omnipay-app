@@ -7,9 +7,9 @@ Légende : ✅ implémenté et vérifiable dans le dépôt · 🟡 partiel ou li
 
 | Pilier | Objectif | Contrôles ✅ | 🟡 | 🔲 |
 |---|---|:-:|:-:|:-:|
-| 1. Micro-segmentation réseau | Aucun flux non déclaré | 5 | 1 | 0 |
+| 1. Micro-segmentation réseau | Aucun flux non déclaré | 6 | 0 | 0 |
 | 2. Chiffrement et données | Aucun secret statique, données protégées | 4 | 2 | 1 |
-| 3. Identité et moindre privilège | Chaque composant n'a que ses droits | 4 | 1 | 1 |
+| 3. Identité et moindre privilège | Chaque composant n'a que ses droits | 5 | 1 | 0 |
 | 4. Surveillance runtime | Voir tout comportement anormal | 4 | 1 | 0 |
 
 ---
@@ -23,9 +23,9 @@ Légende : ✅ implémenté et vérifiable dans le dépôt · 🟡 partiel ou li
 | 1.3 | `notification` ne peut pas joindre PostgreSQL ; pas de sortie Internet | idem (test B et C du script) | idem | ✅ |
 | 1.4 | Isolation dev / recette / prod | un namespace par environnement, PSS `restricted`, quotas, états Terraform séparés | `infra/terraform/envs/*`, `kubectl get ns --show-labels` | ✅ |
 | 1.5 | Pods applicatifs sans accès à Vault | egress deny-all dans `omnipay-*` : aucun chemin vers `vault.vault.svc` ; seul ESO (`external-secrets`) parle à Vault | `kubectl exec` d'un pod de test vers `vault.vault:8200` → timeout | ✅ |
-| 1.6 | Restriction des entrées vers le namespace `vault` | **aucune NetworkPolicy dans `vault`** ; UI exposée en NodePort 30006 | — | 🟡 |
+| 1.6 | Restriction des entrées vers le namespace `vault` | `infra/network-policies/vault-restrict.yaml` : seul `external-secrets` et le CIDR administrateur (UI NodePort 30006, `externalTrafficPolicy: Local`) atteignent le port 8200 ; application par `infra/vault/apply-vault-network-policy.sh/.ps1` | `./infra/scripts/test-vault-network-policy.sh` (A et B bloqués, C autorisé) | ✅ |
 
-> Écart assumé 1.6 : à traiter par une NetworkPolicy n'autorisant que `external-secrets` vers 8200 (et l'accès administrateur à l'UI). Non livrée ici.
+> 1.6 : politique écrite et `helm template` du chart validé ; **le test `test-vault-network-policy.sh` reste à exécuter sur le cluster** et sa sortie à joindre aux preuves. Le CIDR administrateur par défaut (`192.168.56.0/24`) est à adapter à votre réseau.
 
 ## Pilier 2 — Chiffrement et données
 
@@ -50,9 +50,9 @@ Légende : ✅ implémenté et vérifiable dans le dépôt · 🟡 partiel ou li
 | 3.3 | Identité machine dédiée pour ESO | ServiceAccount `external-secrets/eso-vault-auth` lié au rôle `omnipay-role` | `infra/external-secrets/cluster-secret-store.yaml` | ✅ |
 | 3.4 | Admission d'images signées | Kyverno + Cosign (périmètre P4) | voir ADR du dépôt GitOps | ✅ |
 | 3.5 | RBAC restreint | non audité dans ce lot (pas de Role/RoleBinding applicatifs livrés) | — | 🟡 |
-| 3.6 | ServiceAccount dédié par microservice, `automountServiceAccountToken: false` | **absent du chart Helm** : les pods utilisent le ServiceAccount `default` | `grep -rn serviceAccount helm/` → vide | 🔲 |
+| 3.6 | ServiceAccount dédié par microservice, `automountServiceAccountToken: false` | chart Helm : `templates/serviceaccount.yaml` crée `omnipay-auth`, `omnipay-transaction`, `omnipay-notification`, `omnipay-frontend` ; les Deployments les référencent avec `automountServiceAccountToken: false` (valeurs `serviceAccount.*`) | `helm template omnipay helm/omnipay -f helm/omnipay/values-<env>.yaml` : 4 ServiceAccount et 4 `serviceAccountName` par environnement ; `kubectl get sa -n omnipay-dev` | ✅ |
 
-> Écart 3.6 : à corriger dans le chart (un `ServiceAccount` par service, jeton non monté). La règle Falco 2 surveille d'ailleurs la lecture du jeton ServiceAccount.
+> 3.6 : vérifié par rendu Helm pour dev, recette et prod ; non déployé sur cluster dans ce lot. Aucun service n'appelle l'API Kubernetes, le jeton n'a donc pas besoin d'être monté ; la règle Falco 2 reste en filet si un jeton venait à l'être.
 
 ## Pilier 4 — Surveillance runtime
 
@@ -81,5 +81,6 @@ Légende : ✅ implémenté et vérifiable dans le dépôt · 🟡 partiel ou li
 
 1. Sortie de `verify-vault-resilience.sh` (3 scénarios OK).
 2. Sortie de `trigger-falco-alerts.sh --attack all` (3/3 détectées) et capture de l'alerte dans Alertmanager.
-3. Sortie de `test-network-policies.sh` et `audit-iac.sh`.
+3. Sortie de `test-network-policies.sh`, de `test-vault-network-policy.sh` et de `audit-iac.sh`.
 4. Durée mesurée du test de reprise (runbook P1) avec date et opérateur.
+5. `kubectl get sa -n omnipay-dev` (4 ServiceAccount dédiés) après déploiement du chart.
