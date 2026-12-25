@@ -1,6 +1,6 @@
 # Démonstration Frontend — Parcours Client & Robustesse Bancaire
 
-**Durée : 4 minutes · Présentatrice : Amira Adolf (P2) · Support : portail web React 18 (Obsidian & Champagne) · API réelle**
+**Durée : 4 minutes · Présentatrice : Amira Dolf (P2) · Support : portail web React 18 (Obsidian & Champagne) · API réelle**
 
 > Les virements, soldes, historiques et rejets passent par l'API réelle (JWT signé par `auth-service`, virements en base PostgreSQL). Deux éléments restent
 > des **simulations côté navigateur**, à présenter comme telles : le code MFA (n'importe quel code à 6 chiffres est accepté) et la « panne » du service de notification.

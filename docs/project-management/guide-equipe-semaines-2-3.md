@@ -1,7 +1,7 @@
 # 📋 Guide Détaillé par Membre d'Équipe — OmniPay Zero-Trust
 ## Semaines 2–3 : Développement, Infrastructure, Déploiement & Observabilité
 
-> **Projet :** OmniPay Zero-Trust — Mini-banque simulée (ESTC)
+> **Projet :** OmniPay Zero-Trust — Mini-banque simulée (EST-SB)
 > **Date :** Novembre 2026
 > **Branche de travail :** Chaque membre crée `feature/<nom-tâche>` depuis `develop`
 > **Règle absolue :** Aucun push direct sur `main` ou `develop` — Pull Request obligatoire
@@ -881,4 +881,4 @@ Semaine 3 :
 
 ---
 
-> **Document préparé par P1 (Chef Technique) — OmniPay Zero-Trust — ESTC 2026**
+> **Document préparé par P1 (Chef Technique) — OmniPay Zero-Trust — EST-SB 2026**

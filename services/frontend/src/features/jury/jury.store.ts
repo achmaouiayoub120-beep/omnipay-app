@@ -82,7 +82,7 @@ const INITIAL_SCENARIOS: JuryScenario[] = [
     description:
       'Démontre le verrouillage absolu du cluster : toute image de conteneur non signée par la clé cryptographique Cosign est rejetée à l’admission.',
     prerequisites: [
-      'Webhook d’admission Kyverno actif (enforce)',
+      'Scénario simulé — politique Kyverno configurée en Enforce dans Git (live partiel)',
       'Clé publique Cosign injectée dans le cluster',
       'Registry GHCR avec signature OCI',
     ],
@@ -239,55 +239,55 @@ export const useJuryStore = create<JuryState>((set, get) => ({
     await new Promise((r) => setTimeout(r, 600));
 
     if (id === 'canary-rollback') {
-      appendLog('⚙️  Application du Rollout v1.1.0 avec pondération 10%...');
+      appendLog('[Simulation] ⚙️  Application du Rollout v1.1.0 avec pondération 10%...');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('💥 Injection de chaos : envoi d’en-tête X-Chaos-Fail: true vers /api/transactions...');
+      appendLog('[Simulation] 💥 Injection de chaos : envoi d’en-tête X-Chaos-Fail: true vers /api/transactions...');
       await new Promise((r) => setTimeout(r, 700));
-      appendLog('🚨 Prometheus AlertManager : Taux d’erreur HTTP 500 mesuré à 14.8% (> 5.0% seuil critique) !');
+      appendLog('[Simulation] 🚨 Prometheus AlertManager : Taux d’erreur HTTP 500 mesuré à 14.8% (> 5.0% seuil critique) !');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('🔄 Argo Rollouts : Échec de l’étape d’analyse. Déclenchement automatique du ROLLBACK.');
+      appendLog('[Simulation] 🔄 Argo Rollouts : Échec de l’étape d’analyse. Déclenchement automatique du ROLLBACK.');
       await new Promise((r) => setTimeout(r, 500));
-      appendLog('✅ Version stable v1.0.0 rétablie à 100% de trafic. 0 interruption côté client titulaire.');
+      appendLog('[Simulation] ✅ Version stable v1.0.0 rétablie à 100% de trafic. 0 interruption côté client titulaire.');
     } else if (id === 'kyverno-cosign') {
-      appendLog('📦 Requête de création de Pod avec image non signée : registry.estc.local/malicious-app:latest...');
+      appendLog('[Simulation] 📦 Requête de création de Pod avec image non signée : registry.est-sb.local/malicious-app:latest...');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('🛡️  Interception par Kyverno Admission Webhook (check-image-signature)...');
+      appendLog('[Simulation] 🛡️  Interception par Kyverno Admission Webhook (check-image-signature)...');
       await new Promise((r) => setTimeout(r, 700));
-      appendLog('❌ Échec vérification Cosign : aucune signature cryptographique valide trouvée pour le digest sha256.');
+      appendLog('[Simulation] ❌ Échec vérification Cosign : aucune signature cryptographique valide trouvée pour le digest sha256.');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('🛑 Admission refusée par Kyverno (HTTP 403 Forbidden). Le pod n’a pas été ordonnancé sur le nœud.');
+      appendLog('[Simulation] 🛑 Admission refusée par Kyverno (HTTP 403 Forbidden). Le pod n’a pas été ordonnancé sur le nœud.');
       await new Promise((r) => setTimeout(r, 500));
-      appendLog('✅ Événement enregistré dans le journal d’audit cluster (Supply chain protection confirmée).');
+      appendLog('[Simulation] ✅ Événement enregistré dans le journal d’audit cluster (Supply chain protection confirmée).');
     } else if (id === 'falco-ebpf') {
-      appendLog('🔬 Sonde eBPF Falco en écoute sur les syscalls execve / openat du conteneur...');
+      appendLog('[Simulation] 🔬 Sonde eBPF Falco en écoute sur les syscalls execve / openat du conteneur...');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('⚠️  Simulation : commande suspecte détectée `sh -c /etc/shadow` dans transaction-service...');
+      appendLog('[Simulation] ⚠️  Simulation : commande suspecte détectée `sh -c /etc/shadow` dans transaction-service...');
       await new Promise((r) => setTimeout(r, 700));
-      appendLog('🚨 Falco Event : Notice Terminal shell in container (user=root pod=transaction-service-canary)');
+      appendLog('[Simulation] 🚨 Falco Event : Notice Terminal shell in container (user=root pod=transaction-service-canary)');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('⚡ Notification temps réel transmise à la Tour de Contrôle en 3.2 ms via gRPC.');
+      appendLog('[Simulation] ⚡ Notification temps réel transmise à la Tour de Contrôle en 3.2 ms via gRPC.');
       await new Promise((r) => setTimeout(r, 500));
-      appendLog('✅ Système sous protection : système de fichiers readOnlyRootFilesystem préservé.');
+      appendLog('[Simulation] ✅ Système sous protection : système de fichiers readOnlyRootFilesystem préservé.');
     } else if (id === 'vault-rotation') {
-      appendLog('🔑 Requête de rotation des credentials PostgreSQL transmise à HashiCorp Vault...');
+      appendLog('[Simulation] 🔑 Requête de rotation des credentials PostgreSQL transmise à HashiCorp Vault...');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('🔄 Vault Engine : Génération dynamique d’un nouvel utilisateur éphémère v-token-app-9912...');
+      appendLog('[Simulation] 🔄 Vault Engine : Génération dynamique d’un nouvel utilisateur éphémère v-token-app-9912...');
       await new Promise((r) => setTimeout(r, 700));
-      appendLog('📄 Sidecar Vault Agent : écriture atomique du secret dans le volume partagé /vault/secrets...');
+      appendLog('[Simulation] 📄 Sidecar Vault Agent : écriture atomique du secret dans le volume partagé /vault/secrets...');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('♻️  Rechargement à chaud (Hot reload) de la DataSource HikariCP sans coupure de session.');
+      appendLog('[Simulation] ♻️  Rechargement à chaud (Hot reload) de la DataSource HikariCP sans coupure de session.');
       await new Promise((r) => setTimeout(r, 500));
-      appendLog('✅ Nouveau bail de 30 minutes actif. Ancien secret révoqué immédiatement.');
+      appendLog('[Simulation] ✅ Nouveau bail de 30 minutes actif. Ancien secret révoqué immédiatement.');
     } else if (id === 'gameday-slo') {
-      appendLog('📈 Démarrage du Game Day : injection de trafic synthétique à 2 500 req/sec...');
+      appendLog('[Simulation] 📈 Démarrage du Game Day : injection de trafic synthétique à 2 500 req/sec...');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('📉 Simulation de perte de paquets réseau à 15% sur les pods de notification...');
+      appendLog('[Simulation] 📉 Simulation de perte de paquets réseau à 15% sur les pods de notification...');
       await new Promise((r) => setTimeout(r, 700));
-      appendLog('📊 Prometheus SLO Tracker : Consommation de 17.6% du budget d’erreur mensuel.');
+      appendLog('[Simulation] 📊 Prometheus SLO Tracker : Consommation de 17.6% du budget d’erreur mensuel.');
       await new Promise((r) => setTimeout(r, 600));
-      appendLog('🛡️  Circuit Breaker & Limitation de débit 429 activés : maintien du temps de réponse p95 < 120ms.');
+      appendLog('[Simulation] 🛡️  Circuit Breaker & Limitation de débit 429 activés : limitation du débit (valeurs simulées, non mesurées).');
       await new Promise((r) => setTimeout(r, 500));
-      appendLog('✅ Budget d’erreur résiduel à 82.4% (Contrat de disponibilité 99.9% préservé avec succès).');
+      appendLog('[Simulation] ✅ Budget d’erreur résiduel à 82.4% (objectif de disponibilité 99,5 % (scénario) avec succès).');
     }
 
     set((state) => ({

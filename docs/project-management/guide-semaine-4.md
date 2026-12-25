@@ -1,5 +1,5 @@
 # 🚀 Guide Détaillé & Planning Opérationnel — Semaine 4 (S4) : Semaine Finale
-## Projet : OmniPay Zero-Trust (ESTC)
+## Projet : OmniPay Zero-Trust (EST-SB)
 ### Thème S4 : Reproductibilité Totale, Résilience Chaos, Répétition Générale de Soutenance & Clôture v1.0.0
 
 ---
@@ -28,10 +28,10 @@
 | Rôle | Membre | Dépôt Principal | Branche S4 | Démo Assignée | Focus Majeur S4 |
 |:---:|:---|:---:|:---|:---:|:---|
 | **P1** | **Ayoub Achmaoui** | `omnipay-app` | `feature/soutenance-release-v1-s4` | **Démo 3** (Pipeline DevSecOps de bout en bout) | Orchestration globale, script de bootstrap 1-clic, slides soutenance, coordination du dry-run, Release v1.0.0. |
-| **P2** | **Amira Adolf** | `omnipay-app` | `feature/e2e-load-polishing-s4` | **Support Live Démo** (Parcours Web Client/Admin) | Tests E2E complets, test de charge k6 (>100 VUs), polishing de l'interface SPA, idempotence des virements. |
+| **P2** | **Amira Dolf** | `omnipay-app` | `feature/e2e-load-polishing-s4` | **Support Live Démo** (Parcours Web Client/Admin) | Tests E2E complets, test de charge k6 (>100 VUs), polishing de l'interface SPA, idempotence des virements. |
 | **P3** | **Aïcha El Mahdaoui** | `omnipay-app` | `feature/disaster-recovery-falco-s4` | **Démo 4** (Vault & Falco Runtime Security) | Validation du `terraform destroy && apply`, résilience Vault/ESO, scénarios d'alerte Falco eBPF, matrice Zero-Trust. |
 | **P4** | **Widad El Gharzaz** | `omnipay-gitops` | `feature/canary-dryrun-harbor-s4` | **Démo 1 & Démo 2** (Canary Rollback & Kyverno Gate) | Répétition Canary sous charge, admission control Kyverno, validation multi-env ArgoCD, audit du registre Harbor. |
-| **P5** | **Moad Helkamel** | `omnipay-gitops` | `feature/gameday-sre-dashboards-s4` | **Démo 5** (Tracing Tempo & GameDay Chaos) | GameDay Chaos live, validation du tracing distribué de bout en bout, alertes webhook en temps réel, dashboard DORA. |
+| **P5** | **Moadh Elkamel** | `omnipay-gitops` | `feature/gameday-sre-dashboards-s4` | **Démo 5** (Tracing Tempo & GameDay Chaos) | GameDay Chaos live, validation du tracing distribué de bout en bout, alertes webhook en temps réel, dashboard DORA. |
 
 ---
 
@@ -84,7 +84,7 @@ Garantir la livraison finale de la solution, automatiser la reconstruction compl
 
 ---
 
-### 💻 P2 — Amira Adolf (Développeuse Backend Spring Boot & Frontend Web)
+### 💻 P2 — Amira Dolf (Développeuse Backend Spring Boot & Frontend Web)
 
 #### Mission S4 :
 Valider la robustesse fonctionnelle de bout en bout, soumettre les microservices à un test de charge k6 réaliste sous authentification JWT, peaufiner l'interface graphique bancaire et piloter le parcours utilisateur interactif lors de la soutenance.
@@ -185,7 +185,7 @@ Garantir la stabilité de la chaîne de distribution continue GitOps avec ArgoCD
 
 ---
 
-### 📊 P5 — Moad Helkamel (Ingénieur SRE, Observabilité & Chaos Engineering)
+### 📊 P5 — Moadh Elkamel (Ingénieur SRE, Observabilité & Chaos Engineering)
 
 #### Mission S4 :
 Valider l'observabilité globale en temps réel, piloter le GameDay Chaos live lors de la soutenance (Démo 5), démontrer la corrélation Traces-Logs-Métriques, et présenter les métriques DORA de la néobanque.
@@ -246,7 +246,7 @@ Chaque membre dispose de **6 minutes précises** combinant discours stratégique
 - **02:00 - 05:00 :** **DÉMO 3 LIVE** : Démonstration du pipeline Jenkins 11 stages. Injection d'une vulnérabilité/secret (blocage immédiat) puis passage d'un commit conforme avec signature Cosign et audit DAST OWASP ZAP.
 - **05:00 - 06:00 :** Transition vers l'architecture applicative et passage de parole à Amira (P2).
 
-#### 2. P2 — Amira Adolf (06:00 - 12:00) : Architecture Métier & Expérience Client
+#### 2. P2 — Amira Dolf (06:00 - 12:00) : Architecture Métier & Expérience Client
 - **06:00 - 08:00 :** Présentation de l'architecture microservices (Auth, Transaction, Notification) et de la sécurisation JWT RBAC.
 - **08:00 - 10:30 :** **DÉMO FRONTEND LIVE** : Connexion au portail web bancaire (`https://app.omnipay.local`). Exécution d'un virement sécurisé en direct. Démonstration du rejet pour solde insuffisant et de l'idempotence des requêtes.
 - **10:30 - 12:00 :** Lancement en arrière-plan du test de charge k6 (150 VUs) pour alimenter le monitoring de P5 et passage de parole à Aïcha (P3).
@@ -262,7 +262,7 @@ Chaque membre dispose de **6 minutes précises** combinant discours stratégique
 - **21:30 - 23:30 :** **DÉMO 1 LIVE** : Déploiement progressif Canary avec Argo Rollouts. Injection d'une version instable ➔ Détection automatique de la dégradation par Prometheus ➔ Rollback automatique à 100% sans intervention humaine.
 - **23:30 - 24:00 :** Présentation de la synchronisation GitOps multi-environnements et passage de parole à Moad (P5).
 
-#### 5. P5 — Moad Helkamel (24:00 - 30:00) : Observabilité, Chaos Engineering & DORA
+#### 5. P5 — Moadh Elkamel (24:00 - 30:00) : Observabilité, Chaos Engineering & DORA
 - **24:00 - 26:00 :** Présentation de la stack d'observabilité unifiée (Prometheus, Grafana, Loki, Tempo). Démonstration du tracing distribué montrant le parcours complet d'une transaction générée par le test k6 d'Amira.
 - **26:00 - 28:30 :** **DÉMO 5 LIVE** : GameDay SRE. Injection de latence / panne sous charge. Visualisation en temps réel de l'impact sur le dashboard Golden Signals et réception instantanée de l'alerte critique sur Discord/Telegram.
 - **28:30 - 30:00 :** Présentation du Dashboard DORA Metrics (performance opérationnelle de l'équipe) et conclusion générale de la présentation.

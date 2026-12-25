@@ -44,6 +44,6 @@ test.describe('E2E DevSecOps Journey: Mode Jury / Control Tower', () => {
     await expect(page.getByText(/Initialisation du scénario/i)).toBeVisible();
     await expect(page.getByText(/Injection de chaos/i)).toBeVisible({ timeout: 5000 });
     await expect(page.getByText(/Déclenchement automatique du ROLLBACK/i)).toBeVisible({ timeout: 5000 });
-    await expect(page.getByText(/Décrochage de conformité ESTC validé avec succès/i)).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText(/Décrochage de conformité EST-SB validé avec succès/i)).toBeVisible({ timeout: 8000 });
   });
 });

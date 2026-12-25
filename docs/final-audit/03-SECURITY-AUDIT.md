@@ -1,5 +1,9 @@
 # 03 — DevSecOps Security Audit (Phase 4 & Phase 5 Evidence)
 
+> *Rapport daté — version alors en place ; version actuelle : Spring Boot 4.0.11 / Java 21, soutenance le 31 décembre 2026.*
+
+
+
 **Audit Date:** 2026-12-22  
 **Policy:** Zero vulnerability suppression, zero `|| true` masking, no exposed secrets. All counts below reflect real scanner execution on this date.
 

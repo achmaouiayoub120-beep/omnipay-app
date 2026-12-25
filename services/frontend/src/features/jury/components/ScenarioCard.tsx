@@ -162,7 +162,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-obsidian-700/60 caption-4 text-emerald-500">
           <span className="flex items-center gap-1.5 font-semibold">
             <Sparkle className="w-4 h-4 shrink-0" />
-            Décrochage de conformité ESTC validé avec succès
+            Décrochage de conformité EST-SB validé avec succès
           </span>
           <span className="text-platinum-400 font-mono tabular-nums">
             Exécuté à {scenario.executionTime}

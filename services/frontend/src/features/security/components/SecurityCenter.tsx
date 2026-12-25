@@ -78,7 +78,7 @@ export const SecurityCenter: React.FC = () => {
         {isDemoMode && (
           <div className="p-3 bg-obsidian-950 border border-obsidian-700/80 rounded-xl shrink-0">
             <span className="caption-3 text-gold-400 block mb-2">
-              {t('Simulateur de rôle RBAC (Jury ESTC)', 'RBAC Role Simulator (Jury ESTC)')}
+              {t('Simulateur de rôle RBAC (Jury EST-SB)', 'RBAC Role Simulator (Jury EST-SB)')}
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               <button

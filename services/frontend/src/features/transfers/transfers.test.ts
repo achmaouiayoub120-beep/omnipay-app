@@ -81,6 +81,6 @@ describe('Transfer Store & 5-Step Wizard', () => {
     expect(state.lastReceipt).not.toBeNull();
     expect(state.lastReceipt?.amountMinor).toBe(5000);
     expect(state.lastReceipt?.status).toBe('SUCCESS');
-    expect(state.lastReceipt?.securitySealHash).toContain('ESTC-SEAL-');
+    expect(state.lastReceipt?.securitySealHash).toContain('ESTSB-SEAL-');
   });
 });

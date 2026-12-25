@@ -1,6 +1,6 @@
 # 🏦 OmniPay Zero-Trust — Support de Soutenance Finale (Grand Oral)
 ## Néobanque Résiliente, Sécurisée & Cloud-Native
-### École Supérieure de Technologie de Casablanca (ESTC) — Projet de Fin d'Études / Master DevSecOps
+### École Supérieure de Technologie de Sidi Bennour (EST-SB) — Bachelor CSTC, promo 2026 — Module DevOps / DevSecOps
 
 ---
 
@@ -21,10 +21,11 @@
 | Membre | Rôle Principal | Domaine d'Intervention |
 |:---|:---|:---|
 | **Ayoub Achmaoui (P1)** | Chef Technique & Lead CI/CD DevSecOps | Architecture Globale, Pipeline Jenkins 11 stages, DAST ZAP, Release v1.0.0 |
-| **Amira Adolf (P2)** | Développeuse Backend & Frontend Web | Microservices Spring Boot, Portail Web SPA, Sécurité RBAC JWT, Idempotence |
-| **Aïcha El Mahdaoui (P3)** | Ingénieure Infrastructure & Sécurité Runtime | Cluster K3s, Terraform, HashiCorp Vault, External Secrets, eBPF Falco |
-| **Widad El Gharzaz (P4)** | Ingénieure Plateforme & Supply Chain | Harbor Registry, Cosign, ArgoCD GitOps, Kyverno Admission, Argo Rollouts |
-| **Moad Helkamel (P5)** | Ingénieur SRE & Observabilité | Prometheus, Grafana Dashboards as Code, Loki, Tempo Tracing, Chaos Engineering |
+| **Amira Dolf (P2)** | Développeuse Backend & Frontend Web | Microservices Spring Boot, Portail Web SPA, Sécurité RBAC JWT, Idempotence |
+| **Aicha El Mahdaoui (P3)** | Étudiante Bachelor CSTC Infrastructure & Sécurité Runtime | Cluster K3s, Terraform, HashiCorp Vault, External Secrets, eBPF Falco |
+| **Widad El Gharzaz (P4)** | Étudiante Bachelor CSTC Plateforme & Supply Chain | Harbor Registry, Cosign, ArgoCD GitOps, Kyverno Admission, Argo Rollouts |
+| **Moadh Elkamel (P5)** | Étudiant Bachelor CSTC SRE & Observabilité | Prometheus, Grafana Dashboards as Code, Loki, Tempo Tracing, Chaos Engineering |
+| **Abdelhamid Chagdaly (P6)** | QA, Sécurité applicative & Desktop | Audits Gitleaks/Semgrep/Hadolint, Playwright, revue des PR, notifications Telegram, application Desktop Windows |
 
 ---
 
@@ -52,7 +53,7 @@
 #### Slide 2 : Philosophie Zero-Trust Appliquée à la Banque
 - **Principes Clés :** "Never Trust, Always Verify".
 - **Déclinaison OmniPay :**
-  - Identité forte : JWT chiffré, RBAC granulaire.
+  - Identité forte : JWT signé HS256 (1 h), RBAC granulaire (USER, ADMIN, AUDITOR).
   - Réseau : Micro-segmentation stricte (NetworkPolicies deny-all).
   - Données : Secrets dynamiques éphémères émis par HashiCorp Vault.
   - Artefacts : Images conteneurs signées cryptographiquement (Cosign), SBOM CycloneDX auditable.
@@ -110,7 +111,7 @@
 - **Simulation Réaliste :**
   - 150 utilisateurs virtuels simultanés (VUs).
   - Génération continue de transactions authentifiées.
-  - Mesure des métriques : Latence p95 < 200ms, Taux de succès > 99.5%.
+  - Résultat mesuré (150 VUs, poste local) : 0 % d'erreurs, mais p95 des virements ≈ 1,5 s — objectif p95 < 250 ms non atteint dans ce scénario (contention sur 2 comptes). Smoke 1 VU : p95 82 ms.
   - Lancement en arrière-plan pour alimenter les dashboards SRE.
 
 ---
@@ -124,9 +125,9 @@
   - Micro-segmentation réseau par NetworkPolicies : flux inter-services strictement restreints au strict nécessaire.
 
 #### Slide 10 : Gestion des Secrets Dynamiques (HashiCorp Vault)
-- **Zéro Secret Statique dans Git :**
+- **Objectif zéro secret statique dans Git** (valeurs de démonstration du lab exceptées) :
   - Intégration de HashiCorp Vault (`localhost:30006`).
-  - Synchronisation temps réel via External Secrets Operator (ESO).
+  - Synchronisation via External Secrets Operator (ESO, `refreshInterval` 1 h, resynchronisation par annotation).
   - Émission de credentials de base de données à durée de vie courte (TTL) et rotation automatique.
 
 #### Slide 11 : Sécurité au Runtime avec Falco eBPF
@@ -147,7 +148,7 @@
 ### PARTIE 4 : SUPPLY CHAIN SECURITY & GITOPS AVANCÉ (P4 — 18:00 à 24:00)
 
 #### Slide 13 : Gouvernance GitOps & ApplicationSet ArgoCD
-- **Dépôt `omnipay-gitops` :** Source unique de vérité immuable.
+- **Dépôt `omnipay-gitops` :** Source unique de vérité déclarative (configuration versionnée ; démonstration live partielle).
 - **Architecture ArgoCD :**
   - Synchronisation déclarative continue (Git ➔ Cluster).
   - Détection et auto-remédiation des dérives de configuration (Drift Detection).
@@ -172,8 +173,8 @@
 - **Action Démo :**
   - Lancement du Canary Rollout de `transaction-service:v2` (10% de trafic).
   - Injection d'erreurs HTTP 500 dans la version v2.
-  - Analyse automatique par Prometheus : taux d'erreur > 2%.
-  - Déclenchement du Rollback automatique immédiat à 100% sur v1 sans interruption de service.
+  - Analyse automatique par Prometheus : taux d'erreur 5xx ≥ 0,5 % (seuil du manifeste).
+  - Déclenchement du rollback automatique vers la version stable v1 (résultat attendu du scénario, à démontrer en live).
 - **Lien :** `demos/demo-1-canary-rollback.md`
 
 ---
@@ -204,10 +205,7 @@
 
 #### Slide 20 : Performance Opérationnelle — Dashboard DORA Metrics
 - **Mesure des 4 Métriques DORA :**
-  - **Deployment Frequency :** Multiples déploiements par jour en dev/recette (> 5/jour).
-  - **Lead Time for Changes :** < 15 minutes du commit à la production (9.4 min).
-  - **Change Failure Rate :** < 5% grâce aux Quality Gates et tests automatisés (2.2%).
-  - **Time to Restore Service (MTTR) :** < 30 secondes grâce au Rollback automatique Canary (22.5s).
+  - **Cibles DORA du projet** (valeurs cibles, non mesurées en production) : déploiements fréquents en dev/recette, Lead Time < 15 minutes, Change Failure Rate < 5 %, MTTR visé < 30 secondes via rollback Canary.
 - **Capture HD du Dashboard :**
   ![DORA Metrics Executive Dashboard](../assets/dashboards/dashboard-dora-metrics.png)
 
@@ -238,4 +236,4 @@
 
 ---
 
-*Support conçu par l'équipe OmniPay Zero-Trust — ESTC 2026.*
+*Support conçu par l'équipe OmniPay Zero-Trust — EST-SB 2026.*

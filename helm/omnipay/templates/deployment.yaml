@@ -57,7 +57,7 @@ spec:
       {{- end }}
       containers:
         - name: {{ $name }}
-          image: "{{ $svc.image.repository }}:{{ $svc.image.tag }}"
+          image: "{{ $svc.image.repository }}{{ if dig "digest" "" $svc.image }}@{{ $svc.image.digest }}{{ else }}:{{ $svc.image.tag }}{{ end }}"
           imagePullPolicy: {{ $svc.image.pullPolicy }}
           ports:
             - name: http

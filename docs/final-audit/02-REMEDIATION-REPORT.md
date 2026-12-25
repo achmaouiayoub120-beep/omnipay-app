@@ -1,5 +1,9 @@
 # 02 — Remediation Report
 
+> *Rapport daté — version alors en place ; version actuelle : Spring Boot 4.0.11 / Java 21, soutenance le 31 décembre 2026.*
+
+
+
 **Audit Date:** 2026-12-22  
 **Scope:** Real fixes implemented, tested, and verified during this autonomous recovery session across `omnipay-app` and `omnipay-jenkins`.
 

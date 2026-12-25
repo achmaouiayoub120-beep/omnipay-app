@@ -1,6 +1,6 @@
 # 🎙️ Fiche Mémo Oral & Préparation Jury — P3
 ## Rôle : Infrastructure Cloud, Secrets (Vault) & Sécurité Runtime (Falco eBPF)
-### Projet : OmniPay Zero-Trust (ESTC 2026)
+### Projet : OmniPay Zero-Trust (EST-SB 2026)
 **Créneau oral :** minutes 12:00 à 18:00 (6 minutes chrono)
 **Supports :** Slides 9 à 12 (`docs/soutenance/slides-soutenance-omnipay.md`) · Démo 4 (`demos/demo-4-vault-falco-runtime.md`)
 

@@ -2,7 +2,7 @@
 # Jenkins Configuration as Code (JCasC) — OmniPay Zero-Trust
 # ==============================================================================
 jenkins:
-  systemMessage: "OmniPay Zero-Trust — Plateforme CI/CD Sécurisée (ESTC)"
+  systemMessage: "OmniPay Zero-Trust — Plateforme CI/CD Sécurisée (EST-SB)"
   numExecutors: 2
   mode: NORMAL
   scmCheckoutRetryCount: 3

@@ -1,6 +1,6 @@
 # 🎙️ Fiche Mémo Oral & Préparation Jury — P1 (Ayoub Achmaoui)
 ## Rôle : Chef Technique, Architecture Globale & Lead CI/CD DevSecOps
-### Projet : OmniPay Zero-Trust (ESTC 2026)
+### Projet : OmniPay Zero-Trust (EST-SB 2026)
 **Créneau Oral :** Minutes 00:00 à 06:00 (6 minutes chrono)  
 **Support Associé :** Slides 1 à 4 (`docs/soutenance/slides-soutenance-omnipay.md`) & Démo 3 Live
 
@@ -57,10 +57,10 @@
 
 ---
 
-### [05:00 - 06:00] Transition vers P2 (Amira Adolf)
+### [05:00 - 06:00] Transition vers P2 (Amira Dolf)
 > *"Grâce à cette chaîne hermétique, nous avons la garantie mathématique qu'aucun artefact vulnérable ou non signé ne peut être exécuté dans notre cluster.*  
 >  
-> *Mais que déploie concrètement cette chaîne ? Je cède immédiatement la parole à **Amira Adolf**, notre responsable Backend et Frontend, qui va vous présenter le cœur fonctionnel d'OmniPay et vous faire vivre le parcours d'un client bancaire en direct sur notre portail web."*
+> *Mais que déploie concrètement cette chaîne ? Je cède immédiatement la parole à **Amira Dolf**, notre responsable Backend et Frontend, qui va vous présenter le cœur fonctionnel d'OmniPay et vous faire vivre le parcours d'un client bancaire en direct sur notre portail web."*
 
 ---
 

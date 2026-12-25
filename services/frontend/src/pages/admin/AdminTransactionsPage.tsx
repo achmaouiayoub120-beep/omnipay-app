@@ -159,7 +159,7 @@ export function AdminTransactionsPage({
       `Montant   : ${formatMinorToCurrency(tx.amountMinor)}`,
       `Statut    : ${tx.status}`,
       `Motif     : ${tx.reason}`,
-      `Scellement: ${tx.securitySealHash || 'ESTC-ZEROTRUST-VERIFIED'}`,
+      `Scellement: ${tx.securitySealHash || 'ESTSB-ZEROTRUST-VERIFIED'}`,
     ].join('\n');
     const blob = new Blob([receipt], { type: 'text/plain;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

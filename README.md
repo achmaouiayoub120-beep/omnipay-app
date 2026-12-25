@@ -9,12 +9,12 @@
 [![Windows 11 x64](https://img.shields.io/badge/Desktop-Windows%2011%20x64%20(.exe)-0078D6?style=for-the-badge&logo=windows11)](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe)
 [![Zero-Trust](https://img.shields.io/badge/Architecture-Zero--Trust%20Hardened-blue.svg?style=for-the-badge&logo=shield)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![CI Pipeline](https://img.shields.io/badge/CI%2FCD-Jenkins%20JCasC%20(11%20Stages)-orange.svg?style=for-the-badge&logo=jenkins)](https://github.com/achmaouiayoub120-beep/omnipay-app)
-[![Tests 158](https://img.shields.io/badge/Tests-158%20Passed%20%2873%20JUnit%20%2B%2085%20Vitest%29-brightgreen.svg?style=for-the-badge&logo=vitest)](https://github.com/achmaouiayoub120-beep/omnipay-app)
+[![Tests 158](https://img.shields.io/badge/Tests-158%20%2873%20JUnit%20%2B%2085%20Vitest%29-brightgreen.svg?style=for-the-badge&logo=vitest)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![EST-SB 2026](https://img.shields.io/badge/EST--SB-Bachelor%20Promo%202026-purple.svg?style=for-the-badge)](#)
 
 **Dépôt Applicatif & Pipeline CI/CD DevSecOps (`omnipay-app`)**
 
-*Projet de Fin d'Études (Bachelor) — EST-SB Promo 2026 — Équipe de 6 Étudiants en Bachelor*
+*Projet du module DevOps / DevSecOps — Bachelor CSTC, EST-SB, promo 2026 — Équipe de 6 étudiants*
 
 </div>
 
@@ -68,7 +68,7 @@ flowchart TD
         Client --> Nginx
     end
 
-    subgraph Microservices [" Backend Spring Boot 4.0 (Java 21 LTS) "]
+    subgraph Microservices [" Backend Spring Boot 4.0.11 (Java 21 LTS) "]
         Auth["🔐 auth-service (:8091 / :8081)\nJWT HS256 • Sessions • RBAC"]
         Tx["💳 transaction-service (:8082)\nVirements • Idempotence • Soldes"]
         Notif["✉️ notification-service (:8083)\nÉvénements asynchrones • Alertes"]
@@ -94,15 +94,15 @@ flowchart TD
 1. **Portail Web Bancaire (`services/frontend`)** :
    - Développé en **React 18 / TypeScript / Vite / Tailwind CSS**.
    - Composants d'ergonomie bancaire : Thème Obsidian & Champagne, Dark/Light mode réactif, Toasts d'alerte immédiats lors des pannes réseau ou des rejets de transaction.
-   - Validation qualité : **158 tests au total (73 JUnit + 85 Vitest) réussis à 100%** (20 suites).
+   - Validation qualité front-end : **85 tests Vitest (20 suites)** ; total projet avec le back-end : **158 tests (73 JUnit + 85 Vitest)**.
 2. **Microservice Authentification (`services/auth`)** :
    - Émission et validation de jetons JWT signés en HS256 (expiration 1 heure, rôles USER/ADMIN/AUDITOR), avec un secret partagé fourni via l'environnement/Vault ; les JWT asymétriques sont une perspective d'évolution.
    - Gestion des rôles RBAC (`ROLE_USER`, `ROLE_ADMIN`, `ROLE_AUDITOR`).
-   - Mots de passe chiffrés via **BCrypt** (coût 10).
+   - Mots de passe hachés via **BCrypt** (coût 10).
 3. **Microservice Transactions (`services/transaction`)** :
-   - Exécution des transferts de fonds avec contrôle d'intégrité et verrouillage optimiste.
+   - Exécution des transferts de fonds avec contrôle d'intégrité et verrouillage pessimiste (`SELECT ... FOR UPDATE`, ordre déterministe des comptes).
    - Mécanisme d'idempotence strict (table `idempotency_keys`) pour éviter tout double débit accidentel.
-   - Journalisation immuable des écritures comptables.
+   - Journalisation des écritures comptables (piste d'audit).
 4. **Microservice Notifications (`services/notification`)** :
    - Traitement asynchrone des accusés d'opérations et alertes de sécurité par e-mail simulé.
 
@@ -115,7 +115,7 @@ Le projet a été mené par une équipe de 6 étudiants en Bachelor de l'EST-SB,
 | Rôle | Responsable | Pôle Technique | Missions & Livrables Clés |
 | :---: | :--- | :--- | :--- |
 | **P1** | **Ayoub Achmaoui** | Lead, CI/CD & Release | • Architecture CI/CD & Jenkins Configuration as Code (`JCasC`)<br>• Shift-Left Security (Gitleaks, Threat Model STRIDE)<br>• Pilotage de la release officielle `v1.0.0` et gouvernance Git |
-| **P2** | **Amira Dolf** | Software & Frontend Lead | • Développement des microservices Java 21 / Spring Boot 4.0<br>• Portail Web Bancaire React 18 / TypeScript & Nginx<br>• Couverture de tests unitaires (158 tests : 73 JUnit + 85 Vitest) et gestion des pannes UI |
+| **P2** | **Amira Dolf** | Software & Frontend Lead | • Développement des microservices Java 21 / Spring Boot 4.0.11<br>• Portail Web Bancaire React 18 / TypeScript & Nginx<br>• Couverture de tests unitaires (158 tests : 73 JUnit + 85 Vitest) et gestion des pannes UI |
 | **P3** | **Aicha El Mahdaoui** | Platform & Infrastructure | • Provisionnement K3s via Terraform & Ansible<br>• Persistance PostgreSQL & migrations Flyway<br>• Gestion centralisée des secrets HashiCorp Vault & NetworkPolicies |
 | **P4** | **Widad El Gharzaz** | GitOps & Supply Chain | • Dépôt GitOps déclaratif [`omnipay-gitops`](https://github.com/achmaouiayoub120-beep/omnipay-gitops)<br>• Registre privé durci Harbor, signature Cosign & admission Kyverno<br>• Déploiement progressif Canary avec Argo Rollouts & auto-rollback |
 | **P5** | **Moadh Elkamel** | Observabilité & SRE | • Monitoring Prometheus, métriques SLO/SLI & Alertmanager<br>• Tableaux de bord Grafana & traçabilité Tempo/Loki<br>• Détection d'intrusion au runtime Falco eBPF & métriques DORA |
@@ -137,7 +137,7 @@ S1 : Socle & CI/CD       S2 : DevSecOps & Build   S3 : GitOps & SRE        S4 : 
 - [x] **Sprint 1 (Fondations)** : Mise en place des dépôts, configuration de Jenkins as Code, détection anti-fuite de clés Gitleaks, conteneurisation initiale des microservices.
 - [x] **Sprint 2 (Pipeline DevSecOps)** : Implémentation du pipeline à 11 stages avec contrôles de qualité SonarQube, analyse de vulnérabilités Trivy, signature Cosign et persistance PostgreSQL versionnée par Flyway.
 - [x] **Sprint 3 (GitOps & Résilience)** : Orchestration ArgoCD sur K3s avec Kustomize (dev, recette, prod), gestion des secrets sous Vault, politique d'admission Kyverno et Canary Rollouts avec rollback automatique.
-- [x] **Sprint 4 (Expérience Utilisateur & Clôture)** : Finalisation du portail web React 18, 158 tests (73 JUnit + 85 Vitest)fonctionnelle. Total : 158 tests (73 JUnit + 85 Vitest). passés à 100%, tests de charge k6 sous jeton JWT, fusions des PRs (#30, #28) et publication des **Releases officielles `v1.0.0`**.
+- [x] **Sprint 4 (Expérience Utilisateur & Clôture)** : Finalisation du portail web React 18, 158 tests au total (73 JUnit + 85 Vitest), tests de charge k6 sous jeton JWT (smoke 1 VU : p95 virements 82 ms ; sous forte charge 150 VU : 0 % d'erreurs mais p95 ≈ 1,5 s, objectif 250 ms non atteint dans ce scénario), fusions des PRs (#30, #28) et publication de la **Release officielle `v1.0.0`**.
 
 ---
 
@@ -174,7 +174,7 @@ omnipay-app/
 │   └── scripts/                  # Scripts de vérification CI, Hadolint & Trivy
 ├── docs/
 │   ├── architecture/             # Diagrammes C4 et spécifications techniques
-│   ├── adr/                      # Architecture Decision Records (ADR-001 à 010)
+│   ├── adr/                      # Architecture Decision Records (répartis entre omnipay-app et omnipay-gitops)
 │   ├── security/                 # Threat Model STRIDE & politique Gitleaks
 │   └── runbooks/                 # Procédures opérationnelles de dépannage
 ├── helm/
@@ -237,7 +237,7 @@ Téléchargez l'installateur natif 64-bit depuis la **Release v1.0.0** :
 L'installateur configure automatiquement le raccourci Bureau, le Menu Démarrer et la fenêtre Desktop dédiée (connectée à la stack Docker si active, ou en mode autonome intégré sans Docker).
 
 ### Option 4 : Activation 1-Clic des Notifications Telegram (Mode Bancaire & CI/CD)
-Double-cliquez sur [`Configurer-Telegram.bat`](Configurer-Telegram.bat) (ou lancez `.\scripts\setup-telegram.ps1`) pour configurer votre bot `@BotFather` dans le fichier local `.env` (ignoré par Git) sans exposer aucun secret. Les alertes de virement et de pipeline sont également testables depuis la console **Mode Jury** du portail web.
+Double-cliquez sur [`Configurer-Telegram.bat`](Configurer-Telegram.bat) (ou lancez `.\scripts\setup-telegram.ps1`) pour renseigner le token du bot Telegram du projet (créé via @BotFather) dans le fichier local `.env` (ignoré par Git) sans exposer aucun secret. Les alertes de virement et de pipeline sont également testables depuis la console **Mode Jury** du portail web.
 
 ### Matrice des Ports & Endpoints
 | Service | Port Externe | URL d'accès direct |
@@ -256,17 +256,20 @@ Double-cliquez sur [`Configurer-Telegram.bat`](Configurer-Telegram.bat) (ou lanc
 Le fichier [`ci/Jenkinsfile`](ci/Jenkinsfile) orchestre un pipeline de livraison sécurisé rigoureux :
 
 ```text
- 1. SCM Checkout ──────────► Clone sécurisé du dépôt et vérification du commit SHA
- 2. Secret Detection ──────► Audit Gitleaks anti-fuite de clés (échec bloquant)
- 3. Dockerfile Linting ────► Validation Hadolint (respect des standards non-root)
- 4. Build & Unit Tests ────► Compilation Maven (JDK 21 / 73 tests) & 85 tests Vitest (React 18)
- 5. SonarQube SAST ────────► Analyse de qualité et validation de la Quality Gate
- 6. Multi-Stage Build ─────► Génération des images OCI durcies et allégées
- 7. Trivy Security Scan ───► Détection des vulnérabilités critiques dans les conteneurs
- 8. SBOM Generation ───────► Production de l'inventaire des composants via Syft
- 9. Harbor Push ───────────► Dépôt des images dans le registre privé sécurisé
-10. Cosign Signature ──────► Signature cryptographique des images avec clé privée
-11. GitOps Trigger ────────► Notification et mise à jour de la révision dans omnipay-gitops
+ 1. Checkout SCM ──────────► Récupération du code et vérification du commit
+ 2. Secret Scan ───────────► Gitleaks (échec bloquant si fuite détectée)
+ 3. Dockerfile Lint ───────► Hadolint (standards non-root)
+ 4. Maven Build & Tests ───► Compilation JDK 21, 73 tests JUnit (Vitest : 85 tests, côté front-end)
+ 5. SAST SonarQube ────────► Analyse de qualité + Quality Gate (étape 5b)
+ 6. SCA Dependency-Check ──► Vulnérabilités connues des dépendances
+ 7. Docker Build & Trivy ──► Images OCI + scan de vulnérabilités
+ 8. Supply Chain ──────────► SBOM Syft, signature Cosign, publication Harbor
+ 9. Déploiement Dev ───────► omnipay-dev + smoke tests (si CLUSTER_DEPLOY=true)
+10. Recette & DAST ────────► Promotion recette + OWASP ZAP (si CLUSTER_DEPLOY=true)
+11. Gate Production ───────► Promotion omnipay-prod, canary Argo Rollouts (si CLUSTER_DEPLOY=true)
+```
+
+> **État honnête avant soutenance (25 décembre 2026, soutenance le 31 décembre)** : le build Jenkins #23 vert a été exécuté avec `CLUSTER_DEPLOY=false` — SonarQube/Quality Gate et les étapes 9 à 11 ont été sautés. La pipeline complète avec cluster reste à démontrer en live ; la configuration est versionnée dans Git. Tags d'images de démonstration (`0.1.0` dans Helm, `latest`/`1.0.0` côté GitOps), aucun digest publié vérifié à ce jour : le digest pinning est une perspective assumée.
 ```
 
 ---
@@ -279,7 +282,7 @@ cd services/frontend
 npm install
 npm test
 ```
-**Résultat garanti :** 20 suites de tests exécutées, **85/85 tests passés avec succès**, 0 erreur TypeScript.
+**Résultat vérifié le 25 décembre 2026 :** 20 suites de tests exécutées, **85/85 tests passés avec succès**, typecheck et build Vite OK. Note : `npm ci` strict échoue sur un conflit de peer-dependency Storybook ; utiliser `npm ci --legacy-peer-deps`.
 
 ### Audit des Secrets en Local
 ```bash
@@ -296,8 +299,7 @@ powershell -ExecutionPolicy Bypass -File ci/scripts/audit-secrets.ps1 .
 
 - 📦 **Release GitHub Officielle** : [Release v1.0.0 (omnipay-app)](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/tag/v1.0.0)
 - 🚀 **Dépôt GitOps Associé** : [achmaouiayoub120-beep/omnipay-gitops](https://github.com/achmaouiayoub120-beep/omnipay-gitops)
-- 📜 **Attestation de Clôture de Projet** : [Consulter l'attestation 100%](file:///C:/Users/ayoub/.gemini/antigravity/brain/b0596680-dfad-4378-92c9-fddfa5ea63bd/attestation-cloture-projet-100-pourcent.md)
 - 📋 **Guide de Contribution** : [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ---
-*OmniPay Zero-Trust — Projet de Fin d'Études (Bachelor) EST-SB Promo 2026 — Licence Académique*
+*OmniPay Zero-Trust — Projet du module DevOps / DevSecOps, Bachelor CSTC, EST-SB, promo 2026 — Licence Académique*
