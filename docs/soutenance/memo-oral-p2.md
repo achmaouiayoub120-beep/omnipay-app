@@ -1,5 +1,5 @@
 # Fiche mémo oral — P2 (Amira Adolf)
-## Rôle : développement backend Spring Boot et lead frontend web — OmniPay Zero-Trust (ESTC 2026)
+## Rôle : développement backend Spring Boot et lead frontend web — OmniPay Zero-Trust (EST-SB 2026)
 
 **Créneau : 06:00 → 12:00 (6 minutes).** Passage de relais reçu d'Ayoub (P1, fin à 06:00), relais donné à Aïcha (P3, à 12:00).
 Supports : slides 5 à 8 (`docs/soutenance/slides-soutenance-omnipay.md`), guide de démo `demos/demo-frontend-user-journey.md`.
@@ -43,7 +43,7 @@ Si tu prends du retard : coupe le scénario 1 (déjà montré par Ayoub si besoi
 
 > « Merci Ayoub. Je suis Amira Adolf, j'ai écrit le backend Spring Boot et le portail web d'OmniPay.
 >
-> Notre cœur bancaire est découpé en **trois microservices Spring Boot 3, Java 21**, chacun déployable seul.
+> Notre cœur bancaire est découpé en **trois microservices Spring Boot 4.0.11, Java 21**, chacun déployable seul.
 > **auth-service**, port 8081 : vérifie les identifiants en base avec BCrypt et émet un jeton **JWT signé, avec les rôles**.
 > **transaction-service**, port 8082 : les comptes, les virements et l'historique, dans PostgreSQL dont le schéma est versionné par Flyway.
 > **notification-service**, port 8083 : l'envoi de notifications, simulé par journalisation.
@@ -84,7 +84,7 @@ Gestes : toujours annoncer ce que tu cliques avant de cliquer ; laisser 2 second
 
 ## 5. Transition exacte vers Aïcha (11:50)
 
-> « Tout ce trafic circule dans un cluster qu'il faut protéger : je cède la parole à **Aïcha El Mahdaoui**, ingénieure Infrastructure et Sécurité Runtime, qui va vous montrer comment K3s, Vault et Falco isolent et surveillent ces flux. »
+> « Tout ce trafic circule dans un cluster qu'il faut protéger : je cède la parole à **Aicha El Mahdaoui**, étudiante Bachelor CSTC Infrastructure et Sécurité Runtime, qui va vous montrer comment K3s, Vault et Falco isolent et surveillent ces flux. »
 
 Rester sur l'écran du portail jusqu'à ce qu'Aïcha prenne la main. Ne pas arrêter k6.
 

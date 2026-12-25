@@ -7,8 +7,8 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 
 ## [1.0.0] — 2026-11-23 (Semaine 4 — Final Release & Clôture Soutenance)
 
-### 🎉 Version Majeure de Soutenance Finale (Grand Oral ESTC)
-Cette version consolide 4 semaines de développement et d'ingénierie DevSecOps continue par l'équipe d'Ayoub Achmaoui (P1), Amira Adolf (P2), Aïcha El Mahdaoui (P3), Widad El Gharzaz (P4) et Moad Helkamel (P5).
+### 🎉 Version Majeure de Soutenance Finale (Grand Oral EST-SB)
+Cette version consolide 4 semaines de développement et d'ingénierie DevSecOps continue par l'équipe d'Ayoub Achmaoui (P1), Amira Adolf (P2), Aïcha El Mahdaoui (P3), Widad El Gharzaz (P4) et Moadh Elkamel (P5).
 
 ### Ajouté (Added)
 - **Reproductibilité & Bootstrap 1-Clic (P1 & P3) :**

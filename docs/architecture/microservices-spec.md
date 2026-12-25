@@ -376,7 +376,7 @@ openapi: 3.0.3
 info:
   title: OmniPay Zero-Trust API
   version: 1.0.0
-  description: Néobanque simulée (ESTC). Auth, virements idempotents, notifications simulées. Aucun argent réel.
+  description: Néobanque simulée (EST-SB). Auth, virements idempotents, notifications simulées. Aucun argent réel.
 servers:
   - url: http://localhost:8081
     description: auth-service (direct)

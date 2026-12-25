@@ -1,5 +1,5 @@
 # 🚀 Guide Détaillé & Planning Opérationnel — Semaine 2 (S2)
-## Projet : OmniPay Zero-Trust (ESTC)
+## Projet : OmniPay Zero-Trust (EST-SB)
 ### Thème S2 : Pipeline Sécurisé DevSecOps, Supply Chain Zero-Trust, GitOps & Observabilité SLO
 
 ---
@@ -164,7 +164,7 @@ En Semaine 1, Widad a intégré la structure GitOps, Harbor, Kyverno et Argo Rol
 
 ---
 
-### 📊 P5 — Moad Helkamel (Observabilité, Métriques, SLI/SLO & Alerting)
+### 📊 P5 — Moadh Elkamel (Observabilité, Métriques, SLI/SLO & Alerting)
 
 #### Contexte & Enjeux
 En Semaine 1, Moad a rédigé le framework SLI/SLO et préparé les manifestes Helm de monitoring. En Semaine 2, la stack doit être déployée sur le cluster, scraper les microservices réels, afficher les dashboards de SLO sur Grafana, et déclencher des alertes automatiques vers les canaux de communication de l'équipe.

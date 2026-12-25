@@ -79,7 +79,7 @@ else
 fi
 
 echo -e "\n${CYAN}${BOLD}[4/4] Création du Tag Sémantique Git ${VERSION}...${NC}"
-RELEASE_MSG="Release officielle v1.0.0 — Néobanque OmniPay Zero-Trust (ESTC 2026)
+RELEASE_MSG="Release officielle v1.0.0 — Néobanque OmniPay Zero-Trust (EST-SB 2026)
 
 Livrables consolidés :
 - CI/CD DevSecOps 11 stages (Gitleaks, SonarQube, Trivy, Syft SBOM, Cosign, OWASP ZAP)

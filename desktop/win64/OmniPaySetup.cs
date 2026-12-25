@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("OmniPay Zero-Trust Setup (Windows 11 x64)")]
 [assembly: AssemblyDescription("Installateur Officiel de la Plateforme OmniPay Zero-Trust v1.0.0")]
-[assembly: AssemblyCompany("OmniPay Zero-Trust — ESTC Promo 2026")]
+[assembly: AssemblyCompany("OmniPay Zero-Trust — EST-SB Promo 2026")]
 [assembly: AssemblyProduct("OmniPay Zero-Trust Installer")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
@@ -174,7 +174,7 @@ namespace OmniPaySetup
                 if (key == null) return;
                 key.SetValue("DisplayName", "OmniPay Zero-Trust (Windows 11 x64)");
                 key.SetValue("DisplayVersion", "1.0.0");
-                key.SetValue("Publisher", "OmniPay Zero-Trust — ESTC Promo 2026");
+                key.SetValue("Publisher", "OmniPay Zero-Trust — EST-SB Promo 2026");
                 key.SetValue("DisplayIcon", icoPath);
                 key.SetValue("InstallLocation", installDir);
                 key.SetValue("UninstallString", string.Format("\"{0}\" --uninstall", exePath));

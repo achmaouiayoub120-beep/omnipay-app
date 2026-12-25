@@ -1,6 +1,6 @@
 # 🎙️ Fiche Mémo Oral & Préparation Jury — P1 (Ayoub Achmaoui)
 ## Rôle : Chef Technique, Architecture Globale & Lead CI/CD DevSecOps
-### Projet : OmniPay Zero-Trust (ESTC 2026)
+### Projet : OmniPay Zero-Trust (EST-SB 2026)
 **Créneau Oral :** Minutes 00:00 à 06:00 (6 minutes chrono)  
 **Support Associé :** Slides 1 à 4 (`docs/soutenance/slides-soutenance-omnipay.md`) & Démo 3 Live
 

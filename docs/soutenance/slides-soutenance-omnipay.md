@@ -1,6 +1,6 @@
 # 🏦 OmniPay Zero-Trust — Support de Soutenance Finale (Grand Oral)
 ## Néobanque Résiliente, Sécurisée & Cloud-Native
-### École Supérieure de Technologie de Casablanca (ESTC) — Projet de Fin d'Études / Master DevSecOps
+### École Supérieure de Technologie de Casablanca (EST-SB) — Projet de Fin d'Études / Master DevSecOps
 
 ---
 
@@ -22,9 +22,9 @@
 |:---|:---|:---|
 | **Ayoub Achmaoui (P1)** | Chef Technique & Lead CI/CD DevSecOps | Architecture Globale, Pipeline Jenkins 11 stages, DAST ZAP, Release v1.0.0 |
 | **Amira Adolf (P2)** | Développeuse Backend & Frontend Web | Microservices Spring Boot, Portail Web SPA, Sécurité RBAC JWT, Idempotence |
-| **Aïcha El Mahdaoui (P3)** | Ingénieure Infrastructure & Sécurité Runtime | Cluster K3s, Terraform, HashiCorp Vault, External Secrets, eBPF Falco |
-| **Widad El Gharzaz (P4)** | Ingénieure Plateforme & Supply Chain | Harbor Registry, Cosign, ArgoCD GitOps, Kyverno Admission, Argo Rollouts |
-| **Moad Helkamel (P5)** | Ingénieur SRE & Observabilité | Prometheus, Grafana Dashboards as Code, Loki, Tempo Tracing, Chaos Engineering |
+| **Aicha El Mahdaoui (P3)** | Étudiante Bachelor CSTC Infrastructure & Sécurité Runtime | Cluster K3s, Terraform, HashiCorp Vault, External Secrets, eBPF Falco |
+| **Widad El Gharzaz (P4)** | Étudiante Bachelor CSTC Plateforme & Supply Chain | Harbor Registry, Cosign, ArgoCD GitOps, Kyverno Admission, Argo Rollouts |
+| **Moadh Elkamel (P5)** | Étudiant Bachelor CSTC SRE & Observabilité | Prometheus, Grafana Dashboards as Code, Loki, Tempo Tracing, Chaos Engineering |
 
 ---
 
@@ -238,4 +238,4 @@
 
 ---
 
-*Support conçu par l'équipe OmniPay Zero-Trust — ESTC 2026.*
+*Support conçu par l'équipe OmniPay Zero-Trust — EST-SB 2026.*

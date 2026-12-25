@@ -1,6 +1,6 @@
 # Rapport de Fin de Semaine 1 — Rôle P1 : Technical Lead & CI
 
-**Module :** DevOps / DevSecOps — ESTC  
+**Module :** DevOps / DevSecOps — EST-SB  
 **Projet :** OmniPay Zero-Trust  
 **Auteur :** P1 — Chef technique, planification et CI  
 **Date :** 14 Novembre 2026  

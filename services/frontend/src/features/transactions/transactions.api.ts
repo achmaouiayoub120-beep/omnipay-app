@@ -20,14 +20,14 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     amountMinor: 15000, // 150.00 $
     direction: 'DEBIT',
     status: 'SUCCESS',
-    reason: 'Remboursement dîner équipe ESTC',
+    reason: 'Remboursement dîner équipe EST-SB',
     createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(), // 45 min ago
     counterpartyName: 'Bob Martin',
     counterpartyIban: INTERNAL_ACCOUNTS['ACC-BOB-002'].iban,
     category: 'dining',
     idempotencyKey: '0a894082-9653-41bb-a5a6-989658284581',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-E8F940B1',
+    securitySealHash: 'ESTSB-SEAL-E8F940B1',
   },
   {
     id: 'TX-6102-4412',
@@ -38,12 +38,12 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     status: 'SUCCESS',
     reason: 'Salaire Mensuel & Prime Performance',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(), // Yesterday
-    counterpartyName: 'ESTC Engineering Corp',
+    counterpartyName: 'EST-SB Engineering Corp',
     counterpartyIban: 'FR7630006000011234567890189',
     category: 'salary',
     idempotencyKey: '7c823019-3381-4209-91aa-902481048201',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-89B4C201',
+    securitySealHash: 'ESTSB-SEAL-89B4C201',
   },
   {
     id: 'TX-5510-9281',
@@ -59,7 +59,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     category: 'services',
     idempotencyKey: 'b4920481-9482-4aa8-9271-884029104821',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-A0932F84',
+    securitySealHash: 'ESTSB-SEAL-A0932F84',
   },
   {
     id: 'TX-4401-2098',
@@ -75,7 +75,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     category: 'shopping',
     idempotencyKey: 'ff891024-3401-44bb-8710-aa9481029482',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-F9812A40',
+    securitySealHash: 'ESTSB-SEAL-F9812A40',
   },
   {
     id: 'TX-3309-1823',
@@ -91,7 +91,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     category: 'investment',
     idempotencyKey: '88204910-4491-49fa-9912-ab7482019482',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-C9182048',
+    securitySealHash: 'ESTSB-SEAL-C9182048',
   },
   {
     id: 'TX-2210-9482',
@@ -107,7 +107,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     category: 'groceries',
     idempotencyKey: '44810294-8192-411a-8820-cc7482019482',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-D7192840',
+    securitySealHash: 'ESTSB-SEAL-D7192840',
   },
 ];
 
@@ -166,7 +166,7 @@ export async function fetchTransactionsApi(): Promise<Transaction[]> {
             category: inferCategory(reason, counterpartyName),
             idempotencyKey: uuid(),
             feeMinor: 0,
-            securitySealHash: `ESTC-SEAL-${item.id.slice(0, 8).toUpperCase()}`,
+            securitySealHash: `ESTSB-SEAL-${item.id.slice(0, 8).toUpperCase()}`,
           };
         });
       }

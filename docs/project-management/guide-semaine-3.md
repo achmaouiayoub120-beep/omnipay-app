@@ -1,5 +1,5 @@
 # 🚀 Guide Détaillé & Planning Opérationnel — Semaine 3 (S3)
-## Projet : OmniPay Zero-Trust (ESTC)
+## Projet : OmniPay Zero-Trust (EST-SB)
 ### Thème S3 : Sécurité Runtime, Secrets Dynamiques (Vault), Déploiement Canary, Front-end Bancaire & Tracing SRE
 
 ---
@@ -24,7 +24,7 @@
 | **P2** | **Amira Adolf** | `omnipay-app` | Portail Web Front-end Bancaire (UI/SPA), Spring Security JWT RBAC, transactions idempotentes, Helm frontend | `feature/frontend-security-rbac-s3` |
 | **P3** | **Aïcha El Mahdaoui** | `omnipay-app` & `omnipay-gitops` | Déploiement HashiCorp Vault / External Secrets, intégration secrets DB, sécurité runtime Falco, ADR-011 | `feature/vault-runtime-falco-s3` |
 | **P4** | **Widad El Gharzaz** | `omnipay-gitops` | Orchestration Argo Rollouts Canary en Prod, script Démo 1 (Rollback auto), politiques Kyverno mutation/runtime | `feature/canary-rollouts-runtime-s3` |
-| **P5** | **Moad Helkamel** | `omnipay-gitops` | Tracing distribué Tempo/OpenTelemetry, notifications Discord/Telegram Alertmanager, Chaos Engineering, Démo 5 | `feature/tracing-chaos-sre-s3` |
+| **P5** | **Moadh Elkamel** | `omnipay-gitops` | Tracing distribué Tempo/OpenTelemetry, notifications Discord/Telegram Alertmanager, Chaos Engineering, Démo 5 | `feature/tracing-chaos-sre-s3` |
 
 ---
 
@@ -138,7 +138,7 @@ Finaliser la stratégie de déploiement progressif Canary en production avec Arg
 
 ---
 
-### 📊 P5 — Moad Helkamel (Ingénieur SRE, Fiabilité, Tracing Distribué & Chaos)
+### 📊 P5 — Moadh Elkamel (Ingénieur SRE, Fiabilité, Tracing Distribué & Chaos)
 
 #### Mission
 Mettre en place le tracing distribué (Tempo / OpenTelemetry), connecter les webhooks Alertmanager aux canaux de notification réels (Discord / Telegram), et préparer les scénarios de Chaos Engineering pour le GameDay (Démo 5).

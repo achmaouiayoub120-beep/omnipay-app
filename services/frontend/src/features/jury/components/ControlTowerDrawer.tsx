@@ -79,7 +79,7 @@ export const ControlTowerDrawer: React.FC = () => {
         body: JSON.stringify({
           recipient: username || 'jury-estc',
           category: 'TEST ALERTE JURY',
-          message: 'Test alerte temps réel OmniPay Zero-Trust ($ USD · ESTC 2026)',
+          message: 'Test alerte temps réel OmniPay Zero-Trust ($ USD · EST-SB 2026)',
         }),
       });
       if (!res.ok) {
@@ -178,7 +178,7 @@ export const ControlTowerDrawer: React.FC = () => {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="title-3 text-platinum-50 font-semibold truncate">
-                    {t('Tour de Contrôle DevSecOps · Mode Jury ESTC', 'DevSecOps Control Tower · ESTC Jury Mode')}
+                    {t('Tour de Contrôle DevSecOps · Mode Jury EST-SB', 'DevSecOps Control Tower · EST-SB Jury Mode')}
                   </h3>
                   <span className="px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-gold-400/15 text-gold-400 border border-gold-400/30">
                     ROLE_ADMIN
@@ -332,7 +332,7 @@ export const ControlTowerDrawer: React.FC = () => {
           {/* Drawer Footer */}
           <div className="p-5 border-t border-obsidian-700/70 bg-obsidian-900 flex flex-col sm:flex-row items-center justify-between gap-3 caption-5 text-platinum-400">
             <span>
-              {t('OmniPay Zero-Trust ESTC · Architecture Cloud Native Sécurisée certifiée.', 'OmniPay Zero-Trust ESTC · Certified Secure Cloud Native Architecture.')}
+              {t('OmniPay Zero-Trust EST-SB · Architecture Cloud Native Sécurisée certifiée.', 'OmniPay Zero-Trust EST-SB · Certified Secure Cloud Native Architecture.')}
             </span>
             <Button
               type="button"

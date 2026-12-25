@@ -12,8 +12,8 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("OmniPay Zero-Trust Desktop")]
-[assembly: AssemblyDescription("Plateforme Bancaire Cloud-Native & DevSecOps (ESTC 2026)")]
-[assembly: AssemblyCompany("OmniPay Zero-Trust — ESTC Promo 2026")]
+[assembly: AssemblyDescription("Plateforme Bancaire Cloud-Native & DevSecOps (EST-SB 2026)")]
+[assembly: AssemblyCompany("OmniPay Zero-Trust — EST-SB Promo 2026")]
 [assembly: AssemblyProduct("OmniPay Zero-Trust")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
@@ -142,7 +142,7 @@ namespace OmniPayDesktop
             header.Controls.Add(lblTitle);
 
             Label lblSub = new Label();
-            lblSub.Text = "Application Desktop Windows 11 x64  •  Release v1.0.0 (ESTC 2026)";
+            lblSub.Text = "Application Desktop Windows 11 x64  •  Release v1.0.0 (EST-SB 2026)";
             lblSub.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
             lblSub.ForeColor = TextMuted;
             lblSub.Location = new Point(24, 44);

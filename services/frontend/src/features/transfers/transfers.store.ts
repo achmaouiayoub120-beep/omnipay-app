@@ -269,7 +269,7 @@ export const useTransferStore = create<TransferState>((set, get) => ({
           reason: draft.reason || 'Virement ponctuel SEPA',
           executedAt: new Date().toISOString(),
           idempotencyKey,
-          securitySealHash: `ESTC-SEAL-${uuid().slice(0, 12).toUpperCase()}`,
+          securitySealHash: `ESTSB-SEAL-${uuid().slice(0, 12).toUpperCase()}`,
           clearingNetwork: draft.instant
             ? 'SEPA INSTANT SETTLEMENT (TIPS / RT1)'
             : 'SEPA STANDARD CLEARING (STEP2)',

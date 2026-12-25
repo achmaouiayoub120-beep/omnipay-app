@@ -58,7 +58,7 @@ export const CsvExportButton: React.FC<CsvExportButtonProps> = ({
         escapeCsv(formattedAmount),
         escapeCsv('0.00'),
         escapeCsv(tx.status),
-        escapeCsv(tx.securitySealHash || 'ESTC-VERIFIED'),
+        escapeCsv(tx.securitySealHash || 'ESTSB-VERIFIED'),
       ].join(';');
     });
 

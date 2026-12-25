@@ -39,7 +39,7 @@ const INITIAL_SESSIONS: ActiveSession[] = [
     deviceName: 'MacBook Pro M3 (Poste DevSecOps)',
     browser: 'Safari 18.0 / macOS Sonoma',
     os: 'macOS 14.6',
-    ipAddress: '195.154.122.8 (VPN Wireguard ESTC)',
+    ipAddress: '195.154.122.8 (VPN Wireguard EST-SB)',
     location: 'La Défense, France',
     lastActiveAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
     isCurrent: false,

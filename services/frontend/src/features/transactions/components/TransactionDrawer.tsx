@@ -214,7 +214,7 @@ export const TransactionDrawer: React.FC<TransactionDrawerProps> = ({
                   {t('Sceau Zero-Trust', 'Zero-Trust Seal')}
                 </span>
                 <span className="font-mono text-emerald-500 truncate max-w-[180px]">
-                  {transaction.securitySealHash || 'ESTC-VERIFIED-HASH'}
+                  {transaction.securitySealHash || 'ESTSB-VERIFIED-HASH'}
                 </span>
               </div>
             </div>
