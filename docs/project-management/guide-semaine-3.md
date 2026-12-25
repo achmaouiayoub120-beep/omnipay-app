@@ -21,7 +21,7 @@
 | Rôle | Membre | Dépôt | Livrables Majeurs S3 | Branche de Travail |
 |:---:|:---|:---:|:---|:---|
 | **P1** | **Ayoub Achmaoui** | `omnipay-app` | Pipeline de promotion GitOps (dev/recette/prod), DAST OWASP ZAP, Démo 3 DevSecOps, ADR-008 versioning | `feature/pipeline-promotion-dast-s3` |
-| **P2** | **Amira Adolf** | `omnipay-app` | Portail Web Front-end Bancaire (UI/SPA), Spring Security JWT RBAC, transactions idempotentes, Helm frontend | `feature/frontend-security-rbac-s3` |
+| **P2** | **Amira Dolf** | `omnipay-app` | Portail Web Front-end Bancaire (UI/SPA), Spring Security JWT RBAC, transactions idempotentes, Helm frontend | `feature/frontend-security-rbac-s3` |
 | **P3** | **Aïcha El Mahdaoui** | `omnipay-app` & `omnipay-gitops` | Déploiement HashiCorp Vault / External Secrets, intégration secrets DB, sécurité runtime Falco, ADR-011 | `feature/vault-runtime-falco-s3` |
 | **P4** | **Widad El Gharzaz** | `omnipay-gitops` | Orchestration Argo Rollouts Canary en Prod, script Démo 1 (Rollback auto), politiques Kyverno mutation/runtime | `feature/canary-rollouts-runtime-s3` |
 | **P5** | **Moadh Elkamel** | `omnipay-gitops` | Tracing distribué Tempo/OpenTelemetry, notifications Discord/Telegram Alertmanager, Chaos Engineering, Démo 5 | `feature/tracing-chaos-sre-s3` |
@@ -60,7 +60,7 @@ Piloter la gouvernance des versions, automatiser la promotion des artefacts entr
 
 ---
 
-### 💻 P2 — Amira Adolf (Développeuse Backend, Microservices & Front-end Bancaire)
+### 💻 P2 — Amira Dolf (Développeuse Backend, Microservices & Front-end Bancaire)
 
 #### Mission
 Développer le portail Web Front-end Bancaire pour la soutenance, renforcer la sécurité des microservices avec Spring Security et rôles RBAC, et implémenter la clé d'idempotence des transactions bancaires.

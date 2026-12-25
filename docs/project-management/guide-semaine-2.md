@@ -62,7 +62,7 @@ En Semaine 1, P1 a posé le socle de base (Jenkins JCasC, Gitleaks, checkout et 
 
 ---
 
-### ☕ P2 — Amir Adolf (Développeur Backend, Persistance & Packaging)
+### ☕ P2 — Amira Dolf (Développeur Backend, Persistance & Packaging)
 
 #### Contexte & Enjeux
 En Semaine 1, P2 a créé le squelette des microservices et exposé Actuator. En Semaine 2, l'application doit intégrer la persistance PostgreSQL avec gestion des schémas as code (Flyway), des sondes de disponibilité pour Kubernetes, et des configurations Helm adaptées à chaque environnement.

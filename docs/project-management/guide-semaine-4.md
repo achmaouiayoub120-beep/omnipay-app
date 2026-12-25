@@ -28,7 +28,7 @@
 | Rôle | Membre | Dépôt Principal | Branche S4 | Démo Assignée | Focus Majeur S4 |
 |:---:|:---|:---:|:---|:---:|:---|
 | **P1** | **Ayoub Achmaoui** | `omnipay-app` | `feature/soutenance-release-v1-s4` | **Démo 3** (Pipeline DevSecOps de bout en bout) | Orchestration globale, script de bootstrap 1-clic, slides soutenance, coordination du dry-run, Release v1.0.0. |
-| **P2** | **Amira Adolf** | `omnipay-app` | `feature/e2e-load-polishing-s4` | **Support Live Démo** (Parcours Web Client/Admin) | Tests E2E complets, test de charge k6 (>100 VUs), polishing de l'interface SPA, idempotence des virements. |
+| **P2** | **Amira Dolf** | `omnipay-app` | `feature/e2e-load-polishing-s4` | **Support Live Démo** (Parcours Web Client/Admin) | Tests E2E complets, test de charge k6 (>100 VUs), polishing de l'interface SPA, idempotence des virements. |
 | **P3** | **Aïcha El Mahdaoui** | `omnipay-app` | `feature/disaster-recovery-falco-s4` | **Démo 4** (Vault & Falco Runtime Security) | Validation du `terraform destroy && apply`, résilience Vault/ESO, scénarios d'alerte Falco eBPF, matrice Zero-Trust. |
 | **P4** | **Widad El Gharzaz** | `omnipay-gitops` | `feature/canary-dryrun-harbor-s4` | **Démo 1 & Démo 2** (Canary Rollback & Kyverno Gate) | Répétition Canary sous charge, admission control Kyverno, validation multi-env ArgoCD, audit du registre Harbor. |
 | **P5** | **Moadh Elkamel** | `omnipay-gitops` | `feature/gameday-sre-dashboards-s4` | **Démo 5** (Tracing Tempo & GameDay Chaos) | GameDay Chaos live, validation du tracing distribué de bout en bout, alertes webhook en temps réel, dashboard DORA. |
@@ -84,7 +84,7 @@ Garantir la livraison finale de la solution, automatiser la reconstruction compl
 
 ---
 
-### 💻 P2 — Amira Adolf (Développeuse Backend Spring Boot & Frontend Web)
+### 💻 P2 — Amira Dolf (Développeuse Backend Spring Boot & Frontend Web)
 
 #### Mission S4 :
 Valider la robustesse fonctionnelle de bout en bout, soumettre les microservices à un test de charge k6 réaliste sous authentification JWT, peaufiner l'interface graphique bancaire et piloter le parcours utilisateur interactif lors de la soutenance.
@@ -246,7 +246,7 @@ Chaque membre dispose de **6 minutes précises** combinant discours stratégique
 - **02:00 - 05:00 :** **DÉMO 3 LIVE** : Démonstration du pipeline Jenkins 11 stages. Injection d'une vulnérabilité/secret (blocage immédiat) puis passage d'un commit conforme avec signature Cosign et audit DAST OWASP ZAP.
 - **05:00 - 06:00 :** Transition vers l'architecture applicative et passage de parole à Amira (P2).
 
-#### 2. P2 — Amira Adolf (06:00 - 12:00) : Architecture Métier & Expérience Client
+#### 2. P2 — Amira Dolf (06:00 - 12:00) : Architecture Métier & Expérience Client
 - **06:00 - 08:00 :** Présentation de l'architecture microservices (Auth, Transaction, Notification) et de la sécurisation JWT RBAC.
 - **08:00 - 10:30 :** **DÉMO FRONTEND LIVE** : Connexion au portail web bancaire (`https://app.omnipay.local`). Exécution d'un virement sécurisé en direct. Démonstration du rejet pour solde insuffisant et de l'idempotence des requêtes.
 - **10:30 - 12:00 :** Lancement en arrière-plan du test de charge k6 (150 VUs) pour alimenter le monitoring de P5 et passage de parole à Aïcha (P3).

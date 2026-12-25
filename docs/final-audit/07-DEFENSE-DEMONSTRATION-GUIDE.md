@@ -1,4 +1,4 @@
-# 07 — Defense Demonstration Guide (Thursday, December 24, 2026)
+# 07 — Defense Demonstration Guide (Thursday, December 31, 2026)
 
 **Objective:** Provide a reliable, truthful, reproducible 15–20 minute technical demonstration prioritized around **working live systems first**, while showing verified security & static GitOps artifacts cleanly without faking unavailable K3s cluster nodes.
 

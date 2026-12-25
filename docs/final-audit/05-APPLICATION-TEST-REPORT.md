@@ -1,5 +1,9 @@
 # 05 — Application Test Report (Frontend, Backend, DB & E2E)
 
+> *Rapport daté — version alors en place ; version actuelle : Spring Boot 4.0.11 / Java 21, soutenance le 31 décembre 2026.*
+
+
+
 **Audit Date:** 2026-12-22  
 **Execution Scope:** All counts below are from real test runs after our final code edits (`NotificationControllerTest.java` & `services/frontend/src/test/setup.ts`).
 

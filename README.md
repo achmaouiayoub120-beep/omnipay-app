@@ -9,12 +9,12 @@
 [![Windows 11 x64](https://img.shields.io/badge/Desktop-Windows%2011%20x64%20(.exe)-0078D6?style=for-the-badge&logo=windows11)](https://github.com/achmaouiayoub120-beep/omnipay-app/releases/download/v1.0.0/OmniPay-Zero-Trust-Setup-Win11-x64.exe)
 [![Zero-Trust](https://img.shields.io/badge/Architecture-Zero--Trust%20Hardened-blue.svg?style=for-the-badge&logo=shield)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![CI Pipeline](https://img.shields.io/badge/CI%2FCD-Jenkins%20JCasC%20(11%20Stages)-orange.svg?style=for-the-badge&logo=jenkins)](https://github.com/achmaouiayoub120-beep/omnipay-app)
-[![Tests 158](https://img.shields.io/badge/Tests-158%20Passed%20%2873%20JUnit%20%2B%2085%20Vitest%29-brightgreen.svg?style=for-the-badge&logo=vitest)](https://github.com/achmaouiayoub120-beep/omnipay-app)
+[![Tests 158](https://img.shields.io/badge/Tests-158%20%2873%20JUnit%20%2B%2085%20Vitest%29-brightgreen.svg?style=for-the-badge&logo=vitest)](https://github.com/achmaouiayoub120-beep/omnipay-app)
 [![EST-SB 2026](https://img.shields.io/badge/EST--SB-Bachelor%20Promo%202026-purple.svg?style=for-the-badge)](#)
 
 **Dépôt Applicatif & Pipeline CI/CD DevSecOps (`omnipay-app`)**
 
-*Projet de Fin d'Études (Bachelor) — EST-SB Promo 2026 — Équipe de 6 Étudiants en Bachelor*
+*Projet du module DevOps / DevSecOps — Bachelor CSTC, EST-SB, promo 2026 — Équipe de 6 étudiants*
 
 </div>
 
@@ -94,15 +94,15 @@ flowchart TD
 1. **Portail Web Bancaire (`services/frontend`)** :
    - Développé en **React 18 / TypeScript / Vite / Tailwind CSS**.
    - Composants d'ergonomie bancaire : Thème Obsidian & Champagne, Dark/Light mode réactif, Toasts d'alerte immédiats lors des pannes réseau ou des rejets de transaction.
-   - Validation qualité : **158 tests au total (73 JUnit + 85 Vitest) réussis à 100%** (20 suites).
+   - Validation qualité front-end : **85 tests Vitest (20 suites)** ; total projet avec le back-end : **158 tests (73 JUnit + 85 Vitest)**.
 2. **Microservice Authentification (`services/auth`)** :
    - Émission et validation de jetons JWT signés en HS256 (expiration 1 heure, rôles USER/ADMIN/AUDITOR), avec un secret partagé fourni via l'environnement/Vault ; les JWT asymétriques sont une perspective d'évolution.
    - Gestion des rôles RBAC (`ROLE_USER`, `ROLE_ADMIN`, `ROLE_AUDITOR`).
-   - Mots de passe chiffrés via **BCrypt** (coût 10).
+   - Mots de passe hachés via **BCrypt** (coût 10).
 3. **Microservice Transactions (`services/transaction`)** :
    - Exécution des transferts de fonds avec contrôle d'intégrité et verrouillage pessimiste (`SELECT ... FOR UPDATE`, ordre déterministe des comptes).
    - Mécanisme d'idempotence strict (table `idempotency_keys`) pour éviter tout double débit accidentel.
-   - Journalisation immuable des écritures comptables.
+   - Journalisation des écritures comptables (piste d'audit).
 4. **Microservice Notifications (`services/notification`)** :
    - Traitement asynchrone des accusés d'opérations et alertes de sécurité par e-mail simulé.
 
@@ -174,7 +174,7 @@ omnipay-app/
 │   └── scripts/                  # Scripts de vérification CI, Hadolint & Trivy
 ├── docs/
 │   ├── architecture/             # Diagrammes C4 et spécifications techniques
-│   ├── adr/                      # Architecture Decision Records (ADR-001 à 010)
+│   ├── adr/                      # Architecture Decision Records (répartis entre omnipay-app et omnipay-gitops)
 │   ├── security/                 # Threat Model STRIDE & politique Gitleaks
 │   └── runbooks/                 # Procédures opérationnelles de dépannage
 ├── helm/
@@ -237,7 +237,7 @@ Téléchargez l'installateur natif 64-bit depuis la **Release v1.0.0** :
 L'installateur configure automatiquement le raccourci Bureau, le Menu Démarrer et la fenêtre Desktop dédiée (connectée à la stack Docker si active, ou en mode autonome intégré sans Docker).
 
 ### Option 4 : Activation 1-Clic des Notifications Telegram (Mode Bancaire & CI/CD)
-Double-cliquez sur [`Configurer-Telegram.bat`](Configurer-Telegram.bat) (ou lancez `.\scripts\setup-telegram.ps1`) pour configurer votre bot `@BotFather` dans le fichier local `.env` (ignoré par Git) sans exposer aucun secret. Les alertes de virement et de pipeline sont également testables depuis la console **Mode Jury** du portail web.
+Double-cliquez sur [`Configurer-Telegram.bat`](Configurer-Telegram.bat) (ou lancez `.\scripts\setup-telegram.ps1`) pour renseigner le token du bot Telegram du projet (créé via @BotFather) dans le fichier local `.env` (ignoré par Git) sans exposer aucun secret. Les alertes de virement et de pipeline sont également testables depuis la console **Mode Jury** du portail web.
 
 ### Matrice des Ports & Endpoints
 | Service | Port Externe | URL d'accès direct |
@@ -302,4 +302,4 @@ powershell -ExecutionPolicy Bypass -File ci/scripts/audit-secrets.ps1 .
 - 📋 **Guide de Contribution** : [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ---
-*OmniPay Zero-Trust — Projet de Fin d'Études (Bachelor) EST-SB Promo 2026 — Licence Académique*
+*OmniPay Zero-Trust — Projet du module DevOps / DevSecOps, Bachelor CSTC, EST-SB, promo 2026 — Licence Académique*

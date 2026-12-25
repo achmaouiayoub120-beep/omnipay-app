@@ -33,7 +33,7 @@ Les services sont indépendants (pas d'appel inter-services). Depuis la Semaine 
   `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`. **Une base (ou un schéma) distincte par service** :
   chaque service a sa propre migration `V1` et sa propre table `flyway_schema_history`.
 
-Stack : Java 21, Spring Boot 3.4.1, Maven multi-modules, JDBC + Flyway, Actuator + Micrometer Prometheus, JaCoCo.
+Stack : Java 21, Spring Boot 4.0.11, Maven multi-modules, JDBC + Flyway, Actuator + Micrometer Prometheus, JaCoCo.
 
 ## 2. Matrice des endpoints
 

@@ -1,7 +1,7 @@
 # 08 — Final Release Readiness Checklist (`v1.0.0`)
 
 **Audit Date:** 2026-12-23  
-**Target Defense:** Thursday, December 24, 2026 (EST-SB — Bachelor Promotion 2026)  
+**Target Defense:** Thursday, December 31, 2026 (EST-SB — Bachelor Promotion 2026)  
 **Git Governance Policy Applied:** Changes committed and pushed on `release/s4-consolidation` and `feat/telegram-notifications` (`main` remains protected by GitHub Pull Request rule).
 
 ---

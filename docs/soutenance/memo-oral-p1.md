@@ -57,10 +57,10 @@
 
 ---
 
-### [05:00 - 06:00] Transition vers P2 (Amira Adolf)
+### [05:00 - 06:00] Transition vers P2 (Amira Dolf)
 > *"Grâce à cette chaîne hermétique, nous avons la garantie mathématique qu'aucun artefact vulnérable ou non signé ne peut être exécuté dans notre cluster.*  
 >  
-> *Mais que déploie concrètement cette chaîne ? Je cède immédiatement la parole à **Amira Adolf**, notre responsable Backend et Frontend, qui va vous présenter le cœur fonctionnel d'OmniPay et vous faire vivre le parcours d'un client bancaire en direct sur notre portail web."*
+> *Mais que déploie concrètement cette chaîne ? Je cède immédiatement la parole à **Amira Dolf**, notre responsable Backend et Frontend, qui va vous présenter le cœur fonctionnel d'OmniPay et vous faire vivre le parcours d'un client bancaire en direct sur notre portail web."*
 
 ---
 

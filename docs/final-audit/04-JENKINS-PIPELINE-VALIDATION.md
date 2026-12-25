@@ -1,5 +1,9 @@
 # 04 — Jenkins CI/CD Pipeline Validation
 
+> *Rapport daté — version alors en place ; version actuelle : Spring Boot 4.0.11 / Java 21, soutenance le 31 décembre 2026.*
+
+
+
 **Audit Date:** 2026-12-23  
 **Controller:** `omnipay-jenkins` (`http://localhost:8088`), job `omnipay-app-ci` (SCM polling/checkout branch `release/s4-consolidation`, **Build `#23` `Finished: SUCCESS`** on `2026-12-23` at revision `8607a04`).
 

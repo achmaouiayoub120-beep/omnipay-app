@@ -1,4 +1,4 @@
-# Fiche mémo oral — P2 (Amira Adolf)
+# Fiche mémo oral — P2 (Amira Dolf)
 ## Rôle : développement backend Spring Boot et lead frontend web — OmniPay Zero-Trust (EST-SB 2026)
 
 **Créneau : 06:00 → 12:00 (6 minutes).** Passage de relais reçu d'Ayoub (P1, fin à 06:00), relais donné à Aïcha (P3, à 12:00).
@@ -41,7 +41,7 @@ Si tu prends du retard : coupe le scénario 1 (déjà montré par Ayoub si besoi
 
 ## 2. Script — discours d'architecture (06:00 → 07:30)
 
-> « Merci Ayoub. Je suis Amira Adolf, j'ai écrit le backend Spring Boot et le portail web d'OmniPay.
+> « Merci Ayoub. Je suis Amira Dolf, j'ai écrit le backend Spring Boot et le portail web d'OmniPay.
 >
 > Notre cœur bancaire est découpé en **trois microservices Spring Boot 4.0.11, Java 21**, chacun déployable seul.
 > **auth-service**, port 8081 : vérifie les identifiants en base avec BCrypt et émet un jeton **JWT signé, avec les rôles**.

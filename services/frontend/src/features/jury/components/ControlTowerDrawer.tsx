@@ -77,7 +77,7 @@ export const ControlTowerDrawer: React.FC = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          recipient: username || 'jury-estc',
+          recipient: username || 'jury-est-sb',
           category: 'TEST ALERTE JURY',
           message: 'Test alerte temps réel OmniPay Zero-Trust ($ USD · EST-SB 2026)',
         }),
@@ -130,7 +130,7 @@ export const ControlTowerDrawer: React.FC = () => {
     await executeScenario(id);
     if (scenario) {
       void notifyTelegram(
-        username || 'jury-estc',
+        username || 'jury-est-sb',
         `Scénario Jury exécuté : ${scenario.title} (${scenario.category}) — statut SUCCESS.`,
         'DÉMO JURY DEVSECOPS'
       );
@@ -142,7 +142,7 @@ export const ControlTowerDrawer: React.FC = () => {
     toggleNotificationOutage();
     if (wasOutage) {
       void notifyTelegram(
-        username || 'jury-estc',
+        username || 'jury-est-sb',
         'Service de notification rétabli après test de résilience Mode Jury.',
         'SERVICE NOTIFICATION'
       );

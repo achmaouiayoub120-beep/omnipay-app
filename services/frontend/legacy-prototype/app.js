@@ -1,7 +1,7 @@
 /**
  * OmniPay Zero-Trust — Application Frontend React 18 Ultra
  * Version : 1.0.0 (Semaine 4 — Final Release)
- * Auteur : Amira Adolf (P2) & Équipe OmniPay EST-SB
+ * Auteur : Amira Dolf (P2) & Équipe OmniPay EST-SB
  * - Construit avec React 18 natif (sans build externe / 100% autonome hors-ligne).
  * - Conforme CSP strict ('self'), Zéro XSS, Zéro dépendance CDN.
  * - AudioContext Fintech, Canvas Confetti 2D, 3D Parallax Tilt, Télémétrie Zero-Trust.
@@ -443,7 +443,7 @@
       setTransactions([
         { id: uuid(), timestamp: new Date(Date.now() - 3600000).toISOString(), sourceAccount: 'ACC-EXT-999', targetAccount: accId, amount: 1200.00, reason: 'Virement Salaire EST-SB', status: 'COMPLETED' },
         { id: uuid(), timestamp: new Date(Date.now() - 7200000).toISOString(), sourceAccount: accId, targetAccount: 'ACC-BOB-002', amount: 45.00, reason: 'Remboursement Déjeuner', status: 'COMPLETED' },
-        { id: uuid(), timestamp: new Date(Date.now() - 86400000).toISOString(), sourceAccount: accId, targetAccount: 'ACC-EST-SB-003', amount: 250.00, reason: 'Cotisation Labo DevOps', status: 'COMPLETED' }
+        { id: uuid(), timestamp: new Date(Date.now() - 86400000).toISOString(), sourceAccount: accId, targetAccount: 'ACC-ESTSB-003', amount: 250.00, reason: 'Cotisation Labo DevOps', status: 'COMPLETED' }
       ]);
     }, [token, user]);
 
@@ -825,7 +825,7 @@
             [
               { name: 'Bob Martin', iban: 'ACC-BOB-002', avatarClass: 'avatar-bob', initials: 'BM' },
               { name: 'Alice Dupont', iban: 'ACC-ALICE-001', avatarClass: 'avatar-alice', initials: 'AD' },
-              { name: 'EST-SB Treasury', iban: 'ACC-EST-SB-003', avatarClass: 'avatar-estc', initials: 'ES' },
+              { name: 'EST-SB Treasury', iban: 'ACC-ESTSB-003', avatarClass: 'avatar-est-sb', initials: 'ES' },
               { name: 'Réserve SRE', iban: 'ACC-SRE-500', avatarClass: 'avatar-sre', initials: 'SR' }
             ].map(contact =>
               h('button', {
