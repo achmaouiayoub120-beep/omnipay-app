@@ -18,6 +18,7 @@ NS_NEUTRAL="np-test-neutral"
 IMAGE="${IMAGE:-busybox:1.36}"
 RUN_ID="np-vault-$$"
 TIMEOUT_S=3
+PROBE_DELAY_S="${PROBE_DELAY_S:-10}"  # K3s applique les regles a un nouveau pod avec un leger delai
 FAILED=0
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl introuvable" >&2; exit 2; }
@@ -56,7 +57,7 @@ EOF
 # run_pod <namespace> <nom>  : tente de joindre Vault:8200
 run_pod() {
   kubectl -n "$1" run "$2" --image="$IMAGE" --restart=Never --labels="np-test=${RUN_ID}" \
-    --overrides="$(overrides "$2" "echo | nc -w ${TIMEOUT_S} ${VAULT_IP} 8200")" >/dev/null
+    --overrides="$(overrides "$2" "sleep ${PROBE_DELAY_S}; echo | nc -w ${TIMEOUT_S} ${VAULT_IP} 8200")" >/dev/null
 }
 
 # expect <description> <succes|blocage> <namespace> <pod>

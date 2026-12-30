@@ -33,7 +33,7 @@ function New-Overrides([string]$name, [string]$cmd) {
 }
 function Start-Probe([string]$ns, [string]$pod) {
   kubectl -n $ns run $pod --image=$image --restart=Never --labels="np-test=$runId" `
-    --overrides=(New-Overrides $pod "echo | nc -w $timeout $vaultIp 8200") | Out-Null
+    --overrides=(New-Overrides $pod "sleep 10; echo | nc -w $timeout $vaultIp 8200") | Out-Null
 }
 function Assert-Probe([string]$desc, [string]$want, [string]$ns, [string]$pod) {
   $phase = ""
