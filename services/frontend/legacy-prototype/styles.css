@@ -584,7 +584,7 @@ input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(245,
 }
 .avatar-bob { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
 .avatar-alice { background: linear-gradient(135deg, #d97706, #b45309); }
-.avatar-estc { background: linear-gradient(135deg, #059669, #047857); }
+.avatar-est-sb { background: linear-gradient(135deg, #059669, #047857); }
 .avatar-sre { background: linear-gradient(135deg, #dc2626, #b91c1c); }
 .recipient-name { font-size: 0.85rem; }
 .recipient-iban { font-size: 0.72rem; color: var(--text-muted); }

@@ -2,6 +2,7 @@
 {{- $ctx := dict "root" $ "name" "frontend" }}
 {{- $auth := dict "root" $ "name" "auth" }}
 {{- $tx := dict "root" $ "name" "transaction" }}
+{{- $notif := dict "root" $ "name" "notification" }}
 ---
 # Adresses des microservices pour le reverse-proxy Nginx du portail (noms de Services du chart).
 apiVersion: v1
@@ -17,5 +18,8 @@ data:
     }
     upstream transaction_backend {
         server {{ include "omnipay.fullname" $tx }}:{{ .Values.services.transaction.service.port }};
+    }
+    upstream notification_backend {
+        server {{ include "omnipay.fullname" $notif }}:{{ .Values.services.notification.service.port }};
     }
 {{- end }}

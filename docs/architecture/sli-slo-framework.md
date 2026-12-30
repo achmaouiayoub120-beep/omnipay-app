@@ -1,6 +1,6 @@
 # Cadrage SRE — Matrice SLI / SLO / Golden Signals
 
-> **Projet** : OmniPay Zero-Trust — Mini-banque en ligne (ESTC)  
+> **Projet** : OmniPay Zero-Trust — Mini-banque en ligne (EST-SB)  
 > **Rôle** : P5 — Fiabilité, Observabilité & Retour d'expérience  
 > **Version** : 1.0.0 — Semaine 1  
 > **Statut** : Proposé (enforcement SLO en Semaine 2)

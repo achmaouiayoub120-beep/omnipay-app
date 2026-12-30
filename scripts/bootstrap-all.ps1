@@ -81,7 +81,8 @@ if (Test-Path $TfDir) {
             Write-Host "  [SIMULATION] Application directe des manifests NetworkPolicies..." -ForegroundColor DarkYellow
             $NetPolDir = Join-Path $RootDir "infra\network-policies"
             if ((Get-Command "kubectl" -ErrorAction SilentlyContinue) -and (Test-Path $NetPolDir)) {
-                kubectl apply -f $NetPolDir
+                # vault-restrict.yaml est exclu : a appliquer apres Vault, avec infra/vault/apply-vault-network-policy.ps1
+                kubectl apply -f (Join-Path $NetPolDir "default-deny-all.yaml") -f (Join-Path $NetPolDir "allow-bank-flows.yaml")
             }
         }
     }

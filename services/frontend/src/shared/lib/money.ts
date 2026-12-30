@@ -4,19 +4,19 @@
  * Aucun flottant n'est utilisé dans les calculs pour éliminer tout risque d'erreur d'arrondi IEEE-754.
  */
 
-export type SupportedCurrency = 'EUR' | 'MAD';
+export type SupportedCurrency = 'USD' | 'MAD';
 
 const CURRENCY_LOCALES: Record<SupportedCurrency, string> = {
-  EUR: 'fr-FR',
+  USD: 'fr-FR',
   MAD: 'fr-MA',
 };
 
 /**
- * Formate un montant en centimes (ex: 1425000) en chaîne monétaire localisée (ex: "14 250,00 €" ou "14 250,00 MAD")
+ * Formate un montant en centimes (ex: 1425000) en chaîne monétaire localisée (ex: "14 250,00 $" ou "14 250,00 MAD")
  */
 export function formatMinorToCurrency(
   amountMinor: number,
-  currency: SupportedCurrency = 'EUR',
+  currency: SupportedCurrency = 'USD',
   localeOverride?: string
 ): string {
   const safeMinor = Math.round(amountMinor);
@@ -25,6 +25,7 @@ export function formatMinorToCurrency(
   const formatter = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currency,
+    currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });

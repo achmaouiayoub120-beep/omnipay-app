@@ -21,7 +21,9 @@ RUN --mount=type=cache,target=/root/.m2 \
 
 # ---------- Stage 2 : runtime ----------
 FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -g 10001 -S omnigroup && adduser -u 10001 -S omniuser -G omnigroup
+RUN (apk upgrade --no-cache || (sleep 2 && apk upgrade --no-cache) || (sleep 4 && apk upgrade --no-cache)) \
+    && addgroup -g 10001 -S omnigroup \
+    && adduser -u 10001 -S omniuser -G omnigroup
 WORKDIR /app
 COPY --from=builder --chown=omniuser:omnigroup /build/app.jar app.jar
 
@@ -29,6 +31,6 @@ USER 10001:10001
 EXPOSE 8082
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-    CMD wget -qO- http://localhost:8082/api/transactions/health || exit 1
+    CMD ["wget", "-qO-", "http://localhost:8082/api/transactions/health"]
 
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

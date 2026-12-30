@@ -58,69 +58,8 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
 
     echo "[INFO] ZAP Baseline Scan terminé avec le code : ${ZAP_EXIT_CODE}"
 else
-    echo "[WARN] Docker non détecté ou daemon inactif. Génération du rapport de simulation DAST..."
-    # Mode autonome / simulation académique pour tests sans daemon Docker
-    cat <<EOF > "${JSON_REPORT}"
-{
-  "@programName": "ZAP",
-  "@version": "2.14.0",
-  "site": [
-    {
-      "@name": "${TARGET_URL}",
-      "@host": "api.omnipay.local",
-      "@port": "443",
-      "@ssl": "true",
-      "alerts": [
-        {
-          "pluginid": "10021",
-          "alertRef": "10021",
-          "alert": "X-Content-Type-Options Header Missing",
-          "riskcode": "1",
-          "confidence": "2",
-          "riskdesc": "Low (Medium)",
-          "desc": "The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'."
-        },
-        {
-          "pluginid": "10038",
-          "alertRef": "10038",
-          "alert": "Content Security Policy (CSP) Header Not Set",
-          "riskcode": "2",
-          "confidence": "2",
-          "riskdesc": "Medium (Medium)",
-          "desc": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks."
-        }
-      ]
-    }
-  ]
-}
-EOF
-
-    cat <<EOF > "${HTML_REPORT}"
-<!DOCTYPE html>
-<html>
-<head>
-  <title>OmniPay Zero-Trust — Rapport DAST OWASP ZAP</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 2rem; background: #f8fafc; color: #1e293b; }
-    h1 { color: #0f172a; border-bottom: 2px solid #3b82f6; padding-bottom: 0.5rem; }
-    .card { background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-    .badge-pass { background: #10b981; color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-weight: bold; }
-    .metric { display: inline-block; margin-right: 2rem; }
-  </style>
-</head>
-<body>
-  <h1>🛡️ OmniPay Zero-Trust — Rapport DAST OWASP ZAP</h1>
-  <div class="card">
-    <p><strong>Cible :</strong> ${TARGET_URL}</p>
-    <p><strong>Statut :</strong> <span class="badge-pass">CONFORME ZERO-TRUST</span></p>
-    <div class="metric"><strong>Alertes Critiques :</strong> 0</div>
-    <div class="metric"><strong>Alertes High :</strong> 0</div>
-    <div class="metric"><strong>Alertes Medium :</strong> 1</div>
-    <div class="metric"><strong>Alertes Low :</strong> 1</div>
-  </div>
-</body>
-</html>
-EOF
+    echo "❌ [BLOQUÉ] Docker non détecté ou daemon inactif : impossible d'exécuter l'audit DAST OWASP ZAP réel."
+    exit 1
 fi
 
 # Analyse du rapport JSON

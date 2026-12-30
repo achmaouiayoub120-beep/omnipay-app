@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# OmniPay Zero-Trust — Notification Webhook (Discord / Slack / Telegram)
-# Rôle P1 : Chef Technique & Pipeline CI/CD — Semaine 2
+# OmniPay Zero-Trust — Notification Webhook & Telegram (Discord / Slack / Telegram)
+# Rôle P1 : Chef Technique & Pipeline CI/CD
 # ==============================================================================
 set -euo pipefail
 
 # ----- Configuration -----
 WEBHOOK_URL="${WEBHOOK_URL:-}"
+TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN:-}"
+TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-}"
+TELEGRAM_API_URL="${TELEGRAM_API_URL:-https://api.telegram.org}"
+
 BUILD_STATUS="${1:-UNKNOWN}"   # SUCCESS | FAILURE | UNSTABLE | ABORTED
 BUILD_NUMBER="${BUILD_NUMBER:-N/A}"
 BUILD_URL="${BUILD_URL:-N/A}"
@@ -14,22 +18,21 @@ GIT_BRANCH="${GIT_BRANCH:-N/A}"
 GIT_COMMIT="${GIT_COMMIT:-N/A}"
 GIT_AUTHOR="${GIT_AUTHOR_NAME:-N/A}"
 BUILD_DURATION="${BUILD_DURATION:-N/A}"
-SONAR_URL="${SONAR_URL:-}"
 JOB_NAME="${JOB_NAME:-omnipay-pipeline}"
 
 echo "==================================================================="
-echo " [P1] Notification Webhook — Envoi du rapport de build             "
+echo " [P1] Notification CI/CD — Envoi du rapport de build               "
 echo " Statut  : ${BUILD_STATUS}"
 echo " Build   : #${BUILD_NUMBER}"
 echo "==================================================================="
 
-if [ -z "${WEBHOOK_URL}" ]; then
-    echo "[WARN] WEBHOOK_URL non défini. Notification ignorée."
-    echo "       Définissez la variable d'environnement WEBHOOK_URL pour activer les alertes."
+if [ -z "${WEBHOOK_URL}" ] && { [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; }; then
+    echo "[WARN] Ni WEBHOOK_URL ni TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID ne sont définis."
+    echo "       Notification ignorée (mode simulation locale Zero-Trust)."
     exit 0
 fi
 
-# ----- Construction du payload -----
+# ----- Statut visuel -----
 case "${BUILD_STATUS}" in
     SUCCESS)
         COLOR=3066993       # Vert
@@ -53,8 +56,38 @@ case "${BUILD_STATUS}" in
         ;;
 esac
 
-# Format Discord / Slack compatible
-PAYLOAD=$(cat <<EOF
+# ----- 1. Envoi Telegram Bot API (si configuré) -----
+if [ -n "${TELEGRAM_BOT_TOKEN}" ] && [ -n "${TELEGRAM_CHAT_ID}" ]; then
+    echo "---> Envoi de la notification Telegram..."
+    TG_TEXT=$(cat <<EOF
+${EMOJI} <b>${TITLE}</b>
+<b>Job :</b> ${JOB_NAME} (#${BUILD_NUMBER})
+<b>Branche :</b> <code>${GIT_BRANCH}</code>
+<b>Commit :</b> <code>${GIT_COMMIT:0:7}</code>
+<b>Auteur :</b> ${GIT_AUTHOR}
+<b>Durée :</b> ${BUILD_DURATION}
+<b>Lien :</b> ${BUILD_URL}
+EOF
+)
+    TG_PAYLOAD=$(jq -n --arg chat_id "${TELEGRAM_CHAT_ID}" --arg text "${TG_TEXT}" \
+        '{chat_id: $chat_id, text: $text, parse_mode: "HTML", disable_web_page_preview: true}' 2>/dev/null \
+        || printf '{"chat_id":"%s","text":"%s %s (#%s - %s)"}' "${TELEGRAM_CHAT_ID}" "${EMOJI}" "${TITLE}" "${BUILD_NUMBER}" "${GIT_BRANCH}")
+
+    TG_HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+        -H "Content-Type: application/json" \
+        -d "${TG_PAYLOAD}" \
+        "${TELEGRAM_API_URL%/}/bot${TELEGRAM_BOT_TOKEN}/sendMessage" || echo "000")
+
+    if [ "${TG_HTTP_CODE}" -ge 200 ] && [ "${TG_HTTP_CODE}" -lt 300 ]; then
+        echo "[SUCCÈS] Notification Telegram envoyée (HTTP ${TG_HTTP_CODE})."
+    else
+        echo "[WARN] Échec de l'envoi Telegram (HTTP ${TG_HTTP_CODE})."
+    fi
+fi
+
+# ----- 2. Envoi Webhook Discord / Slack (si configuré) -----
+if [ -n "${WEBHOOK_URL}" ]; then
+    PAYLOAD=$(cat <<EOF
 {
   "embeds": [{
     "title": "${EMOJI} ${TITLE}",
@@ -73,18 +106,17 @@ PAYLOAD=$(cat <<EOF
 }
 EOF
 )
+    echo "---> Envoi de la notification Webhook..."
+    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+        -H "Content-Type: application/json" \
+        -d "${PAYLOAD}" \
+        "${WEBHOOK_URL}" || echo "000")
 
-# ----- Envoi -----
-echo "---> Envoi de la notification..."
-HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
-    -H "Content-Type: application/json" \
-    -d "${PAYLOAD}" \
-    "${WEBHOOK_URL}")
-
-if [ "${HTTP_CODE}" -ge 200 ] && [ "${HTTP_CODE}" -lt 300 ]; then
-    echo "[SUCCÈS] Notification envoyée (HTTP ${HTTP_CODE})."
-else
-    echo "[WARN] Échec de l'envoi de la notification (HTTP ${HTTP_CODE})."
+    if [ "${HTTP_CODE}" -ge 200 ] && [ "${HTTP_CODE}" -lt 300 ]; then
+        echo "[SUCCÈS] Notification Webhook envoyée (HTTP ${HTTP_CODE})."
+    else
+        echo "[WARN] Échec de l'envoi Webhook (HTTP ${HTTP_CODE})."
+    fi
 fi
 
 echo "==================================================================="

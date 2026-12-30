@@ -5,12 +5,11 @@
  */
 
 import { useAuthStore } from '../auth/auth.store';
+import { API_BASE_URL } from '../../shared/lib/api';
 import { Transaction, TransactionBackendView, TransactionCategory } from './transactions.types';
-import { INTERNAL_ACCOUNTS, resolveAccountToIban } from '../../shared/lib/iban';
+import { INTERNAL_ACCOUNTS, resolveAccountToIban, accountIdForUsername } from '../../shared/lib/iban';
+import { uuid } from '../../shared/lib/uuid';
 
-const API_BASE_URL =
-  (import.meta as unknown as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ||
-  'http://localhost:8082';
 
 // High-fidelity fallback transactions for demo & offline mode
 const FALLBACK_TRANSACTIONS: Transaction[] = [
@@ -18,39 +17,39 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     id: 'TX-7928-8491',
     sourceAccount: 'ACC-USER-003',
     targetAccount: 'ACC-BOB-002',
-    amountMinor: 15000, // 150.00 €
+    amountMinor: 15000, // 150.00 $
     direction: 'DEBIT',
     status: 'SUCCESS',
-    reason: 'Remboursement dîner équipe ESTC',
+    reason: 'Remboursement dîner équipe EST-SB',
     createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(), // 45 min ago
     counterpartyName: 'Bob Martin',
     counterpartyIban: INTERNAL_ACCOUNTS['ACC-BOB-002'].iban,
     category: 'dining',
     idempotencyKey: '0a894082-9653-41bb-a5a6-989658284581',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-E8F940B1',
+    securitySealHash: 'ESTSB-SEAL-E8F940B1',
   },
   {
     id: 'TX-6102-4412',
     sourceAccount: 'ACC-EXT-CORP',
     targetAccount: 'ACC-USER-003',
-    amountMinor: 485000, // 4 850.00 €
+    amountMinor: 485000, // 4 850.00 $
     direction: 'CREDIT',
     status: 'SUCCESS',
     reason: 'Salaire Mensuel & Prime Performance',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(), // Yesterday
-    counterpartyName: 'ESTC Engineering Corp',
+    counterpartyName: 'EST-SB Engineering Corp',
     counterpartyIban: 'FR7630006000011234567890189',
     category: 'salary',
     idempotencyKey: '7c823019-3381-4209-91aa-902481048201',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-89B4C201',
+    securitySealHash: 'ESTSB-SEAL-89B4C201',
   },
   {
     id: 'TX-5510-9281',
     sourceAccount: 'ACC-USER-003',
     targetAccount: 'ACC-ALICE-001',
-    amountMinor: 4200, // 42.00 €
+    amountMinor: 4200, // 42.00 $
     direction: 'DEBIT',
     status: 'SUCCESS',
     reason: 'Abonnement Cloud & Vault Secrets',
@@ -60,13 +59,13 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     category: 'services',
     idempotencyKey: 'b4920481-9482-4aa8-9271-884029104821',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-A0932F84',
+    securitySealHash: 'ESTSB-SEAL-A0932F84',
   },
   {
     id: 'TX-4401-2098',
     sourceAccount: 'ACC-USER-003',
     targetAccount: 'ACC-EXT-STORE',
-    amountMinor: 8990, // 89.90 €
+    amountMinor: 8990, // 89.90 $
     direction: 'DEBIT',
     status: 'SUCCESS',
     reason: 'Apple Store Opéra - Équipement Pro',
@@ -76,13 +75,13 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     category: 'shopping',
     idempotencyKey: 'ff891024-3401-44bb-8710-aa9481029482',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-F9812A40',
+    securitySealHash: 'ESTSB-SEAL-F9812A40',
   },
   {
     id: 'TX-3309-1823',
     sourceAccount: 'ACC-ADMIN-004',
     targetAccount: 'ACC-USER-003',
-    amountMinor: 25000, // 250.00 €
+    amountMinor: 25000, // 250.00 $
     direction: 'CREDIT',
     status: 'SUCCESS',
     reason: 'Intérêts Trésorerie Privée OmniPay',
@@ -92,13 +91,13 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     category: 'investment',
     idempotencyKey: '88204910-4491-49fa-9912-ab7482019482',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-C9182048',
+    securitySealHash: 'ESTSB-SEAL-C9182048',
   },
   {
     id: 'TX-2210-9482',
     sourceAccount: 'ACC-USER-003',
     targetAccount: 'ACC-EXT-BIO',
-    amountMinor: 6450, // 64.50 €
+    amountMinor: 6450, // 64.50 $
     direction: 'DEBIT',
     status: 'SUCCESS',
     reason: 'Courses Bio & Terroir Marché Central',
@@ -108,7 +107,7 @@ const FALLBACK_TRANSACTIONS: Transaction[] = [
     category: 'groceries',
     idempotencyKey: '44810294-8192-411a-8820-cc7482019482',
     feeMinor: 0,
-    securitySealHash: 'ESTC-SEAL-D7192840',
+    securitySealHash: 'ESTSB-SEAL-D7192840',
   },
 ];
 
@@ -126,7 +125,7 @@ function inferCategory(reason: string, counterparty: string): TransactionCategor
 export async function fetchTransactionsApi(): Promise<Transaction[]> {
   const token = useAuthStore.getState().session?.token;
   const currentUsername = useAuthStore.getState().session?.username || 'user';
-  const currentUserAccount = 'ACC-USER-003';
+  const currentUserAccount = accountIdForUsername(currentUsername);
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -165,9 +164,9 @@ export async function fetchTransactionsApi(): Promise<Transaction[]> {
             counterpartyName,
             counterpartyIban,
             category: inferCategory(reason, counterpartyName),
-            idempotencyKey: crypto.randomUUID(),
+            idempotencyKey: uuid(),
             feeMinor: 0,
-            securitySealHash: `ESTC-SEAL-${item.id.slice(0, 8).toUpperCase()}`,
+            securitySealHash: `ESTSB-SEAL-${item.id.slice(0, 8).toUpperCase()}`,
           };
         });
       }

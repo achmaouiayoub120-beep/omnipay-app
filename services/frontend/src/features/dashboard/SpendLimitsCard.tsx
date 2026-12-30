@@ -1,5 +1,6 @@
 import { formatMinorToCurrency } from '@/shared/lib/money';
 import { Gauge, ShieldWarning } from '@phosphor-icons/react';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 export interface SpendLimitsCardProps {
   spentMinor: number;
@@ -7,6 +8,7 @@ export interface SpendLimitsCardProps {
 }
 
 export function SpendLimitsCard({ spentMinor, limitMinor }: SpendLimitsCardProps) {
+  const { t } = useI18n();
   const safeLimit = Math.max(1, limitMinor);
   const percent = Math.min(100, Math.round((spentMinor / safeLimit) * 100));
   const isHigh = percent >= 80;
@@ -17,10 +19,10 @@ export function SpendLimitsCard({ spentMinor, limitMinor }: SpendLimitsCardProps
         <div>
           <h4 className="title-4 text-platinum-50 flex items-center gap-2">
             <Gauge className="h-4 w-4 text-gold-400 shrink-0" />
-            <span>Plafond de paiement mensuel</span>
+            <span>{t('Plafond de paiement mensuel', 'Monthly spending limit')}</span>
           </h4>
           <p className="caption-5 text-platinum-400 mt-0.5">
-            Reste disponible :{' '}
+            {t('Reste disponible :', 'Remaining available:')}{' '}
             <span className="font-mono tabular-nums text-platinum-200">
               {formatMinorToCurrency(Math.max(0, limitMinor - spentMinor))}
             </span>
@@ -42,14 +44,14 @@ export function SpendLimitsCard({ spentMinor, limitMinor }: SpendLimitsCardProps
       </div>
 
       <div className="flex justify-between items-center caption-5 text-platinum-500 font-mono tabular-nums">
-        <span>Utilisé : {formatMinorToCurrency(spentMinor)}</span>
-        <span>Max : {formatMinorToCurrency(limitMinor)}</span>
+        <span>{t('Utilisé :', 'Used:')} {formatMinorToCurrency(spentMinor)}</span>
+        <span>{t('Max :', 'Max:')} {formatMinorToCurrency(limitMinor)}</span>
       </div>
 
       {isHigh && (
         <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-500 caption-4 flex items-center gap-2">
           <ShieldWarning className="h-4 w-4 shrink-0" />
-          <span>Seuil d’alerte atteint (80% du plafond mensuel utilisé).</span>
+          <span>{t('Seuil d’alerte atteint (80% du plafond mensuel utilisé).', 'Alert threshold reached (80% of monthly limit used).')}</span>
         </div>
       )}
     </div>

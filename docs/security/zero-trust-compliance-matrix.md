@@ -7,7 +7,7 @@ Légende : ✅ implémenté et vérifiable dans le dépôt · 🟡 partiel ou li
 
 | Pilier | Objectif | Contrôles ✅ | 🟡 | 🔲 |
 |---|---|:-:|:-:|:-:|
-| 1. Micro-segmentation réseau | Aucun flux non déclaré | 6 | 0 | 0 |
+| 1. Micro-segmentation réseau | Aucun flux non déclaré | 5 | 1 | 0 |
 | 2. Chiffrement et données | Aucun secret statique, données protégées | 4 | 2 | 1 |
 | 3. Identité et moindre privilège | Chaque composant n'a que ses droits | 5 | 1 | 0 |
 | 4. Surveillance runtime | Voir tout comportement anormal | 4 | 1 | 0 |
@@ -23,7 +23,7 @@ Légende : ✅ implémenté et vérifiable dans le dépôt · 🟡 partiel ou li
 | 1.3 | `notification` ne peut pas joindre PostgreSQL ; pas de sortie Internet | idem (test B et C du script) | idem | ✅ |
 | 1.4 | Isolation dev / recette / prod | un namespace par environnement, PSS `restricted`, quotas, états Terraform séparés | `infra/terraform/envs/*`, `kubectl get ns --show-labels` | ✅ |
 | 1.5 | Pods applicatifs sans accès à Vault | egress deny-all dans `omnipay-*` : aucun chemin vers `vault.vault.svc` ; seul ESO (`external-secrets`) parle à Vault | `kubectl exec` d'un pod de test vers `vault.vault:8200` → timeout | ✅ |
-| 1.6 | Restriction des entrées vers le namespace `vault` | `infra/network-policies/vault-restrict.yaml` : seul `external-secrets` et le CIDR administrateur (UI NodePort 30006, `externalTrafficPolicy: Local`) atteignent le port 8200 ; application par `infra/vault/apply-vault-network-policy.sh/.ps1` | `./infra/scripts/test-vault-network-policy.sh` (A et B bloqués, C autorisé) | ✅ |
+| 1.6 | Restriction des entrées vers le namespace `vault` | `infra/network-policies/vault-restrict.yaml` : seul `external-secrets` et le CIDR administrateur (UI NodePort 30006, `externalTrafficPolicy: Local`) atteignent le port 8200 ; application par `infra/vault/apply-vault-network-policy.sh/.ps1` | `./infra/scripts/test-vault-network-policy.sh` (A et B bloqués, C autorisé) | 🟡 |
 
 > 1.6 : politique écrite et `helm template` du chart validé ; **le test `test-vault-network-policy.sh` reste à exécuter sur le cluster** et sa sortie à joindre aux preuves. Le CIDR administrateur par défaut (`192.168.56.0/24`) est à adapter à votre réseau.
 
@@ -52,7 +52,7 @@ Légende : ✅ implémenté et vérifiable dans le dépôt · 🟡 partiel ou li
 | 3.5 | RBAC restreint | non audité dans ce lot (pas de Role/RoleBinding applicatifs livrés) | — | 🟡 |
 | 3.6 | ServiceAccount dédié par microservice, `automountServiceAccountToken: false` | chart Helm : `templates/serviceaccount.yaml` crée `omnipay-auth`, `omnipay-transaction`, `omnipay-notification`, `omnipay-frontend` ; les Deployments les référencent avec `automountServiceAccountToken: false` (valeurs `serviceAccount.*`) | `helm template omnipay helm/omnipay -f helm/omnipay/values-<env>.yaml` : 4 ServiceAccount et 4 `serviceAccountName` par environnement ; `kubectl get sa -n omnipay-dev` | ✅ |
 
-> 3.6 : vérifié par rendu Helm pour dev, recette et prod ; non déployé sur cluster dans ce lot. Aucun service n'appelle l'API Kubernetes, le jeton n'a donc pas besoin d'être monté ; la règle Falco 2 reste en filet si un jeton venait à l'être.
+> 3.6 : vérifié par rendu Helm pour dev, recette et prod ; les 4 ServiceAccount ont été créés sur une VM K3s de test (`omnipay-dev`), l'application n'y est pas déployée. Aucun service n'appelle l'API Kubernetes, le jeton n'a donc pas besoin d'être monté ; la règle Falco 2 reste en filet si un jeton venait à l'être.
 
 ## Pilier 4 — Surveillance runtime
 

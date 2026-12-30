@@ -9,8 +9,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.omnipay.auth.AuthService.RegisterRequest;
+import com.omnipay.auth.AuthService.RegisterResponse;
+import jakarta.servlet.http.HttpServletRequest;
 
 /** Authentification : identifiants verifies dans la table users, jeton JWT signe avec les roles RBAC. */
 @RestController
@@ -23,19 +28,37 @@ public class AuthController {
                                 List<String> roles, long expiresAt) { }
 
     private final AuthService authService;
+    private final AuthRateLimiter rateLimiter;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, AuthRateLimiter rateLimiter) {
         this.authService = authService;
+        this.rateLimiter = rateLimiter;
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest request) {
-        if (isBlank(request.username()) || isBlank(request.password())) {
+    public LoginResponse login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        rateLimiter.checkAllowed("login:" + clientIp(httpRequest));
+        if (request == null || isBlank(request.username()) || isBlank(request.password())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "username and password are required");
         }
         AuthService.Session session = authService.login(request.username(), request.password());
         return new LoginResponse(session.token(), "Bearer", "SUCCESS", session.username(), session.roles(),
                 session.expiresAt().getEpochSecond());
+    }
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public RegisterResponse register(@RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
+        rateLimiter.checkAllowed("register:" + clientIp(httpRequest));
+        return authService.register(request);
+    }
+
+    private static String clientIp(HttpServletRequest req) {
+        String forwarded = req.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return req.getRemoteAddr();
     }
 
     /** Renvoie les claims du jeton une fois signature, emetteur et expiration verifies (401 sinon). */

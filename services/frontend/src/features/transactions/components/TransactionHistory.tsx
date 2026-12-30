@@ -16,19 +16,20 @@ import { TransactionDrawer } from './TransactionDrawer';
 import { CsvExportButton } from './CsvExportButton';
 import { Transaction, TransactionCategory } from '../transactions.types';
 import { Card, Skeleton, Button } from '@/shared/ui';
-
-const CATEGORIES: { key: TransactionCategory | 'ALL'; label: string }[] = [
-  { key: 'ALL', label: 'Toutes les catégories' },
-  { key: 'transfer', label: 'Virements' },
-  { key: 'salary', label: 'Salaires' },
-  { key: 'shopping', label: 'Achats' },
-  { key: 'services', label: 'Services' },
-  { key: 'dining', label: 'Restaurants' },
-  { key: 'groceries', label: 'Alimentation' },
-  { key: 'investment', label: 'Épargne' },
-];
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 export const TransactionHistory: React.FC = () => {
+  const { locale, t } = useI18n();
+  const categories: { key: TransactionCategory | 'ALL'; label: string }[] = [
+    { key: 'ALL', label: t('Toutes les catégories', 'All categories') },
+    { key: 'transfer', label: t('Virements', 'Transfers') },
+    { key: 'salary', label: t('Salaires', 'Salaries') },
+    { key: 'shopping', label: t('Achats', 'Shopping') },
+    { key: 'services', label: t('Services', 'Services') },
+    { key: 'dining', label: t('Restaurants', 'Dining') },
+    { key: 'groceries', label: t('Alimentation', 'Groceries') },
+    { key: 'investment', label: t('Épargne', 'Savings') },
+  ];
   const {
     transactions,
     isLoading,
@@ -75,16 +76,16 @@ export const TransactionHistory: React.FC = () => {
       const itemDate = new Date(item.createdAt);
       const itemDateStr = itemDate.toDateString();
 
-      let label = itemDate.toLocaleDateString('fr-FR', {
+      let label = itemDate.toLocaleDateString(locale, {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
       });
 
       if (itemDateStr === todayStr) {
-        label = "Aujourd'hui";
+        label = t("Aujourd'hui", 'Today');
       } else if (itemDateStr === yesterdayStr) {
-        label = 'Hier';
+        label = t('Hier', 'Yesterday');
       }
 
       if (!groups[label]) {
@@ -105,10 +106,13 @@ export const TransactionHistory: React.FC = () => {
         <div>
           <h2 className="heading-6 text-platinum-50 flex items-center gap-2.5">
             <Receipt className="w-5 h-5 text-gold-400 shrink-0" />
-            <span>Historique des opérations</span>
+            <span>{t('Historique des opérations', 'Transaction history')}</span>
           </h2>
           <p className="caption-2 text-platinum-400 mt-1">
-            Registre auditable en temps réel avec filtrage intelligent et export certifié.
+            {t(
+              'Registre auditable en temps réel avec filtrage intelligent et export certifié.',
+              'Real-time auditable ledger with smart filtering and certified export.'
+            )}
           </p>
         </div>
 
@@ -118,8 +122,8 @@ export const TransactionHistory: React.FC = () => {
             variant="secondary"
             size="iconSm"
             onClick={() => loadTransactions()}
-            title="Rafraîchir les opérations"
-            aria-label="Rafraîchir les opérations"
+            title={t('Rafraîchir les opérations', 'Refresh transactions')}
+            aria-label={t('Rafraîchir les opérations', 'Refresh transactions')}
           >
             <ArrowsClockwise className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
           </Button>
@@ -142,7 +146,7 @@ export const TransactionHistory: React.FC = () => {
                   : 'text-platinum-400 hover:text-platinum-50'
               }`}
             >
-              Toutes ({transactions.length})
+              {t('Toutes', 'All')} ({transactions.length})
             </button>
             <button
               type="button"
@@ -154,7 +158,7 @@ export const TransactionHistory: React.FC = () => {
               }`}
             >
               <ArrowDownLeft className="w-3.5 h-3.5 text-crimson-500" />
-              <span>Débits</span>
+              <span>{t('Débits', 'Debits')}</span>
             </button>
             <button
               type="button"
@@ -166,20 +170,20 @@ export const TransactionHistory: React.FC = () => {
               }`}
             >
               <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Crédits</span>
+              <span>{t('Crédits', 'Credits')}</span>
             </button>
           </div>
 
           {/* Search Input */}
           <div className="relative flex-1 max-w-md">
             <label htmlFor={searchInputId} className="sr-only">
-              Rechercher une opération
+              {t('Rechercher une opération', 'Search transaction')}
             </label>
             <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-platinum-400 pointer-events-none" />
             <input
               id={searchInputId}
               type="text"
-              placeholder="Rechercher par bénéficiaire, motif, référence..."
+              placeholder={t('Rechercher par bénéficiaire, motif, référence...', 'Search by beneficiary, reason, reference...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-10 bg-obsidian-950 border border-obsidian-700 rounded-lg pl-10 pr-4 body-6 text-platinum-50 placeholder-platinum-500 focus:outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400 transition-colors"
@@ -191,9 +195,9 @@ export const TransactionHistory: React.FC = () => {
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <span className="caption-4 text-platinum-400 shrink-0 flex items-center gap-1.5 mr-1">
             <Funnel className="w-3.5 h-3.5" />
-            <span>Catégorie</span>
+            <span>{t('Catégorie', 'Category')}</span>
           </span>
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const isSelected = selectedCategory === cat.key;
             return (
               <button
@@ -223,9 +227,9 @@ export const TransactionHistory: React.FC = () => {
       ) : filtered.length === 0 ? (
         <Card variant="flat" className="text-center py-12 space-y-2">
           <Stack className="w-10 h-10 mx-auto text-platinum-500" />
-          <h4 className="title-4 text-platinum-50 font-semibold">Aucune opération trouvée</h4>
+          <h4 className="title-4 text-platinum-50 font-semibold">{t('Aucune opération trouvée', 'No transactions found')}</h4>
           <p className="caption-2 text-platinum-400 max-w-sm mx-auto">
-            Aucune transaction ne correspond à vos critères de recherche actuels.
+            {t('Aucune transaction ne correspond à vos critères de recherche actuels.', 'No transactions match your current filter criteria.')}
           </p>
         </Card>
       ) : (
@@ -254,11 +258,11 @@ export const TransactionHistory: React.FC = () => {
       {filtered.length > pageSize && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-obsidian-900 border border-obsidian-700/80 rounded-xl caption-4">
           <span className="text-platinum-400 tabular-nums">
-            Affichage de{' '}
+            {t('Affichage de', 'Showing')}{' '}
             <strong className="text-platinum-50">
-              {startIndex + 1} à {Math.min(startIndex + pageSize, filtered.length)}
+              {startIndex + 1} {t('à', 'to')} {Math.min(startIndex + pageSize, filtered.length)}
             </strong>{' '}
-            sur <strong className="text-platinum-50">{filtered.length}</strong> opérations
+            {t('sur', 'of')} <strong className="text-platinum-50">{filtered.length}</strong> {t('opérations', 'transactions')}
           </span>
 
           <div className="flex items-center gap-2">
@@ -270,7 +274,7 @@ export const TransactionHistory: React.FC = () => {
               disabled={validCurrentPage <= 1}
             >
               <CaretLeft className="w-3.5 h-3.5" />
-              <span>Précédent</span>
+              <span>{t('Précédent', 'Previous')}</span>
             </Button>
 
             <span className="px-2 font-mono tabular-nums text-platinum-400">
@@ -284,7 +288,7 @@ export const TransactionHistory: React.FC = () => {
               onClick={() => setCurrentPage(Math.min(totalPages, validCurrentPage + 1))}
               disabled={validCurrentPage >= totalPages}
             >
-              <span>Suivant</span>
+              <span>{t('Suivant', 'Next')}</span>
               <CaretRight className="w-3.5 h-3.5" />
             </Button>
           </div>

@@ -3,25 +3,29 @@ import { ArrowLeft, ArrowRight, Lightning, ShieldWarning, Check } from '@phospho
 import { useTransferStore } from '../transfers.store';
 import { formatMinorToCurrency, parseInputToMinor } from '../../../shared/lib/money';
 import { maskIban } from '../../../shared/lib/iban';
+import { useAccountsStore } from '../../accounts/accounts.store';
 import { Button } from '@/shared/ui';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
-// Solde compte utilisateur principal (ACC-USER-003): 14 250,00 €
-const CURRENT_BALANCE_MINOR = 1425000;
-const DAILY_LIMIT_MINOR = 500000; // 5 000,00 €
+const DAILY_LIMIT_MINOR = 500000; // 5 000,00 $
 
 export const StepAmount: React.FC = () => {
+  const { t } = useI18n();
   const { draft, setAmountMinor, setReason, setInstant, setStep } = useTransferStore();
   const [inputValue, setInputValue] = useState(
     draft.amountMinor > 0 ? (draft.amountMinor / 100).toFixed(2) : ''
   );
   const [error, setError] = useState<string | null>(null);
+  // Solde réel du compte connecté (GET /api/transactions/accounts/me), relu après chaque virement.
+  const availableMinor = useAccountsStore((st) => st.accounts[0]?.balanceMinor);
 
   const amountInputId = useId();
   const reasonInputId = useId();
 
   const currentAmountMinor = draft.amountMinor;
-  const projectedBalanceMinor = CURRENT_BALANCE_MINOR - currentAmountMinor;
-  const isOverBalance = projectedBalanceMinor < 0;
+  const projectedBalanceMinor = availableMinor === undefined ? undefined : availableMinor - currentAmountMinor;
+  // Simple avertissement : le serveur reste l'autorité (il répond HTTP 422 et le toast rouge détaille le solde).
+  const isOverBalance = projectedBalanceMinor !== undefined && projectedBalanceMinor < 0;
   const isOverDailyLimit = currentAmountMinor > DAILY_LIMIT_MINOR;
 
   const handleInputChange = (raw: string) => {
@@ -31,24 +35,27 @@ export const StepAmount: React.FC = () => {
     const minor = parseInputToMinor(sanitized);
     setAmountMinor(minor);
 
-    if (minor > CURRENT_BALANCE_MINOR) {
-      setError('Le montant dépasse le solde disponible sur ce compte.');
-    } else if (minor > DAILY_LIMIT_MINOR) {
-      setError('Le montant dépasse le plafond journalier autorisé (5 000,00 €).');
+    if (minor > DAILY_LIMIT_MINOR) {
+      setError(
+        t(
+          'Le montant dépasse le plafond journalier autorisé (5 000,00 $).',
+          'Amount exceeds the authorized daily limit ($5,000.00).'
+        )
+      );
     } else {
       setError(null);
     }
   };
 
   const handleAddPreset = (addMinor: number) => {
-    const nextMinor = Math.min(CURRENT_BALANCE_MINOR, currentAmountMinor + addMinor);
+    const nextMinor = Math.min(availableMinor ?? Number.MAX_SAFE_INTEGER, currentAmountMinor + addMinor);
     setAmountMinor(nextMinor);
     setInputValue((nextMinor / 100).toFixed(2));
     setError(null);
   };
 
   const handleSetMax = () => {
-    const maxMinor = Math.min(CURRENT_BALANCE_MINOR, DAILY_LIMIT_MINOR);
+    const maxMinor = Math.min(availableMinor ?? DAILY_LIMIT_MINOR, DAILY_LIMIT_MINOR);
     setAmountMinor(maxMinor);
     setInputValue((maxMinor / 100).toFixed(2));
     setError(null);
@@ -56,15 +63,11 @@ export const StepAmount: React.FC = () => {
 
   const handleNext = () => {
     if (currentAmountMinor <= 0) {
-      setError('Veuillez saisir un montant supérieur à 0,00 €.');
-      return;
-    }
-    if (isOverBalance) {
-      setError('Solde disponible insuffisant pour ce virement.');
+      setError(t('Veuillez saisir un montant supérieur à 0,00 $.', 'Please enter an amount greater than $0.00.'));
       return;
     }
     if (isOverDailyLimit) {
-      setError('Plafond journalier dépassé (5 000,00 € max).');
+      setError(t('Plafond journalier dépassé (5 000,00 $ max).', 'Daily limit exceeded ($5,000.00 max).'));
       return;
     }
     setStep('review');
@@ -93,7 +96,7 @@ export const StepAmount: React.FC = () => {
             onClick={() => setStep('beneficiary')}
             className="caption-3 text-gold-400 hover:underline shrink-0 cursor-pointer"
           >
-            Modifier
+            {t('Modifier', 'Change')}
           </button>
         </div>
       )}
@@ -101,7 +104,7 @@ export const StepAmount: React.FC = () => {
       {/* Amount input block */}
       <div className="bg-obsidian-950/70 border border-obsidian-700/80 rounded-xl p-6 text-center space-y-5">
         <label htmlFor={amountInputId} className="block caption-3 text-platinum-400">
-          Montant du virement
+          {t('Montant du virement', 'Transfer amount')}
         </label>
 
         <div className="relative inline-flex items-center justify-center max-w-full">
@@ -115,7 +118,7 @@ export const StepAmount: React.FC = () => {
             className="w-56 sm:w-72 bg-transparent text-center heading-3 sm:heading-2 font-mono tabular-nums text-platinum-50 focus:outline-none placeholder-platinum-500"
             autoFocus
           />
-          <span className="heading-4 text-gold-400 ml-2">€</span>
+          <span className="heading-4 text-gold-400 ml-2">$</span>
         </div>
 
         {/* Quick add chips */}
@@ -125,47 +128,47 @@ export const StepAmount: React.FC = () => {
             onClick={() => handleAddPreset(5000)}
             className="px-3 py-1.5 rounded-lg caption-4 bg-obsidian-900 border border-obsidian-700 text-platinum-200 hover:border-gold-400/50 hover:text-platinum-50 transition-colors duration-300 active:scale-[0.98] cursor-pointer"
           >
-            +50 €
+            +50 $
           </button>
           <button
             type="button"
             onClick={() => handleAddPreset(10000)}
             className="px-3 py-1.5 rounded-lg caption-4 bg-obsidian-900 border border-obsidian-700 text-platinum-200 hover:border-gold-400/50 hover:text-platinum-50 transition-colors duration-300 active:scale-[0.98] cursor-pointer"
           >
-            +100 €
+            +100 $
           </button>
           <button
             type="button"
             onClick={() => handleAddPreset(25000)}
             className="px-3 py-1.5 rounded-lg caption-4 bg-obsidian-900 border border-obsidian-700 text-platinum-200 hover:border-gold-400/50 hover:text-platinum-50 transition-colors duration-300 active:scale-[0.98] cursor-pointer"
           >
-            +250 €
+            +250 $
           </button>
           <button
             type="button"
             onClick={handleSetMax}
             className="px-3 py-1.5 rounded-lg caption-3 bg-gold-400/10 border border-gold-400/35 text-gold-400 hover:bg-gold-400/20 transition-colors duration-300 active:scale-[0.98] cursor-pointer"
           >
-            Solde max
+            {t('Solde max', 'Max balance')}
           </button>
         </div>
 
         {/* Balance metrics */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-obsidian-700/60 text-left">
           <div className="p-3 bg-obsidian-900 rounded-lg border border-obsidian-700/70">
-            <span className="caption-5 text-platinum-400 block">Solde disponible</span>
+            <span className="caption-5 text-platinum-400 block">{t('Solde disponible', 'Available balance')}</span>
             <span className="caption-3 font-mono tabular-nums text-platinum-50 mt-0.5 block">
-              {formatMinorToCurrency(CURRENT_BALANCE_MINOR)}
+              {availableMinor === undefined ? '—' : formatMinorToCurrency(availableMinor)}
             </span>
           </div>
           <div className="p-3 bg-obsidian-900 rounded-lg border border-obsidian-700/70">
-            <span className="caption-5 text-platinum-400 block">Solde après opération</span>
+            <span className="caption-5 text-platinum-400 block">{t('Solde après opération', 'Balance after transfer')}</span>
             <span
               className={`caption-3 font-mono tabular-nums mt-0.5 block ${
                 isOverBalance ? 'text-crimson-500' : 'text-emerald-500'
               }`}
             >
-              {formatMinorToCurrency(projectedBalanceMinor)}
+              {projectedBalanceMinor === undefined ? '—' : formatMinorToCurrency(projectedBalanceMinor)}
             </span>
           </div>
         </div>
@@ -175,17 +178,17 @@ export const StepAmount: React.FC = () => {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <label htmlFor={reasonInputId} className="block caption-3 text-platinum-200">
-            Motif ou référence du virement (facultatif)
+            {t('Motif ou référence du virement (facultatif)', 'Transfer reason or reference (optional)')}
           </label>
           <span className="caption-5 text-platinum-500 font-mono tabular-nums">
-            {draft.reason.length}/140 car.
+            {draft.reason.length}/140 {t('car.', 'chars')}
           </span>
         </div>
         <input
           id={reasonInputId}
           type="text"
           maxLength={140}
-          placeholder="Ex. Loyer Décembre, Facture #4102, Remboursement restaurant"
+          placeholder={t('Ex. Loyer Décembre, Facture #4102, Remboursement restaurant', 'E.g. Rent December, Invoice #4102, Dinner split')}
           value={draft.reason}
           onChange={(e) => setReason(e.target.value)}
           className="w-full h-10 bg-obsidian-950 border border-obsidian-700 rounded-lg px-3.5 body-6 text-platinum-50 focus:outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400 transition-colors"
@@ -205,13 +208,13 @@ export const StepAmount: React.FC = () => {
           </div>
           <div>
             <div className="caption-3 text-platinum-50 flex flex-wrap items-center gap-2">
-              <span>Virement instantané SEPA (10 secondes)</span>
+              <span>{t('Virement instantané SEPA (10 secondes)', 'SEPA Instant transfer (10 seconds)')}</span>
               <span className="px-2 py-0.5 rounded-md text-xs bg-emerald-500/10 text-emerald-500 font-semibold border border-emerald-500/25">
-                0,00 € inclus
+                {t('0,00 $ inclus', '$0.00 included')}
               </span>
             </div>
             <div className="caption-5 text-platinum-400 mt-0.5">
-              Règlement immédiat 24h/24 avec confirmation de compensation TIPS.
+              {t('Règlement immédiat 24h/24 avec confirmation de compensation TIPS.', '24/7 immediate settlement with TIPS clearing confirmation.')}
             </div>
           </div>
         </div>
@@ -226,6 +229,13 @@ export const StepAmount: React.FC = () => {
           {draft.instant && <Check className="w-3.5 h-3.5" weight="bold" />}
         </div>
       </button>
+
+      {isOverBalance && !error && (
+        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-center gap-2 caption-4 text-amber-500" role="status">
+          <ShieldWarning className="w-4 h-4 shrink-0" />
+          <span>{t('Montant supérieur au solde disponible : le serveur refusera ce virement (HTTP 422).', 'Amount exceeds available balance: server will decline this transfer (HTTP 422).')}</span>
+        </div>
+      )}
 
       {/* Error display */}
       {error && (
@@ -244,7 +254,7 @@ export const StepAmount: React.FC = () => {
           onClick={() => setStep('beneficiary')}
         >
           <ArrowLeft className="w-4 h-4 shrink-0" />
-          <span>Retour aux bénéficiaires</span>
+          <span>{t('Retour aux bénéficiaires', 'Back to beneficiaries')}</span>
         </Button>
 
         <Button
@@ -252,9 +262,9 @@ export const StepAmount: React.FC = () => {
           variant="primary"
           size="md"
           onClick={handleNext}
-          disabled={currentAmountMinor <= 0 || isOverBalance || isOverDailyLimit}
+          disabled={currentAmountMinor <= 0 || isOverDailyLimit}
         >
-          <span>Vérifier le récapitulatif</span>
+          <span>{t('Vérifier le récapitulatif', 'Review transfer')}</span>
           <ArrowRight className="w-4 h-4 shrink-0" />
         </Button>
       </div>

@@ -61,7 +61,7 @@ if (Test-Path $ChangelogFile) {
 
 Write-Host "`n[4/4] Création du Tag Sémantique Git $Version..." -ForegroundColor Yellow
 $ReleaseMsg = @"
-Release officielle v1.0.0 — Néobanque OmniPay Zero-Trust (ESTC 2026)
+Release officielle v1.0.0 — Néobanque OmniPay Zero-Trust (EST-SB 2026)
 
 Livrables consolidés :
 - CI/CD DevSecOps 11 stages (Gitleaks, SonarQube, Trivy, Syft SBOM, Cosign, OWASP ZAP)

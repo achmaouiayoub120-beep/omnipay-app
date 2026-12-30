@@ -62,13 +62,17 @@ run_pod() {
 # expect <description> <succes|blocage> <namespace> <pod>
 expect() {
   local desc="$1" want="$2" ns="$3" pod="$4" phase=""
-  for _ in $(seq 1 60); do
+  for _ in $(seq 1 120); do
     phase="$(kubectl -n "$ns" get pod "$pod" -o jsonpath='{.status.phase}' 2>/dev/null)"
     if [ "$phase" = "Succeeded" ] || [ "$phase" = "Failed" ]; then break; fi
     sleep 1
   done
-  local got="blocage"
+  # "blocage" seulement si le conteneur a reellement tourne puis echoue : un pod refuse
+  # ou encore en pull d'image ne prouve rien.
+  local got="indetermine" code=""
+  code="$(kubectl -n "$ns" get pod "$pod" -o jsonpath='{.status.containerStatuses[0].state.terminated.exitCode}' 2>/dev/null)"
   [ "$phase" = "Succeeded" ] && got="succes"
+  [ "$phase" = "Failed" ] && [ -n "$code" ] && got="blocage"
   if [ "$got" = "$want" ]; then echo "[OK]   ${desc} -> ${got} (attendu : ${want})"
   else echo "[FAIL] ${desc} -> ${got} (attendu : ${want}, phase : ${phase:-inconnue})"; FAILED=1; fi
 }

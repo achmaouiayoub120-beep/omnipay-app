@@ -1,5 +1,5 @@
 # 🚨 Protocole de Test de Reproductibilité & Disaster Recovery ("Zero to Hero")
-## Projet : OmniPay Zero-Trust (ESTC)
+## Projet : OmniPay Zero-Trust (EST-SB)
 ### Version : 1.0.0 — Semaine 4 (S4)
 **Auteurs :** Ayoub Achmaoui (P1 — Lead DevSecOps) & P3 (Lead Infrastructure)  
 **Date d'exécution :** `<à renseigner>`  
@@ -159,4 +159,4 @@ En cas de défaillance majeure en production, l'ingénieur d'astreinte SRE / Dev
 
 ---
 
-*Protocole à approuver par P1 (Lead DevSecOps) et P3 (Lead Infra) une fois le test exécuté et les résultats renseignés — ESTC 2026.*
+*Protocole à approuver par P1 (Lead DevSecOps) et P3 (Lead Infra) une fois le test exécuté et les résultats renseignés — EST-SB 2026.*

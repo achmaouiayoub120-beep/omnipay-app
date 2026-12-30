@@ -21,8 +21,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 class JwtTokenTest extends AbstractIntegrationTest {
 
@@ -37,7 +37,7 @@ class JwtTokenTest extends AbstractIntegrationTest {
 
     private String tokenOf(String username) throws Exception {
         String body = loginAs(username, "password").andReturn().getResponse().getContentAsString();
-        return mapper.readTree(body).get("token").asText();
+        return mapper.readTree(body).get("token").asString();
     }
 
     private String token(String issuer, Instant expiresAt) {
@@ -94,7 +94,7 @@ class JwtTokenTest extends AbstractIntegrationTest {
     void validateRejectsATamperedToken() throws Exception {
         String valid = tokenOf("user");
         JsonNode parts = mapper.valueToTree(valid.split("\\."));
-        String tampered = parts.get(0).asText() + "." + parts.get(1).asText() + "." + "A".repeat(parts.get(2).asText().length());
+        String tampered = parts.get(0).asString() + "." + parts.get(1).asString() + "." + "A".repeat(parts.get(2).asString().length());
         mockMvc.perform(get("/api/auth/validate").header("Authorization", "Bearer " + tampered))
                 .andExpect(status().isUnauthorized());
     }

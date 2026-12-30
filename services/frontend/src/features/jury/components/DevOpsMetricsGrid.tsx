@@ -9,12 +9,14 @@ import {
   ArrowSquareOut,
 } from '@phosphor-icons/react';
 import { DevSecOpsMetrics } from '../jury.types';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 interface DevOpsMetricsGridProps {
   metrics: DevSecOpsMetrics;
 }
 
 export const DevOpsMetricsGrid: React.FC<DevOpsMetricsGridProps> = ({ metrics }) => {
+  const { t } = useI18n();
   return (
     <div className="space-y-4">
       {/* Sincerity Banner (BFF or REPLAY) */}
@@ -27,12 +29,17 @@ export const DevOpsMetricsGrid: React.FC<DevOpsMetricsGridProps> = ({ metrics })
                 : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
             }`}
           >
-            {metrics.isReplay ? '● Replay certifié (cluster séparé)' : '● En direct du cluster K3s'}
+            {metrics.isReplay
+              ? t('● Replay certifié (cluster séparé)', '● Certified replay (isolated cluster)')
+              : t('● En direct du cluster K3s', '● Live from K3s cluster')}
           </span>
           <span className="caption-5 text-platinum-400">
             {metrics.isReplay
-              ? 'Télémétrie enregistrée lors du run officiel de qualification DevSecOps.'
-              : 'Flux temps réel connecté au BFF cluster.'}
+              ? t(
+                  'Télémétrie enregistrée lors du run officiel de qualification DevSecOps.',
+                  'Telemetry captured during official DevSecOps qualification run.'
+                )
+              : t('Flux temps réel connecté au BFF cluster.', 'Real-time stream connected to cluster BFF.')}
           </span>
         </div>
 
@@ -77,10 +84,10 @@ export const DevOpsMetricsGrid: React.FC<DevOpsMetricsGridProps> = ({ metrics })
             </span>
           </div>
           <div className="text-platinum-50 body-4">
-            Santé : {metrics.argoCd.healthStatus}
+            {t('Santé :', 'Health:')} {metrics.argoCd.healthStatus}
           </div>
           <div className="caption-5 text-platinum-400 font-mono">
-            Révision : {metrics.argoCd.revision}
+            {t('Révision :', 'Revision:')} {metrics.argoCd.revision}
           </div>
         </div>
 
@@ -117,11 +124,11 @@ export const DevOpsMetricsGrid: React.FC<DevOpsMetricsGridProps> = ({ metrics })
           <div className="flex items-center justify-between gap-1">
             <span className="caption-4 text-platinum-400">Kyverno & Cosign</span>
             <span className="text-xs font-semibold text-crimson-500 bg-crimson-500/10 px-2 py-0.5 rounded-md tabular-nums">
-              {metrics.kyverno.blockedCount} rejets
+              {metrics.kyverno.blockedCount} {t('rejets', 'blocked')}
             </span>
           </div>
           <div className="text-platinum-50 body-4 tabular-nums">
-            {metrics.kyverno.verifiedSignatureCount} signatures vérifiées
+            {metrics.kyverno.verifiedSignatureCount} {t('signatures vérifiées', 'verified signatures')}
           </div>
           <div className="caption-5 text-platinum-400 truncate font-mono">
             {metrics.kyverno.lastBlockedRule}
@@ -140,7 +147,7 @@ export const DevOpsMetricsGrid: React.FC<DevOpsMetricsGridProps> = ({ metrics })
             </span>
           </div>
           <div className="text-platinum-50 body-4 tabular-nums">
-            Alertes actives : {metrics.falco.alertsCount}
+            {t('Alertes actives :', 'Active alerts:')} {metrics.falco.alertsCount}
           </div>
           <div className="caption-5 text-platinum-400 truncate">
             {metrics.falco.lastEvent}
@@ -178,10 +185,10 @@ export const DevOpsMetricsGrid: React.FC<DevOpsMetricsGridProps> = ({ metrics })
             </span>
           </div>
           <div className="text-platinum-50 body-4 tabular-nums">
-            Budget restant : {metrics.slo.errorBudgetRemainingPercent}%
+            {t('Budget restant :', 'Error budget left:')} {metrics.slo.errorBudgetRemainingPercent}%
           </div>
           <div className="caption-5 text-platinum-400 tabular-nums">
-            Objectif : ≥ {metrics.slo.targetPercent}%
+            {t('Objectif :', 'Target:')} ≥ {metrics.slo.targetPercent}%
           </div>
         </div>
 

@@ -2,15 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { formatMinorToCurrency, parseInputToMinor, formatMinorToDecimal } from './money';
 
 describe('Financial Money Utilities (Cents / Minor Units)', () => {
-  it('formats minor units to French Euro currency string', () => {
-    const formatted = formatMinorToCurrency(1425000, 'EUR', 'fr-FR');
+  it('formats minor units to US Dollar currency string', () => {
+    const formatted = formatMinorToCurrency(1425000, 'USD', 'fr-FR');
     // Normalisation des espaces insécables
-    expect(formatted.replace(/\s/g, ' ')).toMatch(/14 250,00 €/);
+    expect(formatted.replace(/\s/g, ' ')).toMatch(/14 250,00 \$/);
   });
 
   it('formats minor units with zero cents correctly', () => {
-    const formatted = formatMinorToCurrency(50000, 'EUR', 'fr-FR');
-    expect(formatted.replace(/\s/g, ' ')).toMatch(/500,00 €/);
+    const formatted = formatMinorToCurrency(50000, 'USD', 'fr-FR');
+    expect(formatted.replace(/\s/g, ' ')).toMatch(/500,00 \$/);
   });
 
   it('parses user input strings to exact integer cents', () => {

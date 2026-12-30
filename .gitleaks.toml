@@ -14,7 +14,11 @@ paths = [
     '''target/''',
     '''\.git/''',
     '''docs/.*\.md$''',
-    '''tests/fixtures/'''
+    '''tests/fixtures/''',
+    '''node_modules/''',
+    '''storybook-static/''',
+    '''dist/''',
+    '''build/'''
 ]
 regexes = [
     '''AKIAIOSFODNN7EXAMPLE''',

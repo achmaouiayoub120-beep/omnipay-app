@@ -30,12 +30,15 @@ public class TransactionController {
 
     private final TransferService transfers;
     private final IdempotencyService idempotency;
+    private final NotificationClient notifications;
     private final boolean chaosEnabled;
 
     public TransactionController(TransferService transfers, IdempotencyService idempotency,
+                                 NotificationClient notifications,
                                  @Value("${omnipay.chaos.enabled:false}") boolean chaosEnabled) {
         this.transfers = transfers;
         this.idempotency = idempotency;
+        this.notifications = notifications;
         this.chaosEnabled = chaosEnabled;
     }
 
@@ -44,9 +47,31 @@ public class TransactionController {
     public TransferResponse transfer(@RequestBody TransferRequest request, Authentication auth,
                                      @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey,
                                      @RequestHeader(value = "X-Chaos-Fail", required = false) String chaos) {
-        injectFaultIfRequested(auth, chaos);
-        return idempotency.execute(auth.getName(), idempotencyKey,
-                () -> transfers.transfer(request, auth.getName(), hasRole(auth, "ROLE_ADMIN")));
+        try {
+            injectFaultIfRequested(auth, chaos);
+            TransferResponse response = idempotency.execute(auth.getName(), idempotencyKey,
+                    () -> transfers.transfer(request, auth.getName(), hasRole(auth, "ROLE_ADMIN")));
+            if ("SUCCESS".equals(response.status())) {
+                notifications.notifyTransferAsync(
+                        auth.getName(), request.targetAccount(), response.amount(), response.transactionId(), request.reason());
+            } else if ("IDEMPOTENT_REPLAY".equals(response.status())) {
+                notifications.notifyAlertAsync(
+                        auth.getName(),
+                        "IDEMPOTENCE",
+                        "Rejeu idempotent intercepté (aucun double débit) pour transaction " + response.transactionId());
+            }
+            return response;
+        } catch (ResponseStatusException ex) {
+            String category = ex.getStatusCode().value() == 500 ? "CHAOS / ROLLBACK" : "VIREMENT REJETÉ";
+            String amountLabel = (request != null && request.amount() != null) ? request.amount() + " $" : "montant inconnu";
+            String targetLabel = (request != null && request.targetAccount() != null) ? request.targetAccount() : "-";
+            notifications.notifyAlertAsync(
+                    auth != null ? auth.getName() : "system",
+                    category,
+                    "Opération bloquée (HTTP " + ex.getStatusCode().value() + " — " + ex.getReason()
+                            + ") | Montant : " + amountLabel + " | Cible : " + targetLabel);
+            throw ex;
+        }
     }
 
     @GetMapping

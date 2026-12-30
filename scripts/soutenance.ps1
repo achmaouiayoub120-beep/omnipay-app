@@ -20,6 +20,7 @@ param (
     [string]$Action = "start",
     [switch]$WithJenkins,
     [switch]$NoBuild,
+    [switch]$Rebuild,
     [switch]$OpenBrowser,
     [switch]$Clean,
     [int]$HealthTimeoutSec = 180
@@ -78,7 +79,36 @@ function Test-CommandExists {
     return $null -ne (Get-Command $Name -ErrorAction SilentlyContinue)
 }
 
+function Start-DockerDesktopIfNeeded {
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe"),
+        (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"),
+        (Join-Path ${env:ProgramFiles(x86)} "Docker\Docker\Docker Desktop.exe")
+    ) | Where-Object { $_ -and (Test-Path $_) }
+
+    $exe = $candidates | Select-Object -First 1
+    if (-not $exe) {
+        return $false
+    }
+
+    Write-Host "`n[DOCKER] Docker Desktop n'est pas encore actif. Démarrage automatique en cours..." -ForegroundColor Yellow
+    Start-Process -FilePath $exe | Out-Null
+
+    $deadline = (Get-Date).AddSeconds(90)
+    while ((Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 3
+        & docker info 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "  ✔ Docker Desktop est prêt." -ForegroundColor Green
+            return $true
+        }
+    }
+    return $false
+}
+
 function Get-ComposeRunner {
+    param([switch]$AutoStartDocker)
+
     if (-not (Test-CommandExists "docker")) {
         throw "Docker est introuvable dans le PATH. Installez Docker Desktop avant de lancer la stack complète."
     }
@@ -88,7 +118,13 @@ function Get-ComposeRunner {
     try {
         & docker info 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) {
-            throw "Le daemon Docker ne répond pas. Veuillez démarrer Docker Desktop puis relancer ce script (ou utilisez -Action frontend pour le mode démo sans Docker)."
+            $started = $false
+            if ($AutoStartDocker) {
+                $started = Start-DockerDesktopIfNeeded
+            }
+            if (-not $started) {
+                throw "Le daemon Docker ne répond pas. Veuillez démarrer Docker Desktop puis relancer ce script (ou utilisez Lancer-Demo-Frontend.bat / -Action frontend pour le mode démo sans Docker)."
+            }
         }
 
         & docker compose version 2>&1 | Out-Null
@@ -114,10 +150,16 @@ function Invoke-Compose {
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
+        [Environment]::SetEnvironmentVariable("DOCKER_BUILDKIT", "1", "Process")
+        [Environment]::SetEnvironmentVariable("COMPOSE_DOCKER_CLI_BUILD", "1", "Process")
+        $envArgs = @()
+        if (Test-Path $EnvFile) {
+            $envArgs = @("--env-file", $EnvFile)
+        }
         if ($Runner -eq "v2") {
-            & docker compose -f $File @ComposeArgs
+            & docker compose @envArgs -f $File @ComposeArgs
         } else {
-            & docker-compose -f $File @ComposeArgs
+            & docker-compose @envArgs -f $File @ComposeArgs
         }
         if ($LASTEXITCODE -ne 0) {
             throw "La commande Docker Compose a échoué (code $LASTEXITCODE)."
@@ -218,6 +260,75 @@ function Install-FrontendDependencies {
     }
 }
 
+$script:Ports = @{
+    Postgres     = 5432
+    Auth         = 8081
+    Transaction  = 8082
+    Notification = 8083
+    Frontend     = 8080
+    Jenkins      = 8088
+}
+
+function Test-PortInUse {
+    param([int]$Port)
+    $listeners = [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
+    return ($listeners | Where-Object { $_.Port -eq $Port } | Measure-Object).Count -gt 0
+}
+
+function Get-OmnipayContainerHostPort {
+    param([string]$ContainerName, [int]$ContainerPort)
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $running = & docker ps --filter "name=^${ContainerName}$" --filter "status=running" --format "{{.Names}}" 2>$null
+        if ($running -eq $ContainerName) {
+            $mapped = & docker port $ContainerName "$ContainerPort/tcp" 2>$null | Select-Object -First 1
+            if ($mapped -match ':(\d+)$') {
+                return [int]$Matches[1]
+            }
+        }
+    } catch {} finally {
+        $ErrorActionPreference = $prevPref
+    }
+    return $null
+}
+
+function Resolve-ServiceHostPorts {
+    Write-Host "`n[PORTS] Vérification de la disponibilité des ports hôtes..." -ForegroundColor Yellow
+    $defs = @(
+        @{ Key = "Postgres";     Container = "omnipay-postgres";     Internal = 5432; Default = 5432; FallbackStart = 5433; EnvVar = "POSTGRES_PORT";     Label = "PostgreSQL 16" },
+        @{ Key = "Auth";         Container = "omnipay-auth";         Internal = 8081; Default = 8081; FallbackStart = 8091; EnvVar = "AUTH_PORT";         Label = "Auth Service" },
+        @{ Key = "Transaction";  Container = "omnipay-transaction";  Internal = 8082; Default = 8082; FallbackStart = 8092; EnvVar = "TRANSACTION_PORT";  Label = "Transaction Service" },
+        @{ Key = "Notification"; Container = "omnipay-notification"; Internal = 8083; Default = 8083; FallbackStart = 8093; EnvVar = "NOTIFICATION_PORT"; Label = "Notification Service" },
+        @{ Key = "Frontend";     Container = "omnipay-frontend";     Internal = 8080; Default = 8080; FallbackStart = 8090; EnvVar = "FRONTEND_PORT";     Label = "Portail Web Frontend" }
+    )
+    if ($WithJenkins) {
+        $defs += @{ Key = "Jenkins"; Container = "omnipay-jenkins"; Internal = 8080; Default = 8088; FallbackStart = 8098; EnvVar = "JENKINS_PORT"; Label = "Jenkins CI/CD" }
+    }
+
+    $reserved = @()
+    foreach ($d in $defs) {
+        $existing = Get-OmnipayContainerHostPort -ContainerName $d.Container -ContainerPort $d.Internal
+        if ($existing) {
+            $chosen = $existing
+            Write-Host "  ✔ $($d.Label) déjà actif sur le port $chosen" -ForegroundColor Green
+        } elseif (-not (Test-PortInUse -Port $d.Default) -and ($reserved -notcontains $d.Default)) {
+            $chosen = $d.Default
+            Write-Host "  ✔ $($d.Label) -> port $chosen disponible" -ForegroundColor Green
+        } else {
+            $candidate = $d.FallbackStart
+            while ((Test-PortInUse -Port $candidate) -or ($reserved -contains $candidate)) {
+                $candidate++
+            }
+            $chosen = $candidate
+            Write-Host "  ⚠ Port $($d.Default) occupé sur Windows -> $($d.Label) basculé automatiquement sur le port $chosen" -ForegroundColor DarkYellow
+        }
+        $reserved += $chosen
+        $script:Ports[$d.Key] = $chosen
+        [Environment]::SetEnvironmentVariable($d.EnvVar, [string]$chosen, "Process")
+    }
+}
+
 function Test-HttpHealth {
     param([string]$Url)
     try {
@@ -232,14 +343,15 @@ function Wait-ForServicesHealth {
     param([int]$TimeoutSeconds)
     Write-Host "`n[HEALTHCHECK] Attente du démarrage des serveurs (timeout ${TimeoutSeconds}s)..." -ForegroundColor Yellow
 
+    $p = $script:Ports
     $targets = @(
-        @{ Name = "Auth Service (:8081)";         Url = "http://localhost:8081/api/auth/health" },
-        @{ Name = "Transaction Service (:8082)";  Url = "http://localhost:8082/api/transactions/health" },
-        @{ Name = "Notification Service (:8083)"; Url = "http://localhost:8083/api/notifications/health" },
-        @{ Name = "Portail Web Frontend (:8080)"; Url = "http://localhost:8080/health" }
+        @{ Name = "Auth Service (:$($p.Auth))";                 Url = "http://localhost:$($p.Auth)/api/auth/health" },
+        @{ Name = "Transaction Service (:$($p.Transaction))";   Url = "http://localhost:$($p.Transaction)/api/transactions/health" },
+        @{ Name = "Notification Service (:$($p.Notification))"; Url = "http://localhost:$($p.Notification)/api/notifications/health" },
+        @{ Name = "Portail Web Frontend (:$($p.Frontend))";     Url = "http://localhost:$($p.Frontend)/health" }
     )
     if ($WithJenkins) {
-        $targets += @{ Name = "Jenkins CI (:8088)"; Url = "http://localhost:8088/login" }
+        $targets += @{ Name = "Jenkins CI (:$($p.Jenkins))"; Url = "http://localhost:$($p.Jenkins)/login" }
     }
 
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
@@ -273,8 +385,16 @@ function Wait-ForServicesHealth {
 }
 
 function Show-SoutenanceSummary {
+    $p = $script:Ports
+    $uFront = ("http://localhost:{0}" -f $p.Frontend).PadRight(39)
+    $uAuth  = ("http://localhost:{0}" -f $p.Auth).PadRight(39)
+    $uTx    = ("http://localhost:{0}" -f $p.Transaction).PadRight(39)
+    $uNotif = ("http://localhost:{0}" -f $p.Notification).PadRight(39)
+    $uPg    = ("localhost:{0}" -f $p.Postgres).PadRight(39)
+    $uJenk  = ("http://localhost:{0}" -f $p.Jenkins).PadRight(39)
+
     $jenkinsRow = if ($WithJenkins) {
-        "`n║ Jenkins CI/CD (JCasC)           ║ http://localhost:8088                   ║ admin / AdminSecureOmniPay2026! ║"
+        "`n║ Jenkins CI/CD (JCasC)           ║ $uJenk ║ admin / AdminSecureOmniPay2026! ║"
     } else { "" }
 
     Write-Host @"
@@ -285,18 +405,19 @@ function Show-SoutenanceSummary {
 ╔═════════════════════════════════╦═════════════════════════════════════════╦═════════════════════════════════╗
 ║ Service                         ║ URL Locale                              ║ Détail / Santé                  ║
 ╠═════════════════════════════════╬═════════════════════════════════════════╬═════════════════════════════════╣
-║ Portail Web Bancaire (UI)       ║ http://localhost:8080                   ║ /health                         ║
-║ Auth Microservice (JWT)         ║ http://localhost:8081                   ║ /api/auth/health                ║
-║ Transaction Microservice        ║ http://localhost:8082                   ║ /api/transactions/health        ║
-║ Notification Microservice       ║ http://localhost:8083                   ║ /api/notifications/health       ║
-║ Base PostgreSQL 16              ║ localhost:5432                          ║ DB omnipay_db                   ║$jenkinsRow
+║ Portail Web Bancaire (UI)       ║ $uFront ║ /health                         ║
+║ Auth Microservice (JWT)         ║ $uAuth ║ /api/auth/health                ║
+║ Transaction Microservice        ║ $uTx ║ /api/transactions/health        ║
+║ Notification Microservice       ║ $uNotif ║ /api/notifications/health       ║
+║ Base PostgreSQL 16              ║ $uPg ║ DB omnipay_db                   ║$jenkinsRow
 ╚═════════════════════════════════╩═════════════════════════════════════════╩═════════════════════════════════╝
 
-Comptes de démonstration soutenance (mot de passe universel : password) :
-  • alice   (ROLE_USER)     — Compte client émetteur
-  • bob     (ROLE_USER)     — Bénéficiaire interne
-  • admin   (ROLE_ADMIN)    — Superviseur + Mode Jury (raccourci Ctrl+Shift+J)
-  • auditor (ROLE_AUDITOR)  — Auditeur conformité en lecture seule
+Comptes de démonstration soutenance :
+  • alice   (ROLE_USER)     — Compte client émetteur (mot de passe : alice-demo-pass)
+  • bob     (ROLE_USER)     — Bénéficiaire interne (mot de passe : bob-demo-pass)
+  • admin   (ROLE_ADMIN)    — Superviseur + Mode Jury (mot de passe : password)
+  • auditor (ROLE_AUDITOR)  — Auditeur conformité (mot de passe : password)
+  • user    (ROLE_USER)     — Compte standard (mot de passe : password)
 
 Raccourcis UI utiles devant le jury :
   • Ctrl+K / ⌘K      : Palette de commande & recherche rapide
@@ -328,7 +449,7 @@ try {
             Ensure-EnvFile
             Install-FrontendDependencies
 
-            $runner = Get-ComposeRunner
+            $runner = Get-ComposeRunner -AutoStartDocker
             Write-Host "`n[DOCKER] Construction des images applicatives OmniPay..." -ForegroundColor Yellow
             Invoke-Compose -Runner $runner -File $ComposeFile -ComposeArgs @("build")
 
@@ -342,11 +463,36 @@ try {
 
         "start" {
             Ensure-EnvFile
-            $runner = Get-ComposeRunner
+            $runner = Get-ComposeRunner -AutoStartDocker
+            Resolve-ServiceHostPorts
+
+            $requiredImages = @(
+                "omnipay/auth-service:local",
+                "omnipay/transaction-service:local",
+                "omnipay/notification-service:local",
+                "omnipay/frontend-service:local"
+            )
+            $allImagesExist = $true
+            $prevPrefImg = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
+            try {
+                foreach ($img in $requiredImages) {
+                    & docker image inspect $img 2>&1 | Out-Null
+                    if ($LASTEXITCODE -ne 0) {
+                        $allImagesExist = $false
+                        break
+                    }
+                }
+            } finally {
+                $ErrorActionPreference = $prevPrefImg
+            }
 
             $upArgs = @("up", "-d")
-            if (-not $NoBuild) {
+            if ($Rebuild -or (-not $NoBuild -and -not $allImagesExist)) {
                 $upArgs += "--build"
+            } elseif ($allImagesExist -and -not $NoBuild) {
+                Write-Host "`n[INFO] Images Docker locales déjà présentes -> démarrage rapide (--no-build). Utilisez -Rebuild pour recompiler." -ForegroundColor DarkCyan
+                $upArgs += "--no-build"
             }
 
             Write-Host "`n[START] Démarrage de la stack complète OmniPay Zero-Trust..." -ForegroundColor Yellow
@@ -354,14 +500,18 @@ try {
 
             if ($WithJenkins -and (Test-Path $JenkinsComposeFile)) {
                 Write-Host "`n[START] Démarrage de Jenkins CI/CD..." -ForegroundColor Yellow
-                Invoke-Compose -Runner $runner -File $JenkinsComposeFile -ComposeArgs $upArgs
+                $jArgs = if ($Rebuild) { @("up", "-d", "--build") } else { @("up", "-d") }
+                Invoke-Compose -Runner $runner -File $JenkinsComposeFile -ComposeArgs $jArgs
             }
 
             $null = Wait-ForServicesHealth -TimeoutSeconds $HealthTimeoutSec
             Show-SoutenanceSummary
 
             if ($OpenBrowser) {
-                Start-Process "http://localhost:8080"
+                Start-Process ("http://localhost:{0}" -f $script:Ports.Frontend)
+                if ($WithJenkins) {
+                    Start-Process ("http://localhost:{0}" -f $script:Ports.Jenkins)
+                }
             }
         }
 
@@ -396,12 +546,17 @@ try {
             }
 
             Write-Host "`n[STATUS] Vérification des endpoints locaux :" -ForegroundColor Yellow
+            $frontPort = Get-OmnipayContainerHostPort -ContainerName "omnipay-frontend" -ContainerPort 8080; if (-not $frontPort) { $frontPort = 8080 }
+            $authPort  = Get-OmnipayContainerHostPort -ContainerName "omnipay-auth" -ContainerPort 8081; if (-not $authPort) { $authPort = 8081 }
+            $txPort    = Get-OmnipayContainerHostPort -ContainerName "omnipay-transaction" -ContainerPort 8082; if (-not $txPort) { $txPort = 8082 }
+            $notifPort = Get-OmnipayContainerHostPort -ContainerName "omnipay-notification" -ContainerPort 8083; if (-not $notifPort) { $notifPort = 8083 }
+            $jenkPort  = Get-OmnipayContainerHostPort -ContainerName "omnipay-jenkins" -ContainerPort 8080; if (-not $jenkPort) { $jenkPort = 8088 }
             $probes = @(
-                @{ Label = "Frontend Nginx (:8080)";   Url = "http://localhost:8080/health" },
-                @{ Label = "Auth (:8081)";             Url = "http://localhost:8081/api/auth/health" },
-                @{ Label = "Transaction (:8082)";      Url = "http://localhost:8082/api/transactions/health" },
-                @{ Label = "Notification (:8083)";     Url = "http://localhost:8083/api/notifications/health" },
-                @{ Label = "Jenkins CI (:8088)";       Url = "http://localhost:8088/login" },
+                @{ Label = "Frontend Nginx (:$frontPort)";   Url = "http://localhost:$frontPort/health" },
+                @{ Label = "Auth (:$authPort)";             Url = "http://localhost:$authPort/api/auth/health" },
+                @{ Label = "Transaction (:$txPort)";      Url = "http://localhost:$txPort/api/transactions/health" },
+                @{ Label = "Notification (:$notifPort)";     Url = "http://localhost:$notifPort/api/notifications/health" },
+                @{ Label = "Jenkins CI (:$jenkPort)";       Url = "http://localhost:$jenkPort/login" },
                 @{ Label = "Frontend Vite (:3000)";    Url = "http://localhost:3000/" }
             )
             foreach ($p in $probes) {
@@ -459,7 +614,18 @@ try {
                 }
                 Write-Host "`n[FRONTEND] Lancement du serveur Vite sur http://localhost:3000 ..." -ForegroundColor Green
                 if ($OpenBrowser) {
-                    Start-Process "http://localhost:3000"
+                    Start-Job -ScriptBlock {
+                        for ($i = 0; $i -lt 30; $i++) {
+                            try {
+                                $r = Invoke-WebRequest -Uri "http://localhost:3000/" -TimeoutSec 1 -UseBasicParsing -ErrorAction Stop
+                                if ($r.StatusCode -ge 200) {
+                                    Start-Process "http://localhost:3000"
+                                    break
+                                }
+                            } catch {}
+                            Start-Sleep -Milliseconds 500
+                        }
+                    } | Out-Null
                 }
                 & npm run dev -- --port 3000
             } finally {

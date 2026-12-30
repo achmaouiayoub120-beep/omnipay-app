@@ -1,5 +1,5 @@
-# Fiche mémo oral — P2 (Amira Adolf)
-## Rôle : développement backend Spring Boot et lead frontend web — OmniPay Zero-Trust (ESTC 2026)
+# Fiche mémo oral — P2 (Amira Dolf)
+## Rôle : développement backend Spring Boot et lead frontend web — OmniPay Zero-Trust (EST-SB 2026)
 
 **Créneau : 06:00 → 12:00 (6 minutes).** Passage de relais reçu d'Ayoub (P1, fin à 06:00), relais donné à Aïcha (P3, à 12:00).
 Supports : slides 5 à 8 (`docs/soutenance/slides-soutenance-omnipay.md`), guide de démo `demos/demo-frontend-user-journey.md`.
@@ -18,7 +18,7 @@ $env:K6_BOB_PASSWORD   = Read-Host -MaskInput 'bob'
 ./tests/load/run-load-test.ps1 -Check                       # vérifie k6/Docker et la santé des services
 ```
 
-- Terminal prêt avec le lanceur k6 (une ligne à valider au moment voulu). Soldes à vérifier : alice **1 000,00 €**, bob **500,00 €** (sinon `docker compose down -v ; docker compose up -d`).
+- Terminal prêt avec le lanceur k6 (une ligne à valider au moment voulu). Soldes à vérifier : alice **1 000,00 $**, bob **500,00 $** (sinon `docker compose down -v ; docker compose up -d`).
 - Onglet 1 : portail sur la page de connexion. Onglet 2 (privé) : portail pour `bob`. Console jury fermée.
 - Avec Moad (P5) : Grafana/Tempo ouverts sur le tableau de bord des API ; confirmer l'origine du trafic.
 
@@ -29,8 +29,8 @@ $env:K6_BOB_PASSWORD   = Read-Host -MaskInput 'bob'
 | **06:00** | 0:15 | Reprise de parole : « Merci Ayoub. » Se présenter en une phrase | — |
 | 06:15 | 1:15 | **Discours d'architecture** (3 services, découplage, JWT stateless, résilience) | slides 5-6 |
 | 07:30 | 0:20 | Démo, scénario 1 : connexion `alice` (JWT décodé, rôles) | portail |
-| 07:50 | 1:00 | Scénario 2 : virement de 250 € alice → bob, soldes mis à jour sans recharger | portail |
-| 08:50 | 0:50 | Scénario 3 : virement de 10 000 € rejeté, HTTP 422, toast rouge | portail |
+| 07:50 | 1:00 | Scénario 2 : virement de 250 $ alice → bob, soldes mis à jour sans recharger | portail |
+| 08:50 | 0:50 | Scénario 3 : virement de 10 000 $ rejeté, HTTP 422, toast rouge | portail |
 | 09:40 | 1:00 | Scénario 4 : triple clic = une seule exécution, toasts jaunes | portail |
 | 10:40 | 0:20 | **Panne notification** (console jury) : le virement reste validé | console jury |
 | 11:00 | 0:30 | **Lancer k6 en arrière-plan** et l'annoncer | terminal |
@@ -41,9 +41,9 @@ Si tu prends du retard : coupe le scénario 1 (déjà montré par Ayoub si besoi
 
 ## 2. Script — discours d'architecture (06:00 → 07:30)
 
-> « Merci Ayoub. Je suis Amira Adolf, j'ai écrit le backend Spring Boot et le portail web d'OmniPay.
+> « Merci Ayoub. Je suis Amira Dolf, j'ai écrit le backend Spring Boot et le portail web d'OmniPay.
 >
-> Notre cœur bancaire est découpé en **trois microservices Spring Boot 3, Java 21**, chacun déployable seul.
+> Notre cœur bancaire est découpé en **trois microservices Spring Boot 4.0.11, Java 21**, chacun déployable seul.
 > **auth-service**, port 8081 : vérifie les identifiants en base avec BCrypt et émet un jeton **JWT signé, avec les rôles**.
 > **transaction-service**, port 8082 : les comptes, les virements et l'historique, dans PostgreSQL dont le schéma est versionné par Flyway.
 > **notification-service**, port 8083 : l'envoi de notifications, simulé par journalisation.
@@ -60,8 +60,8 @@ Si tu prends du retard : coupe le scénario 1 (déjà montré par Ayoub si besoi
 Suivre `demos/demo-frontend-user-journey.md`. Phrases d'appui, scénario par scénario :
 
 1. **Connexion (07:30).** « Je me connecte en alice. Le serveur me renvoie un vrai JWT ; le portail le décode juste pour l'afficher : algorithme HS256, rôle USER, expiration dans une heure. »
-2. **Virement nominal (07:50).** « Alice a 1 000 euros. J'envoie 250 euros à Bob. Toast vert avec l'identifiant de transaction. Sans recharger : 750 euros côté Alice, et dans l'autre onglet Bob est passé à 750 aussi. »
-3. **Rejet (08:50).** « Maintenant 10 000 euros. Le serveur répond 422, rien n'est débité, et le message est volontairement sobre : aucun détail interne ne sort du serveur. »
+2. **Virement nominal (07:50).** « Alice a 1 000 dollars. J'envoie 250 dollars à Bob. Toast vert avec l'identifiant de transaction. Sans recharger : 750 dollars côté Alice, et dans l'autre onglet Bob est passé à 750 aussi. »
+3. **Rejet (08:50).** « Maintenant 10 000 dollars. Le serveur répond 422, rien n'est débité, et le message est volontairement sobre : aucun détail interne ne sort du serveur. »
 4. **Idempotence (09:40).** « Je clique trois fois. Même clé d'idempotence, trois requêtes ; le serveur en exécute une, et rejoue la réponse pour les deux autres : toast jaune. Une seule ligne dans l'historique, un seul débit. »
 5. **Panne notification (10:40).** « Je coupe le service de notification, ici en simulation dans l'interface ; pour une vraie coupure, `docker compose stop notification-service`. Je refais un virement : il passe. Le paiement ne dépend pas de la notification. »
 
@@ -84,7 +84,7 @@ Gestes : toujours annoncer ce que tu cliques avant de cliquer ; laisser 2 second
 
 ## 5. Transition exacte vers Aïcha (11:50)
 
-> « Tout ce trafic circule dans un cluster qu'il faut protéger : je cède la parole à **Aïcha El Mahdaoui**, ingénieure Infrastructure et Sécurité Runtime, qui va vous montrer comment K3s, Vault et Falco isolent et surveillent ces flux. »
+> « Tout ce trafic circule dans un cluster qu'il faut protéger : je cède la parole à **Aicha El Mahdaoui**, étudiante Bachelor CSTC Infrastructure et Sécurité Runtime, qui va vous montrer comment K3s, Vault et Falco isolent et surveillent ces flux. »
 
 Rester sur l'écran du portail jusqu'à ce qu'Aïcha prenne la main. Ne pas arrêter k6.
 

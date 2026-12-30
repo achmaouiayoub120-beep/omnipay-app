@@ -1,5 +1,5 @@
 # 🚀 Guide Détaillé & Planning Opérationnel — Semaine 2 (S2)
-## Projet : OmniPay Zero-Trust (ESTC)
+## Projet : OmniPay Zero-Trust (EST-SB)
 ### Thème S2 : Pipeline Sécurisé DevSecOps, Supply Chain Zero-Trust, GitOps & Observabilité SLO
 
 ---
@@ -62,7 +62,7 @@ En Semaine 1, P1 a posé le socle de base (Jenkins JCasC, Gitleaks, checkout et 
 
 ---
 
-### ☕ P2 — Amir Adolf (Développeur Backend, Persistance & Packaging)
+### ☕ P2 — Amira Dolf (Développeur Backend, Persistance & Packaging)
 
 #### Contexte & Enjeux
 En Semaine 1, P2 a créé le squelette des microservices et exposé Actuator. En Semaine 2, l'application doit intégrer la persistance PostgreSQL avec gestion des schémas as code (Flyway), des sondes de disponibilité pour Kubernetes, et des configurations Helm adaptées à chaque environnement.
@@ -164,7 +164,7 @@ En Semaine 1, Widad a intégré la structure GitOps, Harbor, Kyverno et Argo Rol
 
 ---
 
-### 📊 P5 — Moad Helkamel (Observabilité, Métriques, SLI/SLO & Alerting)
+### 📊 P5 — Moadh Elkamel (Observabilité, Métriques, SLI/SLO & Alerting)
 
 #### Contexte & Enjeux
 En Semaine 1, Moad a rédigé le framework SLI/SLO et préparé les manifestes Helm de monitoring. En Semaine 2, la stack doit être déployée sur le cluster, scraper les microservices réels, afficher les dashboards de SLO sur Grafana, et déclencher des alertes automatiques vers les canaux de communication de l'équipe.

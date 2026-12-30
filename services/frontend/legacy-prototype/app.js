@@ -1,7 +1,7 @@
 /**
  * OmniPay Zero-Trust — Application Frontend React 18 Ultra
  * Version : 1.0.0 (Semaine 4 — Final Release)
- * Auteur : Amira Adolf (P2) & Équipe OmniPay ESTC
+ * Auteur : Amira Dolf (P2) & Équipe OmniPay EST-SB
  * - Construit avec React 18 natif (sans build externe / 100% autonome hors-ligne).
  * - Conforme CSP strict ('self'), Zéro XSS, Zéro dépendance CDN.
  * - AudioContext Fintech, Canvas Confetti 2D, 3D Parallax Tilt, Télémétrie Zero-Trust.
@@ -11,7 +11,7 @@
   'use strict';
 
   const { useState, useEffect, useRef, useMemo, useCallback, createElement: h } = React;
-  const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+  const eur = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD' });
   const dateFmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'medium' });
 
   const LOCAL_BACKENDS = { auth: 'http://localhost:8081', tx: 'http://localhost:8082' };
@@ -441,9 +441,9 @@
 
       setAccounts([{ accountId: accId, balance: baseBal }]);
       setTransactions([
-        { id: uuid(), timestamp: new Date(Date.now() - 3600000).toISOString(), sourceAccount: 'ACC-EXT-999', targetAccount: accId, amount: 1200.00, reason: 'Virement Salaire ESTC', status: 'COMPLETED' },
+        { id: uuid(), timestamp: new Date(Date.now() - 3600000).toISOString(), sourceAccount: 'ACC-EXT-999', targetAccount: accId, amount: 1200.00, reason: 'Virement Salaire EST-SB', status: 'COMPLETED' },
         { id: uuid(), timestamp: new Date(Date.now() - 7200000).toISOString(), sourceAccount: accId, targetAccount: 'ACC-BOB-002', amount: 45.00, reason: 'Remboursement Déjeuner', status: 'COMPLETED' },
-        { id: uuid(), timestamp: new Date(Date.now() - 86400000).toISOString(), sourceAccount: accId, targetAccount: 'ACC-ESTC-003', amount: 250.00, reason: 'Cotisation Labo DevOps', status: 'COMPLETED' }
+        { id: uuid(), timestamp: new Date(Date.now() - 86400000).toISOString(), sourceAccount: accId, targetAccount: 'ACC-ESTSB-003', amount: 250.00, reason: 'Cotisation Labo DevOps', status: 'COMPLETED' }
       ]);
     }, [token, user]);
 
@@ -643,8 +643,8 @@
           h('div', { className: 'demo-accounts' },
             h('span', { className: 'demo-label' }, 'Comptes Démo Soutenance (1-Clic) :'),
             h('div', { className: 'demo-chips' },
-              h('button', { type: 'button', className: 'chip', onClick: () => loginAs('alice') }, h(Icon, { name: 'user', size: 14 }), ' Alice (2 500 €)'),
-              h('button', { type: 'button', className: 'chip', onClick: () => loginAs('bob') }, h(Icon, { name: 'user', size: 14 }), ' Bob (800 €)'),
+              h('button', { type: 'button', className: 'chip', onClick: () => loginAs('alice') }, h(Icon, { name: 'user', size: 14 }), ' Alice (2 500 $)'),
+              h('button', { type: 'button', className: 'chip', onClick: () => loginAs('bob') }, h(Icon, { name: 'user', size: 14 }), ' Bob (800 $)'),
               h('button', { type: 'button', className: 'chip', onClick: () => loginAs('admin') }, h(Icon, { name: 'crown', size: 14 }), ' Admin'),
               h('button', { type: 'button', className: 'chip', onClick: () => loginAs('auditor') }, h(Icon, { name: 'shield', size: 14 }), ' Auditeur')
             )
@@ -723,7 +723,7 @@
                 h('div', { className: 'vcard-magstripe' }),
                 h('div', { className: 'vcard-back-body' },
                   h('div', { className: 'vcard-signature-wrap' },
-                    h('div', { className: 'vcard-signature-strip' }, 'OmniPay Zero-Trust ESTC 2026'),
+                    h('div', { className: 'vcard-signature-strip' }, 'OmniPay Zero-Trust EST-SB 2026'),
                     h('div', { className: 'vcard-cvv' },
                       h('small', null, 'CVV DYNAMIQUE'),
                       h('strong', null, '842')
@@ -797,19 +797,19 @@
             ),
             h('article', { className: 'glass stat' },
               h('span', { className: 'muted' }, 'Revenus mensuels'),
-              h('strong', { className: 'stat-value pos' }, '+ 1 200,00 €'),
+              h('strong', { className: 'stat-value pos' }, '+ 1 200,00 $'),
               h('small', { className: 'muted' }, 'Crédits et virements entrants')
             ),
             h('article', { className: 'glass stat' },
               h('span', { className: 'muted' }, 'Dépenses mensuelles'),
-              h('strong', { className: 'stat-value neg' }, '- 295,00 €'),
+              h('strong', { className: 'stat-value neg' }, '- 295,00 $'),
               h('small', { className: 'muted' }, 'Opérations et paiements')
             ),
             h('article', { className: 'glass stat stat-shield' },
               h('span', { className: 'muted' }, 'Certification de Sécurité'),
               h('strong', { className: 'stat-value stat-status' }, h(Icon, { name: 'check-circle', size: 16, color: '#10b981' }), ' Tier-3 Bancaire'),
               h('div', { className: 'security-pills' },
-                h('span', { className: 'sec-pill' }, 'Plafond 15 000 €'),
+                h('span', { className: 'sec-pill' }, 'Plafond 15 000 $'),
                 h('span', { className: 'sec-pill sec-pill-green' }, 'Zero-Trust OK')
               )
             )
@@ -825,7 +825,7 @@
             [
               { name: 'Bob Martin', iban: 'ACC-BOB-002', avatarClass: 'avatar-bob', initials: 'BM' },
               { name: 'Alice Dupont', iban: 'ACC-ALICE-001', avatarClass: 'avatar-alice', initials: 'AD' },
-              { name: 'ESTC Treasury', iban: 'ACC-ESTC-003', avatarClass: 'avatar-estc', initials: 'ES' },
+              { name: 'EST-SB Treasury', iban: 'ACC-ESTSB-003', avatarClass: 'avatar-est-sb', initials: 'ES' },
               { name: 'Réserve SRE', iban: 'ACC-SRE-500', avatarClass: 'avatar-sre', initials: 'SR' }
             ].map(contact =>
               h('button', {
@@ -864,7 +864,7 @@
               })
             ),
             h('div', { className: 'form-group' },
-              h('label', null, 'Montant du virement (€)'),
+              h('label', null, 'Montant du virement ($)'),
               h('div', { className: 'input-amount-wrap' },
                 h('input', {
                   type: 'text',
@@ -873,7 +873,7 @@
                   placeholder: '50,00',
                   required: true
                 }),
-                h('span', { className: 'currency-symbol' }, '€')
+                h('span', { className: 'currency-symbol' }, '$')
               ),
               h('div', { className: 'quick-amounts' },
                 ['20', '50', '100', '250', '1000'].map(val =>
@@ -885,7 +885,7 @@
                       playSound('click', soundEnabled);
                       setAmount(val);
                     }
-                  }, `+ ${val} €`)
+                  }, `+ ${val} $`)
                 )
               )
             ),
@@ -951,7 +951,7 @@
                   ),
                   h('div', { className: 'donut-center-text' },
                     h('small', { className: 'muted' }, 'Total Dépenses'),
-                    h('strong', null, '850,00 €')
+                    h('strong', null, '850,00 $')
                   )
                 ),
                 h('div', { className: 'donut-legend' },
@@ -969,7 +969,7 @@
                       h('th', null, 'Contrepartie'),
                       h('th', null, 'Motif'),
                       h('th', null, 'Statut Sécurité'),
-                      h('th', { className: 'num' }, 'Montant (€)')
+                      h('th', { className: 'num' }, 'Montant ($)')
                     )
                   ),
                   h('tbody', null,
@@ -1142,7 +1142,7 @@
           h('span', null, apiStatus)
         ),
         h('div', { className: 'footer-center' },
-          h('span', null, 'OmniPay Zero-Trust Banking · React 18 Ultra · ESTC 2026')
+          h('span', null, 'OmniPay Zero-Trust Banking · React 18 Ultra · EST-SB 2026')
         ),
         h('div', { className: 'footer-right' },
           h('span', null, 'v1.0.0-RELEASE')

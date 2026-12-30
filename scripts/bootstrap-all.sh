@@ -98,7 +98,8 @@ if [ -d "$TF_DIR" ]; then
         else
             echo -e "  ${YELLOW}[SIMULATION] Application directe des manifests de namespaces & network-policies via kubectl...${NC}"
             if command -v kubectl >/dev/null 2>&1; then
-                kubectl apply -f "${ROOT_DIR}/infra/network-policies/" || true
+                # vault-restrict.yaml est exclu : a appliquer apres Vault, avec infra/vault/apply-vault-network-policy.sh
+                kubectl apply -f "${ROOT_DIR}/infra/network-policies/default-deny-all.yaml" -f "${ROOT_DIR}/infra/network-policies/allow-bank-flows.yaml" || true
             fi
         fi
     fi

@@ -2,7 +2,7 @@
 # Jenkins Configuration as Code (JCasC) — OmniPay Zero-Trust
 # ==============================================================================
 jenkins:
-  systemMessage: "OmniPay Zero-Trust — Plateforme CI/CD Sécurisée (ESTC)"
+  systemMessage: "OmniPay Zero-Trust — Plateforme CI/CD Sécurisée (EST-SB)"
   numExecutors: 2
   mode: NORMAL
   scmCheckoutRetryCount: 3
@@ -28,6 +28,12 @@ unclassified:
   location:
     url: "${JENKINS_URL:-http://localhost:8088/}"
     adminAddress: "devsecops@omnipay.local"
+  sonarGlobalConfiguration:
+    buildWrapperEnabled: true
+    installations:
+      - name: "SonarQube-OmniPay"
+        serverUrl: "${SONAR_HOST_URL:-http://sonarqube.omnipay.local:30003}"
+        credentialsId: "sonar-auth-token"
 
 # Configuration des credentials via variables d'environnement
 credentials:
@@ -45,6 +51,12 @@ credentials:
               username: "${HARBOR_ROBOT_USER:-robot-omnipay-ci}"
               password: "${HARBOR_ROBOT_PASSWORD:-ChangeMeHarborRobotSecret!}"
               description: "Compte robot Harbor pour le push d'images"
+          - usernamePassword:
+              scope: GLOBAL
+              id: "github-omnipay-gitops"
+              username: "${GITHUB_GITOPS_USER:-achmaouiayoub120-beep}"
+              password: "${GITHUB_GITOPS_TOKEN:-dummy-gitops-token}"
+              description: "Jeton d'accès GitHub pour le write-back GitOps"
 
 jobs:
   - script: >
@@ -57,7 +69,7 @@ jobs:
                 remote {
                   url('https://github.com/achmaouiayoub120-beep/omnipay-app.git')
                 }
-                branch('*/develop')
+                branch('*/release/s4-consolidation')
               }
             }
             scriptPath('ci/Jenkinsfile')

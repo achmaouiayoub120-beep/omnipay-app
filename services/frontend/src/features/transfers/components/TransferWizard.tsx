@@ -8,23 +8,25 @@ import { StepMfa } from './StepMfa';
 import { StepSuccess } from './StepSuccess';
 import { TransferStep } from '../transfers.types';
 import { Card } from '@/shared/ui';
-
-const STEPS: { key: TransferStep; label: string; icon: React.ElementType }[] = [
-  { key: 'beneficiary', label: 'Bénéficiaire', icon: Users },
-  { key: 'amount', label: 'Montant', icon: Coins },
-  { key: 'review', label: 'Récapitulatif', icon: FileText },
-  { key: 'mfa', label: 'Sécurité MFA', icon: Lock },
-  { key: 'success', label: 'Confirmation', icon: CheckCircle },
-];
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 interface TransferWizardProps {
   onGoToHistory?: () => void;
 }
 
 export const TransferWizard: React.FC<TransferWizardProps> = ({ onGoToHistory }) => {
+  const { t } = useI18n();
   const { currentStep } = useTransferStore();
 
-  const currentStepIndex = STEPS.findIndex((s) => s.key === currentStep);
+  const steps: { key: TransferStep; label: string; icon: React.ElementType }[] = [
+    { key: 'beneficiary', label: t('Bénéficiaire', 'Beneficiary'), icon: Users },
+    { key: 'amount', label: t('Montant', 'Amount'), icon: Coins },
+    { key: 'review', label: t('Récapitulatif', 'Review'), icon: FileText },
+    { key: 'mfa', label: t('Sécurité MFA', 'MFA Security'), icon: Lock },
+    { key: 'success', label: t('Confirmation', 'Confirmation'), icon: CheckCircle },
+  ];
+
+  const currentStepIndex = steps.findIndex((s) => s.key === currentStep);
 
   return (
     <Card className="p-6 sm:p-8 shadow-elevation-2">
@@ -33,20 +35,23 @@ export const TransferWizard: React.FC<TransferWizardProps> = ({ onGoToHistory })
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="heading-6 text-platinum-50">
-              Assistant de Virement SEPA
+              {t('Assistant de Virement SEPA', 'SEPA Transfer Wizard')}
             </h2>
             <p className="caption-2 text-platinum-400 mt-1">
-              Transfert instantané avec garantie d’idempotence et validation Modulo 97.
+              {t(
+                'Transfert instantané avec garantie d’idempotence et validation Modulo 97.',
+                'Instant transfer with idempotency guarantee and Modulo 97 IBAN validation.'
+              )}
             </p>
           </div>
           <span className="self-start sm:self-auto caption-3 font-mono tabular-nums text-gold-400 bg-gold-400/10 px-3 py-1 rounded-md border border-gold-400/25">
-            Étape {currentStepIndex + 1} / {STEPS.length}
+            {t('Étape', 'Step')} {currentStepIndex + 1} / {steps.length}
           </span>
         </div>
 
         {/* Stepper progress track */}
         <div className="grid grid-cols-5 gap-2 sm:gap-3">
-          {STEPS.map((step, idx) => {
+          {steps.map((step, idx) => {
             const Icon = step.icon;
             const isCompleted = idx < currentStepIndex;
             const isCurrent = idx === currentStepIndex;

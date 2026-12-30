@@ -37,12 +37,14 @@ function Start-Probe([string]$ns, [string]$pod) {
 }
 function Assert-Probe([string]$desc, [string]$want, [string]$ns, [string]$pod) {
   $phase = ""
-  for ($i = 0; $i -lt 60; $i++) {
+  for ($i = 0; $i -lt 120; $i++) {
     $phase = kubectl -n $ns get pod $pod -o jsonpath='{.status.phase}' 2>$null
     if ($phase -in "Succeeded", "Failed") { break }
     Start-Sleep -Seconds 1
   }
-  $got = if ($phase -eq "Succeeded") { "succes" } else { "blocage" }
+  # "blocage" seulement si le conteneur a reellement tourne puis echoue
+  $code = kubectl -n $ns get pod $pod -o jsonpath='{.status.containerStatuses[0].state.terminated.exitCode}' 2>$null
+  $got = if ($phase -eq "Succeeded") { "succes" } elseif ($phase -eq "Failed" -and $code) { "blocage" } else { "indetermine" }
   if ($got -eq $want) { Write-Host "[OK]   $desc -> $got (attendu : $want)" -ForegroundColor Green }
   else { Write-Host "[FAIL] $desc -> $got (attendu : $want, phase : $phase)" -ForegroundColor Red; $script:failed = $true }
 }

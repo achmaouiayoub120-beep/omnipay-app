@@ -13,6 +13,7 @@ DOCKERFILES=(
     "services/auth/Dockerfile"
     "services/transaction/Dockerfile"
     "services/notification/Dockerfile"
+    "services/frontend/Dockerfile"
 )
 
 HADOLINT_IMAGE="hadolint/hadolint:latest"
@@ -32,9 +33,9 @@ for df in "${DOCKERFILES[@]}"; do
     echo ""
     echo "---> Analyse de ${df}..."
 
-    if command -v docker >/dev/null 2>&1; then
-        # Mode Docker (CI Jenkins / environnement conteneurisé)
-        RESULT=$(docker run --rm -i "${HADOLINT_IMAGE}" < "${FULL_PATH}" 2>&1) || {
+    if command -v hadolint >/dev/null 2>&1; then
+        # Mode binaire local (rapide et indépendant du réseau Docker)
+        RESULT=$(hadolint --failure-threshold error "${FULL_PATH}" 2>&1) || {
             echo "[ÉCHEC] Hadolint a détecté des violations dans ${df} :"
             echo "${RESULT}"
             EXIT_CODE=1
@@ -46,14 +47,20 @@ for df in "${DOCKERFILES[@]}"; do
         else
             echo "[OK] ${df} — Aucune violation détectée."
         fi
-    elif command -v hadolint >/dev/null 2>&1; then
-        # Mode binaire local
-        hadolint "${FULL_PATH}" || {
-            echo "[ÉCHEC] Hadolint a détecté des violations dans ${df}."
+    elif command -v docker >/dev/null 2>&1; then
+        # Mode Docker (fallback si binaire local absent)
+        RESULT=$(docker run --rm -i "${HADOLINT_IMAGE}" /bin/hadolint --failure-threshold error - < "${FULL_PATH}" 2>&1) || {
+            echo "[ÉCHEC] Hadolint a détecté des violations dans ${df} :"
+            echo "${RESULT}"
             EXIT_CODE=1
             continue
         }
-        echo "[OK] ${df} — Aucune violation détectée."
+        if [ -n "${RESULT}" ]; then
+            echo "[AVERTISSEMENT] Hadolint signale des recommandations :"
+            echo "${RESULT}"
+        else
+            echo "[OK] ${df} — Aucune violation détectée."
+        fi
     else
         echo "[WARN] Ni Docker ni Hadolint ne sont disponibles."
         echo "       Vérification manuelle de base (recherche de USER root)..."

@@ -4,6 +4,8 @@ import { useCardsStore } from './cards.store';
 import { Button } from '@/shared/ui';
 import { Eye, EyeSlash, Snowflake, Flame, Clock } from '@phosphor-icons/react';
 import { cn } from '@/shared/lib/utils';
+import { notifyTelegram } from '@/shared/lib/notifications.api';
+import { useI18n } from '@/shared/i18n/i18n.store';
 
 export interface CreditCard3DProps {
   card: CardDTO;
@@ -12,6 +14,7 @@ export interface CreditCard3DProps {
 }
 
 export function CreditCard3D({ card, className, canManage = true }: CreditCard3DProps) {
+  const { t } = useI18n();
   const { revealedCardId, revealTimeRemaining, toggleFreeze, revealPan, hidePan, decrementRevealTimer } =
     useCardsStore();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -78,7 +81,24 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
       hidePan();
     } else {
       revealPan(card.id);
+      void notifyTelegram(
+        card.cardholderName,
+        `Affichage sécurisé (10s) du numéro de carte •••• ${card.lastFour}.`,
+        'SÉCURITÉ CARTE'
+      );
     }
+  };
+
+  const handleToggleFreeze = () => {
+    const nextFrozen = !card.isFrozen;
+    toggleFreeze(card.id);
+    void notifyTelegram(
+      card.cardholderName,
+      nextFrozen
+        ? `Carte •••• ${card.lastFour} gelée temporairement par le titulaire.`
+        : `Carte •••• ${card.lastFour} réactivée (dégelée) par le titulaire.`,
+      'CARTE BANCAIRE'
+    );
   };
 
   return (
@@ -144,8 +164,16 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
                     type="button"
                     onClick={handleToggleReveal}
                     disabled={card.isFrozen}
-                    title={isRevealed ? 'Masquer les informations de la carte' : 'Afficher le numéro et le CVV (10s)'}
-                    aria-label={isRevealed ? 'Masquer les informations de la carte' : 'Afficher les informations de la carte'}
+                    title={
+                      isRevealed
+                        ? t('Masquer les informations de la carte', 'Hide card details')
+                        : t('Afficher le numéro et le CVV (10s)', 'Reveal card number & CVV (10s)')
+                    }
+                    aria-label={
+                      isRevealed
+                        ? t('Masquer les informations de la carte', 'Hide card details')
+                        : t('Afficher les informations de la carte', 'Reveal card details')
+                    }
                     className="h-7 w-7 rounded-md bg-[#070A12]/80 border border-[#D4A24C]/45 text-[#DEC08C] hover:bg-[#D4A24C] hover:text-[#070A12] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isRevealed ? (
@@ -159,7 +187,7 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
                 {card.isFrozen && (
                   <div className="flex items-center gap-1 px-2 py-0.5 bg-[#CE2C31] text-white rounded-md caption-4 shadow-elevation-2">
                     <Snowflake className="h-3.5 w-3.5" />
-                    <span>Gelée</span>
+                    <span>{t('Gelée', 'Frozen')}</span>
                   </div>
                 )}
               </div>
@@ -184,7 +212,7 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
                 <div className="flex items-end gap-3.5 sm:gap-4 min-w-0">
                   <div className="space-y-0.5 min-w-0">
                     <div className="caption-5 text-[#9CA3AF]">
-                      Titulaire
+                      {t('Titulaire', 'Cardholder')}
                     </div>
                     <div className="caption-3 text-[#F5F5F5] tracking-wide truncate">
                       {card.cardholderName}
@@ -193,7 +221,7 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
 
                   <div className="space-y-0.5 shrink-0">
                     <div className="caption-5 text-[#9CA3AF]">
-                      Expire
+                      {t('Expire', 'Expires')}
                     </div>
                     <div className="font-mono caption-3 text-[#F5F5F5] tabular-nums">
                       {card.expiryMonth.toString().padStart(2, '0')}/{card.expiryYear}
@@ -238,18 +266,18 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
           <Button
             variant={card.isFrozen ? 'primary' : 'secondary'}
             size="sm"
-            onClick={() => toggleFreeze(card.id)}
+            onClick={handleToggleFreeze}
             className="flex-1"
           >
             {card.isFrozen ? (
               <>
                 <Flame className="h-4 w-4 shrink-0" />
-                <span>Dégeler la carte</span>
+                <span>{t('Dégeler la carte', 'Unfreeze card')}</span>
               </>
             ) : (
               <>
                 <Snowflake className="h-4 w-4 text-platinum-400 shrink-0" />
-                <span>Geler la carte</span>
+                <span>{t('Geler la carte', 'Freeze card')}</span>
               </>
             )}
           </Button>
@@ -264,12 +292,12 @@ export function CreditCard3D({ card, className, canManage = true }: CreditCard3D
             {isRevealed ? (
               <>
                 <EyeSlash className="h-4 w-4 shrink-0" />
-                <span>Masquer</span>
+                <span>{t('Masquer', 'Hide')}</span>
               </>
             ) : (
               <>
                 <Eye className="h-4 w-4 shrink-0" />
-                <span>Révéler (10s)</span>
+                <span>{t('Révéler (10s)', 'Reveal (10s)')}</span>
               </>
             )}
           </Button>
