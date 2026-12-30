@@ -29,6 +29,10 @@ spec:
         prometheus.io/path: /actuator/prometheus
         prometheus.io/port: {{ $svc.service.port | quote }}
     spec:
+      {{- if $.Values.serviceAccount.create }}
+      serviceAccountName: {{ include "omnipay.fullname" $ctx }}
+      {{- end }}
+      automountServiceAccountToken: {{ $.Values.serviceAccount.automountToken }}
       {{- with $.Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}

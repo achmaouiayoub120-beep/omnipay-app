@@ -10,9 +10,9 @@
 
 | Chiffre | Où il apparaît | Ce qu'il faut faire |
 |---|---|---|
-| **RTO « 8 min 42 s »** | `docs/runbooks/disaster-recovery-test.md` | Ne le dire que si le test a **réellement** été chronométré. Sinon refaire le test (`infra/scripts/measure-terraform-rto.sh --yes` pour la brique Terraform + bootstrap de P1) et utiliser la valeur mesurée. |
-| **Overhead CPU de Falco** | question probable du jury | Relever `kubectl top pod -n falco` pendant une charge (k6 de P2) et noter la valeur. Ne pas citer de pourcentage non mesuré. |
-| **Slide 10 : « credentials à TTL court et rotation automatique »** | slides | Ce qui est livré : secrets KV v2 **rotatables à chaud** via ESO. Les credentials éphémères (moteur *database*) ne sont pas livrés. Corriger la slide ou prononcer la version exacte (voir script ci-dessous). |
+| **RTO mesuré : `<à renseigner>`** | `docs/runbooks/disaster-recovery-test.md` | Aucune valeur n'est à citer avant le test réel. Lancer `./infra/scripts/measure-terraform-rto.sh --yes` (brique Terraform) puis le bootstrap complet de P1, noter la durée totale ici et dans le runbook. Objectif : < 15 min. |
+| **Overhead de Falco : `<à renseigner>`** | question probable du jury | Pendant le test de charge k6 de P2 : `kubectl top pod -n falco`. Noter CPU et mémoire ici. Ne citer aucun pourcentage non mesuré. |
+| ~~Slide 10 « credentials à TTL court »~~ | slides | **Corrigée** : la slide dit maintenant secrets KV v2 rotatables à chaud via ESO, credentials éphémères = évolution. Le discours ci-dessous est aligné. |
 | **RPO = 0** | runbook, énoncé | Vrai pour la **configuration** (tout est dans Git). Pour les **données de Vault** : non nul tant qu'il n'y a pas de sauvegarde. |
 
 ---
@@ -41,13 +41,13 @@
 > *« Merci Amira. Une application bancaire n'est aussi sûre que le socle sur lequel elle tourne. Je suis [prénom nom], responsable de l'infrastructure et de la sécurité runtime. Ma promesse tient en trois phrases : on peut **reconstruire** toute l'infrastructure depuis Git ; **aucun mot de passe** ne vit dans Git ; et si un conteneur est compromis, **nous le voyons au niveau du noyau Linux**. »*
 
 ### [12:30 - 14:00] Reproductibilité et posture Zero-Trust *(Slides 9 et 10)*
-> *« Tout est du code. Le cluster K3s est installé par Ansible, les trois environnements, `omnipay-dev`, `recette` et `prod`, sont créés par Terraform avec un état séparé pour chacun. Pour tester notre plan de reprise, nous avons détruit puis reconstruit la plateforme depuis les dépôts Git : [**<durée mesurée>** : 8 min 42 s si confirmé] pour un objectif de moins de 15 minutes. »*
+> *« Tout est du code. Le cluster K3s est installé par Ansible, les trois environnements, `omnipay-dev`, `recette` et `prod`, sont créés par Terraform avec un état séparé pour chacun. Pour tester notre plan de reprise, nous avons détruit puis reconstruit la plateforme depuis les dépôts Git : **<RTO mesuré : à renseigner>** pour un objectif de moins de 15 minutes. »*
 >
 > *« Côté réseau, la règle est le **refus par défaut** : chaque namespace démarre avec une NetworkPolicy deny-all, puis nous ouvrons uniquement les flux nécessaires, port par port. Le service de notification, par exemple, ne peut pas joindre la base PostgreSQL, et aucun pod ne peut sortir sur Internet. »*
 >
 > *« Côté données, **Git ne contient que des références**. Les mots de passe sont générés dans HashiCorp Vault. External Secrets Operator les recopie dans des Secrets Kubernetes, et seul lui parle à Vault : les pods applicatifs n'ont aucun chemin vers le coffre. Un secret changé dans Vault arrive dans le cluster **sans commit et sans redéploiement**. Aujourd'hui ce sont des secrets rotatables à chaud ; émettre des identifiants de base éphémères est notre prochaine étape. »*
 >
-> *« Enfin, aucun conteneur ne tourne en root : le niveau de sécurité de pod *restricted* est imposé sur les trois environnements. »*
+> *« Enfin, aucun conteneur ne tourne en root : le niveau de sécurité de pod *restricted* est imposé sur les trois environnements. Chaque service a son **propre ServiceAccount, sans jeton monté**, puisqu'aucun n'appelle l'API Kubernetes ; et Vault lui-même n'accepte que les connexions d'External Secrets. »*
 
 ### [14:00 - 14:30] Pourquoi Falco eBPF *(Slide 11)*
 > *« Les politiques préventives, réseau et admission, ne couvrent pas tout. Il faut aussi **voir** ce qui se passe dans un conteneur. Falco observe les appels système directement dans le noyau grâce à eBPF : pas de module noyau à compiler, pas d'agent dans les pods, et le contexte Kubernetes, pod et namespace, est attaché à chaque alerte. Il détecte un shell interactif, la lecture de fichiers sensibles, l'écriture dans un répertoire de binaires. Montrons-le. »*
@@ -79,7 +79,7 @@
 > *« Vault est initialisé avec **3 parts et un seuil de 2** (Shamir) : deux personnes distinctes doivent coopérer pour le déverrouiller. Cas 1, **redémarrage de Vault** : les données sont sur un volume persistant, on le déverrouille avec 2 parts, et External Secrets se reconnecte seul (c'est ce que `verify-vault-resilience.sh` démontre). Cas 2, **perte du cluster** : le volume disparaît avec lui, on recrée un Vault vide (`init-vault.sh`) et on réinjecte les secrets. Point honnête : en laboratoire, les parts sont dans un Secret Kubernetes ; en production elles seraient **hors cluster, détenues par des personnes différentes**, avec auto-unseal via un KMS. »*
 
 ### Q3. « Quel est l'overhead CPU de Falco sur K3s ? »
-> *« Je ne citerai pas un pourcentage que je n'ai pas mesuré. Ce que je peux dire : Falco est un DaemonSet avec **requests 100m / 128 Mi et limites 500m / 256 Mi**, et la sonde modern eBPF est conçue pour un coût faible. Pendant notre test de charge k6, j'ai relevé `kubectl top pod -n falco` : **[valeur relevée]**. Le coût dépend du nombre d'appels système, donc de la charge. »*
+> *« Je ne citerai pas un pourcentage que je n'ai pas mesuré. Ce que je peux dire : Falco est un DaemonSet avec **requests 100m / 128 Mi et limites 500m / 256 Mi**, et la sonde modern eBPF est conçue pour un coût faible. Pendant notre test de charge k6, j'ai relevé `kubectl top pod -n falco` : **<overhead Falco : à renseigner>**. Le coût dépend du nombre d'appels système, donc de la charge. »*
 > *(Compléter la valeur avant le jour J.)*
 
 ### Q4. « Vous annoncez un RPO de 0. Et les données de Vault ? »

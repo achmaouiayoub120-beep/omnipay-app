@@ -126,9 +126,10 @@
 
 #### Slide 10 : Gestion des Secrets Dynamiques (HashiCorp Vault)
 - **Objectif zéro secret statique dans Git** (valeurs de démonstration du lab exceptées) :
-  - Intégration de HashiCorp Vault (`localhost:30006`).
+  - Intégration de HashiCorp Vault (`localhost:30006`), secrets KV v2 versionnés.
   - Synchronisation via External Secrets Operator (ESO, `refreshInterval` 1 h, resynchronisation par annotation).
-  - Émission de credentials de base de données à durée de vie courte (TTL) et rotation automatique.
+  - NetworkPolicy Vault : accès limité à ESO et au réseau d'administration (testée sur une VM K3s le 30/12/2026).
+  - Évolution prévue : credentials de base de données **éphémères** (moteur *database* de Vault, TTL court).
 
 #### Slide 11 : Sécurité au Runtime avec Falco eBPF
 - **Surveillance Noyau Linux :**
